@@ -780,18 +780,19 @@ export function BookingForm({
                           <ChevronRight className="size-5" aria-hidden />
                         </button>
 
-                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 backdrop-blur-xs">
                           {sliderImages.map((_, idx) => (
                             <button
                               key={idx}
                               type="button"
+                              data-slider-dot="true"
                               onClick={() => setSlideIndex(idx)}
                               aria-label={`Go to photo ${idx + 1}`}
                               className={cn(
-                                "h-2 rounded-full transition-all",
+                                "h-1.5 sm:h-2 rounded-full transition-all",
                                 idx === safeSlideIndex
-                                  ? "w-5 bg-white"
-                                  : "w-2 bg-white/50 hover:bg-white/80",
+                                  ? "w-4 sm:w-5 bg-white"
+                                  : "w-1.5 sm:w-2 bg-white/50 hover:bg-white/80",
                               )}
                             />
                           ))}
