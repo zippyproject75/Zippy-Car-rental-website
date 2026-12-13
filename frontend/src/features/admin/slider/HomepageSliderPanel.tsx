@@ -30,12 +30,15 @@ import {
   toggleSlideActive,
 } from "@/lib/homepage-slider";
 import {
-  SLIDER_DB_NAME,
-  SLIDER_METADATA_KEY,
+  fetchAdminSliderSlides,
+  saveAdminSliderChanges,
+} from "@/services/slider/api";
+import {
   loadResolvedSliderSlides,
+  notifyHomepageSliderUpdated,
   saveSliderConfiguration,
 } from "@/services/slider/storage";
-import type { SliderDraftSlide } from "@/types/homepage-slider";
+import type { ResolvedHomepageSlide, SliderDraftSlide } from "@/types/homepage-slider";
 import { DeleteSlideDialog } from "./DeleteSlideDialog";
 import { SliderPreviewModal } from "./SliderPreviewModal";
 import { SliderUploadModal, type StagedUploadFile } from "./SliderUploadModal";
@@ -86,9 +89,12 @@ export function HomepageSliderPanel({
     }
   }, []);
 
-  const applySnapshot = useCallback(
-    (snapshot: Awaited<ReturnType<typeof loadResolvedSliderSlides>>) => {
-      const loaded: SliderDraftSlide[] = snapshot.slides.map((item) => ({
+  const applyResolvedSlides = useCallback(
+    (
+      resolved: readonly ResolvedHomepageSlide[],
+      options?: { corrupted?: boolean; missingImageCount?: number },
+    ) => {
+      const loaded: SliderDraftSlide[] = resolved.map((item) => ({
         id: item.id,
         imageId: item.imageId,
         fileName: item.fileName,
@@ -108,40 +114,76 @@ export function HomepageSliderPanel({
       trackedUrlsRef.current.clear();
       trackUrls(loaded);
       setSlides(loaded);
-      setCorruptedMetadata(snapshot.corrupted);
-      setMissingImages(snapshot.missingImageCount);
+      setCorruptedMetadata(options?.corrupted ?? false);
+      setMissingImages(options?.missingImageCount ?? 0);
       setHasUnsavedChanges(false);
       setLoading(false);
     },
     [trackUrls],
   );
 
+  const loadFromBackendOrFallback = useCallback(async () => {
+    const remote = await fetchAdminSliderSlides();
+    if (remote.ok) {
+      applyResolvedSlides(remote.slides);
+      return;
+    }
+    if (remote.unavailable) {
+      const snapshot = await loadResolvedSliderSlides({ activeOnly: false });
+      applyResolvedSlides(snapshot.slides, {
+        corrupted: snapshot.corrupted,
+        missingImageCount: snapshot.missingImageCount,
+      });
+      return;
+    }
+    setFeedback({
+      tone: "error",
+      message: remote.error ?? "Could not load homepage slider images from backend.",
+    });
+    setLoading(false);
+  }, [applyResolvedSlides]);
+
   const handleDiscardChanges = useCallback(async () => {
     setLoading(true);
     try {
-      const snapshot = await loadResolvedSliderSlides({ activeOnly: false });
-      applySnapshot(snapshot);
+      await loadFromBackendOrFallback();
     } finally {
       setLoading(false);
     }
-  }, [applySnapshot]);
+  }, [loadFromBackendOrFallback]);
 
   useEffect(() => {
     if (!mounted) return;
     let cancelled = false;
-    void loadResolvedSliderSlides({ activeOnly: false })
-      .then((snapshot) => {
-        if (!cancelled) {
-          applySnapshot(snapshot);
-        } else {
+    void (async () => {
+      const remote = await fetchAdminSliderSlides();
+      if (cancelled) return;
+      if (remote.ok) {
+        applyResolvedSlides(remote.slides);
+        return;
+      }
+      if (remote.unavailable) {
+        const snapshot = await loadResolvedSliderSlides({ activeOnly: false });
+        if (cancelled) {
           for (const item of snapshot.slides) {
             revokeUrlIfBlob(item.objectUrl);
           }
+          return;
         }
-      })
-      .catch(() => {
-        if (!cancelled) setLoading(false);
+        applyResolvedSlides(snapshot.slides, {
+          corrupted: snapshot.corrupted,
+          missingImageCount: snapshot.missingImageCount,
+        });
+        return;
+      }
+      setFeedback({
+        tone: "error",
+        message: remote.error ?? "Could not load homepage slider images from backend.",
       });
+      setLoading(false);
+    })().catch(() => {
+      if (!cancelled) setLoading(false);
+    });
 
     const urlsSet = trackedUrlsRef.current;
     return () => {
@@ -151,7 +193,7 @@ export function HomepageSliderPanel({
       }
       urlsSet.clear();
     };
-  }, [mounted, applySnapshot]);
+  }, [mounted, applyResolvedSlides]);
 
   useEffect(() => {
     onDirtyChange?.(hasUnsavedChanges);
@@ -296,6 +338,29 @@ export function HomepageSliderPanel({
     setFeedback(null);
     setSaving(true);
     try {
+      const remoteResult = await saveAdminSliderChanges(slides);
+      if (remoteResult.ok) {
+        applyResolvedSlides(remoteResult.slides);
+        notifyHomepageSliderUpdated();
+        setFeedback({
+          tone: "success",
+          message: remoteResult.slides.some((s) => s.isActive)
+            ? "Homepage hero slider saved globally for all visitors."
+            : "Slider changes saved globally. Because no custom images are active, the homepage displays the default Zippy showcase.",
+        });
+        return;
+      }
+
+      if (!remoteResult.unavailable) {
+        setFeedback({
+          tone: "error",
+          message:
+            remoteResult.error ??
+            "Failed to save homepage slider changes. Your draft changes are preserved so you can retry.",
+        });
+        return;
+      }
+
       const result = await saveSliderConfiguration(slides);
       const metadataMap = new Map(result.savedSlides.map((s) => [s.id, s]));
       setSlides((current) =>
@@ -475,7 +540,7 @@ export function HomepageSliderPanel({
           <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">
             {stats.total}
           </p>
-          <p className="mt-1 text-xs text-ink-3">Configured in this browser</p>
+          <p className="mt-1 text-xs text-ink-3">Configured globally on backend</p>
         </article>
 
         <article className="rounded-card border border-line bg-raised p-5 shadow-raised">
@@ -715,10 +780,9 @@ export function HomepageSliderPanel({
         )}
 
         <p className="mt-5 border-t border-line pt-3 text-xs text-ink-3">
-          Uploaded image files are persisted in browser IndexedDB (
-          <code className="font-mono">{SLIDER_DB_NAME}</code>) and slide sequence metadata in{" "}
-          <code className="font-mono">{SLIDER_METADATA_KEY}</code>. Changes persist in this browser
-          only and are not synchronized across devices.
+          Slider images are uploaded to Supabase Storage and slide sequence metadata is saved in the
+          backend PostgreSQL database. Changes apply globally across all accounts, browsers, and
+          logged-out visitors.
         </p>
       </div>
 

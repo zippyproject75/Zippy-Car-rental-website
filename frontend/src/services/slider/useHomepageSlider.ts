@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fetchPublicSliderSlides } from "@/services/slider/api";
 import {
   loadResolvedSliderSlides,
   revokeResolvedSlideUrls,
@@ -9,30 +10,39 @@ import {
 import type { ResolvedHomepageSlide } from "@/types/homepage-slider";
 
 /**
- * Loads active homepage hero slides from IndexedDB + localStorage and keeps them
- * synchronized whenever the admin saves updates in the same browser session.
+ * Loads active homepage hero slides globally from the backend API (with local fallback
+ * if offline) and stays synchronized when the Admin Panel saves updates.
  */
-export function useHomepageSlider(enabled = true): {
+export function useHomepageSlider(
+  enabled = true,
+  initialSlides?: ResolvedHomepageSlide[],
+): {
   customSlides: ResolvedHomepageSlide[];
   ready: boolean;
 } {
-  const [customSlides, setCustomSlides] = useState<ResolvedHomepageSlide[]>([]);
-  const [ready, setReady] = useState(false);
-  const currentUrlsRef = useRef<ResolvedHomepageSlide[]>([]);
+  const [customSlides, setCustomSlides] = useState<ResolvedHomepageSlide[]>(
+    () => initialSlides ?? [],
+  );
+  const [ready, setReady] = useState(() => initialSlides !== undefined);
+  const currentUrlsRef = useRef<ResolvedHomepageSlide[]>(initialSlides ?? []);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
 
     async function refresh() {
-      const snapshot = await loadResolvedSliderSlides({ activeOnly: true });
+      const apiResult = await fetchPublicSliderSlides();
+      const nextSlides = apiResult.ok
+        ? apiResult.slides
+        : (await loadResolvedSliderSlides({ activeOnly: true })).slides;
+
       if (cancelled) {
-        revokeResolvedSlideUrls(snapshot.slides);
+        revokeResolvedSlideUrls(nextSlides);
         return;
       }
       const previous = currentUrlsRef.current;
-      currentUrlsRef.current = snapshot.slides;
-      setCustomSlides(snapshot.slides);
+      currentUrlsRef.current = nextSlides;
+      setCustomSlides(nextSlides);
       setReady(true);
       revokeResolvedSlideUrls(previous);
     }

@@ -410,12 +410,30 @@ export function BookingForm({
     return { depositLabel, paymentLabel };
   }
 
-  function handleApplyCoupon() {
+  async function handleApplyCoupon() {
     const normalized = normalizeCouponCode(couponInput);
     if (!normalized) {
       setCouponMessage({ tone: "error", text: "Enter a coupon code." });
       return;
     }
+
+    const { validatePublicCouponCode } = await import("@/services/coupons/api");
+    const remoteResult = await validatePublicCouponCode(normalized);
+    if (remoteResult.valid) {
+      setCouponInput(remoteResult.coupon.code);
+      setAppliedCoupon(remoteResult.coupon);
+      setCouponMessage({
+        tone: "success",
+        text: `${remoteResult.coupon.code} applied — ${remoteResult.coupon.discountPercentage}% OFF!`,
+      });
+      return;
+    }
+    if (!remoteResult.unavailable) {
+      setAppliedCoupon(null);
+      setCouponMessage({ tone: "error", text: remoteResult.error });
+      return;
+    }
+
     const storedCoupons = loadCoupons();
     const match = storedCoupons.find((item) => normalizeCouponCode(item.code) === normalized);
     if (!match) {

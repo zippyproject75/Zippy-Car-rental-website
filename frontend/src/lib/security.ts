@@ -18,6 +18,7 @@ export function buildContentSecurityPolicy(options: {
   isDev: boolean;
   mapsEnabled: boolean;
   apiOrigin?: string;
+  storageOrigin?: string;
 }): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -25,7 +26,7 @@ export function buildContentSecurityPolicy(options: {
     // inline bootstrap scripts therefore need 'unsafe-inline'. No third-party scripts load.
     "script-src": ["'self'", "'unsafe-inline'", ...(options.isDev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:"],
+    "img-src": ["'self'", "data:", "blob:", ...(options.storageOrigin ? [options.storageOrigin] : [])],
     "font-src": ["'self'"],
     "connect-src": [
       "'self'",

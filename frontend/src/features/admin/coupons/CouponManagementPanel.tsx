@@ -22,11 +22,19 @@ import { cn } from "@/lib/cn";
 import { calculateCouponStats, filterAndSortCoupons, getTodayBusinessDateKey } from "@/lib/coupons";
 import { formatDateKey } from "@/lib/formatting";
 import {
+  createAdminCoupon,
+  deleteAdminCoupon,
+  fetchAdminCoupons,
+  updateAdminCoupon,
+  updateAdminCouponStatus,
+} from "@/services/coupons/api";
+import {
   COUPONS_STORAGE_KEY,
   createStoredCoupon,
   deleteStoredCoupon,
   insertDemoCoupons,
   loadCouponsWithStatus,
+  saveCoupons,
   setStoredCouponStatus,
   updateStoredCoupon,
 } from "@/services/coupons/storage";
@@ -72,13 +80,27 @@ export function CouponManagementPanel() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    void fetchAdminCoupons().then((result) => {
+      if (cancelled) return;
+      if (result.ok) {
+        setStorageState({ coupons: result.coupons, corrupted: false });
+        saveCoupons(result.coupons);
+      } else if (!result.unavailable) {
+        showError(result.error);
+      }
+    });
+
     const handleStorage = (event: StorageEvent) => {
       if (event.key === COUPONS_STORAGE_KEY || event.key === null) {
         setStorageState(loadCouponsWithStatus());
       }
     };
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -95,25 +117,66 @@ export function CouponManagementPanel() {
     setFeedback({ tone: "error", message });
   }
 
-  function handleSaveCoupon(draft: CouponDraft, editingId?: string): boolean {
-    const result = editingId ? updateStoredCoupon(editingId, draft) : createStoredCoupon(draft);
+  async function handleSaveCoupon(draft: CouponDraft, editingId?: string): Promise<boolean> {
+    const apiResult = editingId
+      ? await updateAdminCoupon(editingId, draft)
+      : await createAdminCoupon(draft);
 
-    if (!result.ok) {
-      showError(result.error);
+    if (apiResult.ok) {
+      const nextCoupons = editingId
+        ? storageState.coupons.map((c) => (c.id === apiResult.coupon.id ? apiResult.coupon : c))
+        : [apiResult.coupon, ...storageState.coupons];
+      setStorageState({ coupons: nextCoupons, corrupted: false });
+      saveCoupons(nextCoupons);
+      showSuccess(
+        editingId
+          ? `Coupon "${apiResult.coupon.code}" updated (${apiResult.coupon.discountPercentage}% discount).`
+          : `Coupon "${apiResult.coupon.code}" created (${apiResult.coupon.discountPercentage}% discount).`,
+      );
+      return true;
+    }
+
+    if (!apiResult.unavailable) {
+      showError(apiResult.error);
       return false;
     }
 
-    setStorageState({ coupons: result.coupons, corrupted: false });
+    const fallback = editingId ? updateStoredCoupon(editingId, draft) : createStoredCoupon(draft);
+    if (!fallback.ok) {
+      showError(fallback.error);
+      return false;
+    }
+    setStorageState({ coupons: fallback.coupons, corrupted: false });
     showSuccess(
       editingId
-        ? `Coupon "${result.coupon.code}" updated (${result.coupon.discountPercentage}% discount).`
-        : `Coupon "${result.coupon.code}" created (${result.coupon.discountPercentage}% discount).`,
+        ? `Coupon "${fallback.coupon.code}" updated (${fallback.coupon.discountPercentage}% discount).`
+        : `Coupon "${fallback.coupon.code}" created (${fallback.coupon.discountPercentage}% discount).`,
     );
     return true;
   }
 
-  function handleToggleStatus(coupon: Coupon) {
+  async function handleToggleStatus(coupon: Coupon) {
     const nextStatus = coupon.status === "active" ? "inactive" : "active";
+    const apiResult = await updateAdminCouponStatus(coupon.id, nextStatus);
+    if (apiResult.ok) {
+      const nextCoupons = storageState.coupons.map((c) =>
+        c.id === apiResult.coupon.id ? apiResult.coupon : c,
+      );
+      setStorageState({ coupons: nextCoupons, corrupted: false });
+      saveCoupons(nextCoupons);
+      showSuccess(
+        nextStatus === "active"
+          ? `Coupon "${coupon.code}" activated.`
+          : `Coupon "${coupon.code}" deactivated.`,
+      );
+      return;
+    }
+
+    if (!apiResult.unavailable) {
+      showError(apiResult.error);
+      return;
+    }
+
     const result = setStoredCouponStatus(coupon.id, nextStatus);
     if (!result.ok) {
       showError(result.error);
@@ -127,7 +190,26 @@ export function CouponManagementPanel() {
     );
   }
 
-  function handleConfirmDelete(coupon: Coupon) {
+  async function handleConfirmDelete(coupon: Coupon) {
+    const apiResult = await deleteAdminCoupon(coupon.id);
+    if (apiResult.ok) {
+      const nextCoupons = storageState.coupons.filter((c) => c.id !== coupon.id);
+      setStorageState({ coupons: nextCoupons, corrupted: false });
+      saveCoupons(nextCoupons);
+      setDeletingCoupon(null);
+      if (viewingCoupon?.id === coupon.id) {
+        setViewingCoupon(null);
+      }
+      showSuccess(`Coupon "${coupon.code}" deleted.`);
+      return;
+    }
+
+    if (!apiResult.unavailable) {
+      showError(apiResult.error);
+      setDeletingCoupon(null);
+      return;
+    }
+
     const result = deleteStoredCoupon(coupon.id);
     if (!result.ok) {
       showError(result.error);
@@ -620,9 +702,8 @@ export function CouponManagementPanel() {
         )}
 
         <p className="mt-5 border-t border-line pt-3 text-xs text-ink-3">
-          Coupons are stored locally in this browser (
-          <code className="font-mono">{COUPONS_STORAGE_KEY}</code>). Data is browser-specific and
-          not synchronized across devices until backend integration in a future phase.
+          Coupons are stored in the backend database and validated globally for all accounts and
+          guest bookings.
         </p>
       </div>
 

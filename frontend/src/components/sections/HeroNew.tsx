@@ -215,12 +215,14 @@ const AUTOPLAY_INTERVAL = 5000;
 export interface HeroNewProps {
   /** Optional slides passed by Admin Live Preview so preview shares the exact homepage slider. */
   previewSlides?: ResolvedHomepageSlide[];
+  /** Server-rendered global slides so first paint immediately reflects admin slider configuration. */
+  initialSlides?: ResolvedHomepageSlide[];
 }
 
-export function HeroNew({ previewSlides }: HeroNewProps = {}) {
+export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
   const prefersReducedMotion = useReducedMotion();
   const isPreviewMode = previewSlides !== undefined;
-  const { customSlides: storedCustomSlides } = useHomepageSlider(!isPreviewMode);
+  const { customSlides: storedCustomSlides } = useHomepageSlider(!isPreviewMode, initialSlides);
   const activeCustomSlides = previewSlides ?? storedCustomSlides;
   const usingCustomSlides = activeCustomSlides.length > 0;
 

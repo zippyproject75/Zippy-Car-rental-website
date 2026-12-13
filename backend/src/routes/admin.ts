@@ -703,4 +703,375 @@ export function registerAdminRoutes(app: FastifyInstance) {
     }
     return reply.send({ entries: await getRecentAdminActivity(limit) });
   });
+
+  // ── Homepage Slider Global Management ──
+  const sliderBucket = () => process.env.SUPABASE_STORAGE_BUCKET ?? "vehicle-images";
+
+  function serializeSlide(row: Record<string, unknown>) {
+    return {
+      id: row.id,
+      imageId: row.id,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      fileSize: Number(row.fileSize),
+      width: row.width === null || row.width === undefined ? undefined : Number(row.width),
+      height: row.height === null || row.height === undefined ? undefined : Number(row.height),
+      isActive: Boolean(row.isActive),
+      position: Number(row.position),
+      createdAt: new Date(String(row.createdAt)).toISOString(),
+      updatedAt: new Date(String(row.updatedAt)).toISOString(),
+      objectUrl: databaseImageUrl(String(row.storagePath)),
+    };
+  }
+
+  app.get("/api/admin/slider", async (request, reply) => {
+    if (!(await requireOwner(request, reply, "homepage:write"))) return;
+    const rows = await getDatabase()`
+      SELECT id, storage_path AS "storagePath", file_name AS "fileName",
+        mime_type AS "mimeType", file_size AS "fileSize", width, height,
+        is_active AS "isActive", position,
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM homepage_slides
+      ORDER BY position ASC, created_at ASC
+    `;
+    return reply.send({ slides: rows.map(serializeSlide) });
+  });
+
+  app.post("/api/admin/slider/upload", async (request, reply) => {
+    const user = await requireOwner(request, reply, "homepage:write");
+    if (!user) return;
+    const file = await request.file();
+    if (!file) return reply.code(400).send({ error: "Select an image to upload." });
+    const image = await file.toBuffer();
+    if (!isSupportedImage(file.mimetype, image)) {
+      return reply.code(415).send({ error: "Only valid PNG, JPEG, and WebP images are supported." });
+    }
+    const query = request.query as {
+      width?: string;
+      height?: string;
+      isActive?: string;
+      position?: string;
+    };
+    const width = query.width && Number.isFinite(Number(query.width)) ? Math.round(Number(query.width)) : null;
+    const height = query.height && Number.isFinite(Number(query.height)) ? Math.round(Number(query.height)) : null;
+    const isActive = query.isActive !== "false";
+    const extension = file.mimetype === "image/jpeg" ? "jpg" : file.mimetype.slice("image/".length);
+    const storagePath = `slider/${crypto.randomUUID()}.${extension}`;
+    const storage = supabaseStorage().from(sliderBucket());
+    const { error: uploadError } = await storage.upload(storagePath, image, {
+      contentType: file.mimetype,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (uploadError) throw new Error(`Slider image upload failed: ${uploadError.message}`);
+
+    try {
+      const [created] = await getDatabase()`
+        INSERT INTO homepage_slides (
+          storage_path, file_name, mime_type, file_size, width, height, is_active, position
+        ) VALUES (
+          ${storagePath},
+          ${(file.filename || `slide.${extension}`).slice(0, 255)},
+          ${file.mimetype},
+          ${image.byteLength},
+          ${width},
+          ${height},
+          ${isActive},
+          ${
+            query.position && Number.isInteger(Number(query.position))
+              ? Number(query.position)
+              : await getDatabase()`SELECT COALESCE(MAX(position), 0) + 1 AS next FROM homepage_slides`.then(
+                  (r) => Number(r[0]?.next ?? 1),
+                )
+          }
+        )
+        RETURNING id, storage_path AS "storagePath", file_name AS "fileName",
+          mime_type AS "mimeType", file_size AS "fileSize", width, height,
+          is_active AS "isActive", position,
+          created_at AS "createdAt", updated_at AS "updatedAt"
+      `;
+      if (!created) throw new Error("Slider record could not be created.");
+      await recordAdminActivity({
+        actorUserId: user.id,
+        action: "homepage.slide_uploaded",
+        subjectType: "homepage_slide",
+        subjectId: created.id,
+        summary: { fileName: created.fileName, mimeType: file.mimetype },
+        requestMetadata: requestMetadata(request),
+      });
+      return reply.code(201).send({ slide: serializeSlide(created) });
+    } catch (error) {
+      await storage.remove([storagePath]).catch(() => undefined);
+      throw error;
+    }
+  });
+
+  app.post("/api/admin/slider/:id/replace", async (request, reply) => {
+    const user = await requireOwner(request, reply, "homepage:write");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const [existing] = await getDatabase()`
+      SELECT id, storage_path AS "storagePath" FROM homepage_slides WHERE id = ${id}
+    `;
+    if (!existing) return reply.code(404).send({ error: "Slider image not found." });
+
+    const file = await request.file();
+    if (!file) return reply.code(400).send({ error: "Select an image to upload." });
+    const image = await file.toBuffer();
+    if (!isSupportedImage(file.mimetype, image)) {
+      return reply.code(415).send({ error: "Only valid PNG, JPEG, and WebP images are supported." });
+    }
+    const query = request.query as { width?: string; height?: string };
+    const width = query.width && Number.isFinite(Number(query.width)) ? Math.round(Number(query.width)) : null;
+    const height = query.height && Number.isFinite(Number(query.height)) ? Math.round(Number(query.height)) : null;
+    const extension = file.mimetype === "image/jpeg" ? "jpg" : file.mimetype.slice("image/".length);
+    const storagePath = `slider/${crypto.randomUUID()}.${extension}`;
+    const storage = supabaseStorage().from(sliderBucket());
+    const { error: uploadError } = await storage.upload(storagePath, image, {
+      contentType: file.mimetype,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (uploadError) throw new Error(`Slider replacement upload failed: ${uploadError.message}`);
+
+    try {
+      const [updated] = await getDatabase()`
+        UPDATE homepage_slides SET
+          storage_path = ${storagePath},
+          file_name = ${(file.filename || `slide.${extension}`).slice(0, 255)},
+          mime_type = ${file.mimetype},
+          file_size = ${image.byteLength},
+          width = ${width},
+          height = ${height},
+          updated_at = now()
+        WHERE id = ${id}
+        RETURNING id, storage_path AS "storagePath", file_name AS "fileName",
+          mime_type AS "mimeType", file_size AS "fileSize", width, height,
+          is_active AS "isActive", position,
+          created_at AS "createdAt", updated_at AS "updatedAt"
+      `;
+      if (!updated) throw new Error("Slider record could not be updated.");
+      if (existing.storagePath && !String(existing.storagePath).startsWith("/")) {
+        await storage.remove([String(existing.storagePath)]).catch(() => undefined);
+      }
+      await recordAdminActivity({
+        actorUserId: user.id,
+        action: "homepage.slide_replaced",
+        subjectType: "homepage_slide",
+        subjectId: id,
+        summary: { fileName: updated.fileName },
+        requestMetadata: requestMetadata(request),
+      });
+      return reply.send({ slide: serializeSlide(updated) });
+    } catch (error) {
+      await storage.remove([storagePath]).catch(() => undefined);
+      throw error;
+    }
+  });
+
+  app.put("/api/admin/slider/sequence", async (request, reply) => {
+    const user = await requireOwner(request, reply, "homepage:write");
+    if (!user) return;
+    const body = parsedBody(
+      request,
+      reply,
+      z.object({
+        slides: z.array(
+          z.object({
+            id: z.string().uuid(),
+            isActive: z.boolean(),
+            position: z.number().int().min(1).max(1000),
+          }).strict(),
+        ).max(100),
+      }).strict(),
+    );
+    if (!body) return;
+
+    const keptIds = body.slides.map((s) => s.id);
+    const removedPaths: string[] = [];
+
+    const updatedRows = await getDatabase().begin(async (tx) => {
+      const existingRows = await tx`SELECT id, storage_path AS "storagePath" FROM homepage_slides`;
+      for (const row of existingRows) {
+        if (!keptIds.includes(row.id)) {
+          await tx`DELETE FROM homepage_slides WHERE id = ${row.id}`;
+          if (row.storagePath && !String(row.storagePath).startsWith("/")) {
+            removedPaths.push(String(row.storagePath));
+          }
+        }
+      }
+      for (const [index, slide] of body.slides.entries()) {
+        await tx`
+          UPDATE homepage_slides
+          SET position = ${index + 1}, is_active = ${slide.isActive}, updated_at = now()
+          WHERE id = ${slide.id}
+        `;
+      }
+      return tx`
+        SELECT id, storage_path AS "storagePath", file_name AS "fileName",
+          mime_type AS "mimeType", file_size AS "fileSize", width, height,
+          is_active AS "isActive", position,
+          created_at AS "createdAt", updated_at AS "updatedAt"
+        FROM homepage_slides
+        ORDER BY position ASC, created_at ASC
+      `;
+    });
+
+    if (removedPaths.length > 0) {
+      await supabaseStorage().from(sliderBucket()).remove(removedPaths).catch(() => undefined);
+    }
+
+    await recordAdminActivity({
+      actorUserId: user.id,
+      action: "homepage.slider_saved",
+      subjectType: "homepage_slide",
+      subjectId: null,
+      summary: { total: updatedRows.length, active: updatedRows.filter((r) => r.isActive).length },
+      requestMetadata: requestMetadata(request),
+    });
+    return reply.send({ slides: updatedRows.map(serializeSlide) });
+  });
+
+  // ── Global Coupons Management ──
+  const couponBodySchema = z.object({
+    code: z.string().trim().min(3).max(32).regex(/^[A-Za-z0-9_-]{3,32}$/),
+    discountPercentage: z.number().gt(0).lte(100),
+    description: z.string().trim().max(240).optional(),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    status: z.enum(["active", "inactive"]),
+    maxUses: z.number().int().min(1).max(1000000).optional(),
+    isDemo: z.boolean().optional(),
+  }).strict();
+
+  function serializeCoupon(row: Record<string, unknown>) {
+    return {
+      id: row.id,
+      code: row.code,
+      discountPercentage: Number(row.discountPercentage),
+      description: row.description ?? undefined,
+      startDate: row.startDate,
+      expiryDate: row.expiryDate,
+      status: row.status,
+      maxUses: row.maxUses === null || row.maxUses === undefined ? undefined : Number(row.maxUses),
+      isDemo: Boolean(row.isDemo),
+      createdAt: new Date(String(row.createdAt)).toISOString(),
+      updatedAt: new Date(String(row.updatedAt)).toISOString(),
+    };
+  }
+
+  app.get("/api/admin/coupons", async (request, reply) => {
+    if (!(await requireOwner(request, reply, "coupons:write"))) return;
+    const rows = await getDatabase()`
+      SELECT id, code, discount_percentage AS "discountPercentage", description,
+        start_date AS "startDate", expiry_date AS "expiryDate", status,
+        max_uses AS "maxUses", is_demo AS "isDemo",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM coupons
+      ORDER BY created_at DESC
+    `;
+    return reply.send({ coupons: rows.map(serializeCoupon) });
+  });
+
+  app.post("/api/admin/coupons", async (request, reply) => {
+    const user = await requireOwner(request, reply, "coupons:write");
+    if (!user) return;
+    const body = parsedBody(request, reply, couponBodySchema);
+    if (!body) return;
+    if (body.expiryDate < body.startDate) {
+      return reply.code(400).send({ error: "Expiry date cannot be earlier than the start date." });
+    }
+    const normalizedCode = body.code.toUpperCase();
+    const [duplicate] = await getDatabase()`
+      SELECT id FROM coupons WHERE upper(code) = ${normalizedCode}
+    `;
+    if (duplicate) {
+      return reply.code(409).send({ error: `Coupon code "${normalizedCode}" already exists.` });
+    }
+    const [created] = await getDatabase()`
+      INSERT INTO coupons (
+        code, discount_percentage, description, start_date, expiry_date, status, max_uses, is_demo
+      ) VALUES (
+        ${normalizedCode}, ${body.discountPercentage}, ${body.description ?? null},
+        ${body.startDate}, ${body.expiryDate}, ${body.status}, ${body.maxUses ?? null}, ${body.isDemo ?? false}
+      )
+      RETURNING id, code, discount_percentage AS "discountPercentage", description,
+        start_date AS "startDate", expiry_date AS "expiryDate", status,
+        max_uses AS "maxUses", is_demo AS "isDemo",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    if (!created) return reply.code(500).send({ error: "Coupon could not be created." });
+    await recordAdminActivity({
+      actorUserId: user.id,
+      action: "coupon.created",
+      subjectType: "coupon",
+      subjectId: created.id,
+      summary: { code: created.code, discountPercentage: Number(created.discountPercentage) },
+      requestMetadata: requestMetadata(request),
+    });
+    return reply.code(201).send({ coupon: serializeCoupon(created) });
+  });
+
+  app.put("/api/admin/coupons/:id", async (request, reply) => {
+    const user = await requireOwner(request, reply, "coupons:write");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const body = parsedBody(request, reply, couponBodySchema);
+    if (!body) return;
+    if (body.expiryDate < body.startDate) {
+      return reply.code(400).send({ error: "Expiry date cannot be earlier than the start date." });
+    }
+    const normalizedCode = body.code.toUpperCase();
+    const [duplicate] = await getDatabase()`
+      SELECT id FROM coupons WHERE upper(code) = ${normalizedCode} AND id <> ${id}
+    `;
+    if (duplicate) {
+      return reply.code(409).send({ error: `Coupon code "${normalizedCode}" already exists.` });
+    }
+    const [updated] = await getDatabase()`
+      UPDATE coupons SET
+        code = ${normalizedCode},
+        discount_percentage = ${body.discountPercentage},
+        description = ${body.description ?? null},
+        start_date = ${body.startDate},
+        expiry_date = ${body.expiryDate},
+        status = ${body.status},
+        max_uses = ${body.maxUses ?? null},
+        updated_at = now()
+      WHERE id = ${id}
+      RETURNING id, code, discount_percentage AS "discountPercentage", description,
+        start_date AS "startDate", expiry_date AS "expiryDate", status,
+        max_uses AS "maxUses", is_demo AS "isDemo",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    if (!updated) return reply.code(404).send({ error: "Coupon not found." });
+    return reply.send({ coupon: serializeCoupon(updated) });
+  });
+
+  app.patch("/api/admin/coupons/:id/status", async (request, reply) => {
+    const user = await requireOwner(request, reply, "coupons:write");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const body = parsedBody(request, reply, z.object({ status: z.enum(["active", "inactive"]) }).strict());
+    if (!body) return;
+    const [updated] = await getDatabase()`
+      UPDATE coupons SET status = ${body.status}, updated_at = now()
+      WHERE id = ${id}
+      RETURNING id, code, discount_percentage AS "discountPercentage", description,
+        start_date AS "startDate", expiry_date AS "expiryDate", status,
+        max_uses AS "maxUses", is_demo AS "isDemo",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    if (!updated) return reply.code(404).send({ error: "Coupon not found." });
+    return reply.send({ coupon: serializeCoupon(updated) });
+  });
+
+  app.delete("/api/admin/coupons/:id", async (request, reply) => {
+    const user = await requireOwner(request, reply, "coupons:write");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const [deleted] = await getDatabase()`DELETE FROM coupons WHERE id = ${id} RETURNING id`;
+    if (!deleted) return reply.code(404).send({ error: "Coupon not found." });
+    return reply.code(204).send();
+  });
 }

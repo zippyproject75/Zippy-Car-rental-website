@@ -264,6 +264,83 @@ export function createServer(): FastifyInstance {
     return reply.send({ locations });
   });
 
+  app.get("/api/public/slider", async (_request, reply) => {
+    const rows = await getDatabase()`
+      SELECT id, storage_path AS "storagePath", file_name AS "fileName",
+        mime_type AS "mimeType", file_size AS "fileSize", width, height,
+        is_active AS "isActive", position,
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM homepage_slides
+      WHERE is_active = true
+      ORDER BY position ASC, created_at ASC
+    `;
+    return reply.send({
+      slides: rows.map((row) => ({
+        id: row.id,
+        imageId: row.id,
+        fileName: row.fileName,
+        mimeType: row.mimeType,
+        fileSize: Number(row.fileSize),
+        width: row.width === null ? undefined : Number(row.width),
+        height: row.height === null ? undefined : Number(row.height),
+        isActive: Boolean(row.isActive),
+        position: Number(row.position),
+        createdAt: new Date(row.createdAt).toISOString(),
+        updatedAt: new Date(row.updatedAt).toISOString(),
+        objectUrl: publicImageUrl(row.storagePath),
+      })),
+    });
+  });
+
+  app.get("/api/public/coupons/validate", async (request, reply) => {
+    const query = request.query as { code?: string };
+    const code = (query.code ?? "").trim().toUpperCase();
+    if (!code) {
+      return reply.code(400).send({ valid: false, error: "Enter a coupon code." });
+    }
+    const [coupon] = await getDatabase()`
+      SELECT id, code, discount_percentage AS "discountPercentage", description,
+        start_date AS "startDate", expiry_date AS "expiryDate", status,
+        max_uses AS "maxUses", is_demo AS "isDemo",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM coupons
+      WHERE upper(code) = ${code}
+      LIMIT 1
+    `;
+    if (!coupon) {
+      return reply.code(404).send({
+        valid: false,
+        error: "Invalid coupon code. Please check and try again.",
+      });
+    }
+    const todayIst = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+    if (coupon.status !== "active") {
+      return reply.code(400).send({ valid: false, error: "This coupon is currently inactive." });
+    }
+    if (todayIst < coupon.startDate) {
+      return reply.code(400).send({ valid: false, error: "This coupon is not active yet." });
+    }
+    if (todayIst > coupon.expiryDate) {
+      return reply.code(400).send({ valid: false, error: "This coupon has expired." });
+    }
+    return reply.send({
+      valid: true,
+      coupon: {
+        ...coupon,
+        discountPercentage: Number(coupon.discountPercentage),
+        maxUses: coupon.maxUses === null ? undefined : Number(coupon.maxUses),
+        createdAt: new Date(coupon.createdAt).toISOString(),
+        updatedAt: new Date(coupon.updatedAt).toISOString(),
+      },
+    });
+  });
+
   app.post("/api/enquiries", async (request, reply) => {
     const authenticated = await getCurrentUser(request, reply);
     if (reply.sent) return;

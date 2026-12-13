@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { getApprovedFaqs } from "@/data/faqs";
 import { CarGrid } from "@/features/cars/CarGrid";
 import { getPublicCars } from "@/lib/catalog";
+import { getPublicSliderSlides } from "@/lib/slider-api";
 import { env } from "@/lib/env";
 import { autoRentalJsonLd, faqPageJsonLd, webSiteJsonLd } from "@/lib/jsonld";
 import { resolveLocale, type LocaleParams } from "@/lib/page";
@@ -37,12 +38,12 @@ export default async function HomePage({ params }: LocaleParams) {
     question: f.content[locale].question,
     answer: f.content[locale].answer ?? "",
   }));
-  const cars = await getPublicCars();
+  const [cars, initialSlides] = await Promise.all([getPublicCars(), getPublicSliderSlides()]);
 
   return (
     <>
       {/* ── SECTION 1: HERO — WHAT YOU OFFER AND WHERE ── */}
-      <HeroNew />
+      <HeroNew initialSlides={initialSlides} />
 
       {/* ── SEARCH BAR (Replace benefits strip) ── */}
       <RentalSearchBar />

@@ -7,14 +7,15 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const isFigmaPreview = Boolean(process.env.FIGMA);
 const cspMode = process.env.CSP_MODE === "enforce" ? "enforce" : "report-only";
-const baseCsp = buildContentSecurityPolicy({
-  isDev: process.env.NODE_ENV === "development",
-  mapsEnabled: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY),
-});
-const csp = isFigmaPreview ? baseCsp.replace("; frame-ancestors 'none'", "") : baseCsp;
 const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : null;
+const baseCsp = buildContentSecurityPolicy({
+  isDev: process.env.NODE_ENV === "development",
+  mapsEnabled: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY),
+  storageOrigin: supabaseHostname ? `https://${supabaseHostname}` : undefined,
+});
+const csp = isFigmaPreview ? baseCsp.replace("; frame-ancestors 'none'", "") : baseCsp;
 
 const securityHeaders = [
   {

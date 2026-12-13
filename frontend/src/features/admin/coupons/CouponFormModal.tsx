@@ -37,7 +37,7 @@ export function CouponFormModal({
   editingCoupon: Coupon | null;
   existingCoupons: readonly Coupon[];
   onClose: () => void;
-  onSave: (draft: CouponDraft, editingId?: string) => boolean;
+  onSave: (draft: CouponDraft, editingId?: string) => boolean | Promise<boolean>;
   onDelete?: (coupon: Coupon) => void;
   onNotify: (message: string) => void;
 }) {
@@ -48,6 +48,7 @@ export function CouponFormModal({
     editingCoupon ? couponToDraft(editingCoupon) : createEmptyCouponDraft(),
   );
   const [errors, setErrors] = useState<CouponValidationErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [referenceAmountInput, setReferenceAmountInput] = useState("2000");
   const [copiedInForm, setCopiedInForm] = useState(false);
 
@@ -109,8 +110,9 @@ export function CouponFormModal({
     setReferenceAmountInput(raw);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const result = validateCouponDraft(draft, existingCoupons, editingCoupon?.id);
     if (!result.ok) {
       setErrors(result.errors);
@@ -125,9 +127,14 @@ export function CouponFormModal({
       maxUses: result.value.maxUses !== undefined ? String(result.value.maxUses) : "",
     };
 
-    const saved = onSave(normalizedDraft, editingCoupon?.id);
-    if (saved) {
-      onClose();
+    setSubmitting(true);
+    try {
+      const saved = await onSave(normalizedDraft, editingCoupon?.id);
+      if (saved) {
+        onClose();
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
