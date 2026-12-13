@@ -1,16 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, Car as CarIcon, CircleAlert, Clock, Info, RefreshCw } from "lucide-react";
+import {
+  ArrowRight,
+  Car as CarIcon,
+  Check,
+  CircleAlert,
+  Clock,
+  Info,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
 import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
+import QRCode from "qrcode";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { bookingRules } from "@/data/booking";
 import { packagePricing, pricingConfig } from "@/data/pricing";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import type { VisibleContacts } from "@/lib/contacts";
+import { localizedPath } from "@/lib/routes";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   requestDateBounds,
   timeSlots,
@@ -49,8 +62,40 @@ export type BookingBranchOption = { id: BranchId; name: string; pending: boolean
 export type BookingPickupLocationOption = { id: string; name: string; googleMapsUrl: string };
 
 type PackageType = "12-hour" | "24-hour";
-type FieldKey = RequestField | "branchId" | "pickupLocationId";
+type SecurityDepositType = "cash" | "bike";
+type PaymentMethodType = "cash" | "upi";
+type FieldKey = RequestField | "branchId" | "pickupLocationId" | "terms";
 type Errors = Partial<Record<FieldKey, string>>;
+
+const BOOKING_AMOUNT_INR = 1000;
+const UPI_ID = process.env.NEXT_PUBLIC_UPI_ID ?? "9921208410@ybl";
+const UPI_URL = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Zippy Car Rental")}&am=${BOOKING_AMOUNT_INR}&cu=INR&tn=${encodeURIComponent("Zippy Car Booking")}`;
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.14c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c.02 4.54-3.68 8.24-8.22 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.47c-.17 0-.44.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.24 3.74.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29Z" />
+    </svg>
+  );
+}
+
+function getAuthCallbackUrl(nextPath: string): string {
+  const browserOrigin = window.location.origin;
+  const hostname = window.location.hostname;
+  const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+  let origin = browserOrigin;
+  if (!isLocalHost) {
+    const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+    if (configured) {
+      try {
+        origin = new URL(configured).origin;
+      } catch {
+        // Use browser origin if configured URL is invalid.
+      }
+    }
+  }
+  return `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+}
 
 const SLOTS = timeSlots(bookingRules.slotMinutes);
 const FIELD_ORDER: FieldKey[] = [
@@ -60,6 +105,7 @@ const FIELD_ORDER: FieldKey[] = [
   "pickupTime",
   "returnDate",
   "returnTime",
+  "terms",
 ];
 
 export function BookingForm({
@@ -70,6 +116,8 @@ export function BookingForm({
   initialCarId = null,
   headingId,
   showCarPreview = true,
+  isSignedIn = true,
+  userEmail = null,
 }: {
   cars: BookingCarOption[];
   branches: BookingBranchOption[];
@@ -78,6 +126,8 @@ export function BookingForm({
   initialCarId?: CarId | null;
   headingId?: string;
   showCarPreview?: boolean;
+  isSignedIn?: boolean;
+  userEmail?: string | null;
 }) {
   const t = useTranslations("Booking");
   const tDuration = useTranslations("Duration");
@@ -95,6 +145,13 @@ export function BookingForm({
   const [returnDate, setReturnDate] = useState("");
   const [returnTime, setReturnTime] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<PackageType>("12-hour");
+  const [securityDeposit, setSecurityDeposit] = useState<SecurityDepositType>("cash");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("cash");
+  const [paidBookingAmount, setPaidBookingAmount] = useState(false);
+  const [upiQrDataUrl, setUpiQrDataUrl] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [returnTimeManuallyEdited, setReturnTimeManuallyEdited] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -115,6 +172,22 @@ export function BookingForm({
       packagePricing["24-hour"][car.id as keyof (typeof packagePricing)["24-hour"]] !== null
     );
   });
+
+  // Generate real scannable UPI QR code when UPI payment method is active
+  useEffect(() => {
+    if (paymentMethod !== "upi" || upiQrDataUrl) return;
+    let active = true;
+    void QRCode.toDataURL(UPI_URL, { width: 176, margin: 1 })
+      .then((url) => {
+        if (active) setUpiQrDataUrl(url);
+      })
+      .catch(() => {
+        // Keep PAY WITH UPI link usable even if QR generation fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [paymentMethod, upiQrDataUrl]);
 
   // Bounds are computed from "now" on the client; the server render uses a stable window.
   const [now] = useState(() => new Date());
@@ -280,16 +353,26 @@ export function BookingForm({
       }
     }
     if (!pickupLocationId) next.pickupLocationId = t("errors.pickupLocationRequired");
-    // Branch selection is now optional - customers can choose from pickup locations on homepage
-    // if (branches.length > 0 && !branchId) next.branchId = t("errors.branchRequired");
+    if (!acceptedTerms) next.terms = "Please accept the Terms & Conditions to continue.";
     return next;
   }
 
   // After the first submit attempt, errors update live as the visitor corrects fields.
   const liveErrors = submitted ? collectErrors() : errors;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function buildCheckoutLabels() {
+    const depositLabel =
+      securityDeposit === "bike" ? "Bike (Deposit waived)" : "Cash Deposit";
+    const paymentLabel =
+      paymentMethod === "upi"
+        ? paidBookingAmount
+          ? `UPI (₹${BOOKING_AMOUNT_INR} booking amount marked as paid)`
+          : `UPI (₹${BOOKING_AMOUNT_INR} booking amount, remaining at pickup)`
+        : "Cash";
+    return { depositLabel, paymentLabel };
+  }
+
+  function prepareBookingEnquiry() {
     setSubmitted(true);
     setSubmitWarning("");
     const found = collectErrors();
@@ -297,8 +380,9 @@ export function BookingForm({
     const check = validateRequest(draft, new Date(), bookingRules);
     if (Object.keys(found).length > 0 || !check.ok) {
       requestAnimationFrame(() => summaryRef.current?.focus());
-      return;
+      return null;
     }
+
     const est = calculateEstimate(
       { carId: selectedCar, pickupAt: check.pickupAt, returnAt: check.returnAt },
       getSelectedPricingConfig(),
@@ -310,6 +394,7 @@ export function BookingForm({
     const packageName = selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour");
     const packagePrice = packageInfo?.price ? formatInr(packageInfo.price, locale) : null;
     const freeKm = packageInfo?.limitKm ?? null;
+    const { depositLabel, paymentLabel } = buildCheckoutLabels();
 
     const prepared = enquiryService.prepare(
       {
@@ -322,6 +407,8 @@ export function BookingForm({
         estimate: est.kind === "estimate" ? formatInr(est.amountInr, locale) : packagePrice,
         packageName,
         freeKm: freeKm ? `${freeKm} km` : null,
+        securityDeposit: depositLabel,
+        paymentMethod: paymentLabel,
       },
       {
         greeting: tWa("greeting"),
@@ -341,6 +428,35 @@ export function BookingForm({
         freeKm: tWa("freeKm"),
       },
     );
+
+    return { check, prepared, depositLabel, paymentLabel };
+  }
+
+  function handleBookThroughWhatsApp() {
+    const built = prepareBookingEnquiry();
+    if (!built) return;
+    if (built.prepared.kind === "whatsapp-ready") {
+      window.open(built.prepared.url, "_blank", "noopener,noreferrer");
+    }
+    setResult(built.prepared);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const built = prepareBookingEnquiry();
+    if (!built) return;
+
+    const { check, prepared, depositLabel, paymentLabel } = built;
+
+    if (!isSignedIn) {
+      setEnquiryId(null);
+      setSubmitWarning(
+        "Your booking enquiry is ready below. Sign in with Google or create an account if you also want it saved to your account history.",
+      );
+      setResult(prepared);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const response = await fetch("/api/enquiries", {
@@ -353,6 +469,7 @@ export function BookingForm({
           pickupLocationSlug: pickupLocationId,
           pickupAt: check.pickupAt.toISOString(),
           returnAt: check.returnAt.toISOString(),
+          customerNote: `Security Deposit: ${depositLabel} | Payment: ${paymentLabel}`,
         }),
       });
       if (!response.ok) {
@@ -374,6 +491,28 @@ export function BookingForm({
     }
   }
 
+  async function signInWithGoogle() {
+    setAuthError("");
+    setAuthLoading(true);
+    try {
+      const nextPath = `${localizedPath(locale, "/book")}${
+        selectedCar ? `?car=${encodeURIComponent(selectedCar)}` : ""
+      }`;
+      const { error: googleError } = await getSupabaseBrowserClient().auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: getAuthCallbackUrl(nextPath),
+        },
+      });
+      if (googleError) throw googleError;
+    } catch (error) {
+      setAuthError(
+        error instanceof Error ? error.message : "Google sign-in could not start.",
+      );
+      setAuthLoading(false);
+    }
+  }
+
   const fieldLabel: Record<FieldKey, string> = {
     pickupLocationId: t("pickupLocation"),
     branchId: t("branch"),
@@ -381,8 +520,14 @@ export function BookingForm({
     pickupTime: t("pickupTime"),
     returnDate: t("returnDate"),
     returnTime: t("returnTime"),
+    terms: "Terms & Conditions",
   };
   const shownErrors = FIELD_ORDER.filter((f) => liveErrors[f]);
+  const totalDisplayAmount =
+    rentalSummary.packagePrice ?? rentalSummary.estimate ?? tc("priceOnRequest");
+  const bookNextPath = `${localizedPath(locale, "/book")}${
+    selectedCar ? `?car=${encodeURIComponent(selectedCar)}` : ""
+  }`;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -458,6 +603,76 @@ export function BookingForm({
                 </>
               ) : null}
             </div>
+
+            {/* Optional Sign-In / Create Account Banner for Guest Visitors */}
+            {!isSignedIn ? (
+              <div
+                data-testid="booking-auth-options"
+                className="rounded-card border border-line bg-muted/40 p-4 sm:p-5"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      Sign in to save your booking (optional)
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-2">
+                      You can book directly via WhatsApp, or continue with Google / create an
+                      account.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void signInWithGoogle()}
+                      disabled={authLoading}
+                      data-testid="booking-google-signin"
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-control border border-line bg-canvas px-3.5 text-xs sm:text-sm font-semibold text-ink hover:border-line-strong hover:bg-muted transition-colors disabled:opacity-60"
+                    >
+                      <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0">
+                        <path
+                          fill="#4285F4"
+                          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                        />
+                        <path
+                          fill="#34A853"
+                          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                        />
+                        <path
+                          fill="#FBBC05"
+                          d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                        />
+                        <path
+                          fill="#EA4335"
+                          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                        />
+                      </svg>
+                      {authLoading ? "Connecting…" : "Continue with Google"}
+                    </button>
+                    <Link
+                      href={`/signup?next=${encodeURIComponent(bookNextPath)}`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-control bg-accent px-3.5 text-xs sm:text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
+                    >
+                      Create Account
+                    </Link>
+                    <Link
+                      href={`/login?next=${encodeURIComponent(bookNextPath)}`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-control border border-line px-3 text-xs sm:text-sm font-medium text-ink-2 hover:text-ink hover:bg-muted transition-colors"
+                    >
+                      Sign in
+                    </Link>
+                  </div>
+                </div>
+                {authError ? (
+                  <p role="alert" className="mt-2 text-xs text-danger">
+                    {authError}
+                  </p>
+                ) : null}
+              </div>
+            ) : userEmail ? (
+              <p className="text-xs text-ink-2">
+                Signed in as <span className="font-semibold text-ink">{userEmail}</span>
+              </p>
+            ) : null}
 
             <div className="grid gap-5 sm:grid-cols-2 w-full max-w-full overflow-hidden">
               <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
@@ -831,17 +1046,216 @@ export function BookingForm({
               </dl>
             </div>
 
-            <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <button
-                type="submit"
-                disabled={submitting}
-                aria-busy={submitting ? "true" : undefined}
-                className={buttonClass("primary", "lg", "w-full sm:w-auto sm:shrink-0")}
-                data-testid="booking-submit"
-              >
-                {submitting ? "Sending…" : t("submit")}
-                <ArrowRight aria-hidden className="size-5" />
-              </button>
+            {/* Checkout Summary & Payment Section (matching reference checkout flow) */}
+            <div
+              data-testid="checkout-panel"
+              className="space-y-5 rounded-card border border-line bg-canvas p-4 sm:p-6"
+            >
+              {/* Total Amount */}
+              <div className="flex items-center justify-between gap-4 rounded-control border border-line bg-muted/40 px-4 py-3.5">
+                <span className="text-xs font-bold tracking-[0.1em] uppercase text-accent-ink">
+                  Total Amount
+                </span>
+                <span
+                  data-testid="checkout-total-amount"
+                  className="font-display text-xl sm:text-2xl font-bold text-ink tabular-nums"
+                >
+                  {totalDisplayAmount}
+                </span>
+              </div>
+
+              {/* Security Deposit */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3">
+                  Security Deposit
+                </p>
+                <div className="grid grid-cols-2 gap-2 rounded-control border border-line bg-muted/40 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setSecurityDeposit("cash")}
+                    aria-pressed={securityDeposit === "cash"}
+                    className={cn(
+                      "min-h-11 rounded-md px-3 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase transition-all",
+                      securityDeposit === "cash"
+                        ? "bg-accent text-on-accent shadow-sm"
+                        : "text-ink-2 hover:text-ink",
+                    )}
+                  >
+                    Cash Deposit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSecurityDeposit("bike")}
+                    aria-pressed={securityDeposit === "bike"}
+                    className={cn(
+                      "min-h-11 rounded-md px-3 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase transition-all",
+                      securityDeposit === "bike"
+                        ? "bg-accent text-on-accent shadow-sm"
+                        : "text-ink-2 hover:text-ink",
+                    )}
+                  >
+                    Bike
+                  </button>
+                </div>
+                {securityDeposit === "bike" ? (
+                  <p className="text-xs font-medium text-accent-ink">
+                    Deposit amount waived. You will provide a bike as security instead.
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Payment Method */}
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3">
+                  Payment Method
+                </p>
+                <div className="grid grid-cols-2 gap-2 rounded-control border border-line bg-muted/40 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("cash")}
+                    aria-pressed={paymentMethod === "cash"}
+                    className={cn(
+                      "min-h-11 rounded-md px-3 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase transition-all",
+                      paymentMethod === "cash"
+                        ? "bg-accent text-on-accent shadow-sm"
+                        : "text-ink-2 hover:text-ink",
+                    )}
+                  >
+                    Cash
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("upi")}
+                    aria-pressed={paymentMethod === "upi"}
+                    className={cn(
+                      "min-h-11 rounded-md px-3 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase transition-all",
+                      paymentMethod === "upi"
+                        ? "bg-accent text-on-accent shadow-sm"
+                        : "text-ink-2 hover:text-ink",
+                    )}
+                  >
+                    UPI
+                  </button>
+                </div>
+
+                {paymentMethod === "upi" ? (
+                  <div
+                    data-testid="upi-payment-box"
+                    className="space-y-3 rounded-card border border-dashed border-accent/50 bg-muted/30 p-4 text-center"
+                  >
+                    <div>
+                      <p className="text-sm font-bold text-accent-ink">
+                        Pay ₹{BOOKING_AMOUNT_INR} as booking amount
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-semibold tracking-wider uppercase text-ink-3">
+                        Remaining at pickup
+                      </p>
+                    </div>
+
+                    {upiQrDataUrl ? (
+                      <div className="mx-auto w-fit rounded-lg bg-white p-2.5 shadow-xs">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={upiQrDataUrl}
+                          alt={`UPI QR code to pay ₹${BOOKING_AMOUNT_INR} booking amount`}
+                          width={160}
+                          height={160}
+                          className="size-40"
+                        />
+                      </div>
+                    ) : null}
+
+                    <div className="grid gap-2 pt-1">
+                      <a
+                        href={UPI_URL}
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-accent px-4 text-xs sm:text-sm font-bold tracking-wide uppercase text-on-accent hover:bg-accent-hover transition-colors"
+                      >
+                        Pay with UPI
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setPaidBookingAmount((prev) => !prev)}
+                        aria-pressed={paidBookingAmount}
+                        className={cn(
+                          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control border px-4 text-xs sm:text-sm font-bold tracking-wide uppercase transition-colors",
+                          paidBookingAmount
+                            ? "border-success bg-success-surface text-success"
+                            : "border-line bg-raised text-ink hover:bg-muted",
+                        )}
+                      >
+                        {paidBookingAmount ? <Check aria-hidden className="size-4" /> : null}
+                        {paidBookingAmount
+                          ? `I've paid ₹${BOOKING_AMOUNT_INR} ✓`
+                          : `I've paid ₹${BOOKING_AMOUNT_INR}`}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Terms & Conditions */}
+              <div className="border-t border-line pt-4">
+                <label className="flex cursor-pointer items-start gap-3 text-xs sm:text-sm font-semibold uppercase tracking-wide text-ink">
+                  <input
+                    id="booking-terms"
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    aria-invalid={liveErrors.terms ? true : undefined}
+                    className="mt-0.5 size-4 shrink-0 rounded border-line-strong accent-accent"
+                  />
+                  <span>
+                    Accept{" "}
+                    <Link
+                      href="/terms-and-conditions"
+                      target="_blank"
+                      className="text-accent-ink underline underline-offset-2 hover:text-ink"
+                    >
+                      Terms &amp; Conditions
+                    </Link>
+                  </span>
+                </label>
+                <FieldError id="booking-terms-error" message={liveErrors.terms} />
+              </div>
+
+              {/* Primary Checkout Actions */}
+              <div className="grid gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleBookThroughWhatsApp}
+                  data-testid="book-through-whatsapp"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-control bg-[#25D366] px-5 text-sm font-bold tracking-wider uppercase text-white shadow-sm transition-all hover:bg-[#20bd5a] active:scale-[0.99]"
+                >
+                  <WhatsAppIcon className="size-5 shrink-0" />
+                  <span>Book Through WhatsApp</span>
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  aria-busy={submitting ? "true" : undefined}
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-bold tracking-wider uppercase text-on-accent shadow-sm transition-all hover:bg-accent-hover active:scale-[0.99] disabled:opacity-60"
+                  data-testid="booking-submit"
+                >
+                  <span>{submitting ? "Confirming…" : "Confirm Booking"}</span>
+                  <ArrowRight aria-hidden className="size-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Secure Booking Assurance Card */}
+            <div className="flex items-center gap-3.5 rounded-card border border-line bg-muted/40 p-4">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-accent-ink">
+                <ShieldCheck aria-hidden className="size-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold tracking-wider uppercase text-ink">
+                  Secure Booking
+                </p>
+                <p className="text-[11px] font-medium tracking-wide uppercase text-ink-3">
+                  Your ride is fully insured and sanitized.
+                </p>
+              </div>
             </div>
           </form>
         )}

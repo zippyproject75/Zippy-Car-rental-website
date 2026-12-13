@@ -16,6 +16,8 @@ export type EnquiryMessageFields = {
   packageName?: string;
   /** Free kilometres included in the package (e.g., "180 km") */
   freeKm?: string | null;
+  securityDeposit?: string;
+  paymentMethod?: string;
   name?: string;
   note?: string;
 };

@@ -30,49 +30,13 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 
 export default async function BookPage({
   params,
-  searchParams,
-}: LocaleParams & {
-  searchParams: Promise<{ car?: string | string[] }>;
-}) {
+}: LocaleParams) {
   const locale = await resolveLocale(params);
-  const [{ car }, userResult] = await Promise.all([
-    searchParams,
-    getCurrentUser()
-      .then((user) => ({ user }))
-      .catch((error: unknown) => ({ error })),
-  ]);
-  if ("error" in userResult) {
-    console.error("Could not verify the customer session for the booking page.", userResult.error);
-    return (
-      <section
-        role="alert"
-        className="container-site my-12 max-w-2xl rounded-card border border-danger/50 bg-danger-surface p-6 text-ink"
-      >
-        <h1 className="font-display text-2xl font-bold">Account service unavailable</h1>
-        <p className="mt-3 text-sm leading-6 text-ink-2">
-          We could not verify your account right now. Please try again later or contact Zippy Car
-          Rental for help.
-        </p>
-        <Link
-          href="/login"
-          className="mt-5 inline-flex min-h-11 items-center rounded-control bg-accent px-4 font-semibold text-on-accent hover:bg-accent-hover"
-        >
-          Go to sign in
-        </Link>
-      </section>
-    );
-  }
+  const userResult = await getCurrentUser()
+    .then((user) => ({ user }))
+    .catch(() => ({ user: null }));
   const user = userResult.user;
-  if (!user) {
-    const requestedCar = Array.isArray(car) ? car[0] : car;
-    const selectedCar =
-      requestedCar && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedCar)
-        ? `?car=${encodeURIComponent(requestedCar)}`
-        : "";
-    const returnPath = `${localizedPath(locale, "/book")}${selectedCar}`;
-    redirect(`${localizedPath(locale, "/login")}?next=${encodeURIComponent(returnPath)}`);
-  }
-  if (user.role !== "CUSTOMER") redirect(localizedPath(locale, "/admin"));
+  if (user && user.role !== "CUSTOMER") redirect(localizedPath(locale, "/admin"));
 
   const t = await getTranslations();
   const props = await getBookingFormProps(locale);
@@ -99,8 +63,22 @@ export default async function BookPage({
               {t("Booking.formLabel")}
             </h2>
             {/* Keep a simple fallback while the selected vehicle is read from the URL. */}
-            <Suspense fallback={<BookingForm {...props} headingId="book-form-title" />}>
-              <BookFromSearchParams {...props} headingId="book-form-title" />
+            <Suspense
+              fallback={
+                <BookingForm
+                  {...props}
+                  headingId="book-form-title"
+                  isSignedIn={Boolean(user)}
+                  userEmail={user?.email ?? null}
+                />
+              }
+            >
+              <BookFromSearchParams
+                {...props}
+                headingId="book-form-title"
+                isSignedIn={Boolean(user)}
+                userEmail={user?.email ?? null}
+              />
             </Suspense>
           </section>
           <aside
