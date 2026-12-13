@@ -327,8 +327,8 @@ export function HeroNew() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* ── 1. IMMERSIVE FULL-WIDTH HERO SLIDER STAGE (75-85vh) ── */}
-        <div className="relative w-full overflow-hidden min-h-[580px] sm:min-h-[640px] lg:h-[78vh] lg:min-h-[680px] lg:max-h-[840px] flex items-center">
+        {/* ── 1. IMMERSIVE FULL-WIDTH HERO SLIDER STAGE (75-85vh on desktop, auto-fit on mobile/landscape) ── */}
+        <div className="relative w-full overflow-hidden lg:h-[78vh] lg:min-h-[680px] lg:max-h-[840px] flex items-center">
           <AnimatePresence initial={false} custom={direction} mode="popLayout">
             <m.div
               key={activeSlide.id}
@@ -341,7 +341,7 @@ export function HeroNew() {
                 x: { type: "tween", ease: [0.25, 1, 0.5, 1], duration: 0.65 },
                 opacity: { duration: 0.35 },
               }}
-              className="absolute inset-0 size-full overflow-hidden"
+              className="relative w-full lg:absolute lg:inset-0 lg:size-full overflow-hidden"
             >
               {/* Layer A: Full-Bleed High-Resolution Scenic Background Image */}
               <div className="absolute inset-0 size-full pointer-events-none">
@@ -368,7 +368,7 @@ export function HeroNew() {
 
               {/* Layer B: Foreground Content Stage (Text on Left, Synchronized Car Showcase on Right) */}
               <div className="relative z-10 w-full h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full py-12 sm:py-16 lg:py-0">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center w-full pt-8 pb-16 sm:pt-12 sm:pb-20 lg:py-0">
                   
                   {/* Left Column: Eyebrow, Headline, Description, Features & CTAs */}
                   <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-center text-left">
@@ -512,13 +512,14 @@ export function HeroNew() {
                     key={slide.id}
                     role="tab"
                     type="button"
+                    data-slider-dot="true"
                     onClick={() => goToSlide(idx)}
                     aria-label={`Go to slide ${idx + 1}: ${slide.badge} - ${slide.vehicleName}`}
                     aria-selected={isActive}
                     className={`relative overflow-hidden transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b373] ${
                       isActive
-                        ? "h-2.5 w-8 sm:w-10 rounded-full bg-[#d4b373] shadow-md shadow-[#d4b373]/50 scale-100"
-                        : "h-2.5 w-2.5 sm:w-3 rounded-full bg-white/30 hover:bg-white/70 hover:scale-125"
+                        ? "h-2 sm:h-2.5 w-6 sm:w-10 rounded-full bg-[#d4b373] shadow-md shadow-[#d4b373]/50 scale-100"
+                        : "h-2 sm:h-2.5 w-2 sm:w-2.5 rounded-full bg-white/35 hover:bg-white/75"
                     }`}
                   >
                     {/* Active Timer Animation Bar */}

@@ -89,15 +89,16 @@ export function CarMedia({
             </button>
 
             {/* Image Indicator Dots */}
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-0.5 sm:gap-1.5 transition-opacity">
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-1.5 transition-opacity">
               {allImages.map((_, index) => (
                 <button
                   key={index}
+                  type="button"
+                  data-slider-dot="true"
                   onClick={() => setCurrentIndex(index)}
-                  className={`w-[2px] h-[2px] sm:w-2 sm:h-2 rounded-full transition-all ${
-                    index === currentIndex ? "bg-white" : "bg-white/50 hover:bg-white/70"
+                  className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all ${
+                    index === currentIndex ? "bg-white w-4 sm:w-5" : "bg-white/50 hover:bg-white/75"
                   }`}
-                  style={{ minHeight: "auto", minWidth: "auto" }}
                   aria-label={`Go to image ${index + 1}`}
                 />
               ))}
