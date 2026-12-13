@@ -77,12 +77,6 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
       ? { ...storedPackage, extraKmChargeInr: EXCESS_KM_RATE }
       : null;
   const extraKmCharge = managed ? managedPackage?.extraKmChargeInr : packagePrice?.extraKmChargeInr;
-  // Check if 24-hour package has pricing configured for this specific car
-  const managed24Hour = managed?.find((item) => item.packageCode === "24-hour");
-  const has24HourPricing = managed
-    ? managed24Hour?.pricingStatus === "APPROVED" && managed24Hour.amountInr !== null
-    : Object.hasOwn(packagePricing["24-hour"], car.id) &&
-    packagePricing["24-hour"][car.id as keyof (typeof packagePricing)["24-hour"]] !== null;
 
   // Get transmission, seats, and fuel for display
   const transmissionSpec = specs.find((s) => s.key === "transmission");
@@ -156,46 +150,48 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
 
         {/* Price and Package Information */}
         <div className="space-y-2 w-full max-w-full">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              {packagePrice ? (
+                <p className="font-display text-xl font-bold text-ink truncate">
+                  {formatInr(packagePrice.price, locale)} / per day
+                </p>
+              ) : (
+                <p className="text-base font-semibold text-ink-2">{t("Common.priceOnRequest")}</p>
+              )}
+              <p className="text-xs text-ink-2">{selectedPackage} package</p>
+            </div>
+            {/* Package Selector */}
+            <div className="flex gap-1.5 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setSelectedPackage("12-hour")}
+                aria-pressed={selectedPackage === "12-hour"}
+                className={`min-h-[2.5rem] min-w-[3.5rem] px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all rounded-md ${
+                  selectedPackage === "12-hour"
+                    ? "bg-accent text-on-accent shadow-sm"
+                    : "bg-muted text-ink-2 hover:bg-muted/80"
+                }`}
+              >
+                12HR
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedPackage("24-hour")}
+                aria-pressed={selectedPackage === "24-hour"}
+                className={`min-h-[2.5rem] min-w-[3.5rem] px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all rounded-md ${
+                  selectedPackage === "24-hour"
+                    ? "bg-accent text-on-accent shadow-sm"
+                    : "bg-muted text-ink-2 hover:bg-muted/80"
+                }`}
+              >
+                24HR
+              </button>
+            </div>
+          </div>
+
           {packagePrice ? (
             <>
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="font-display text-xl font-bold text-ink truncate">
-                    {formatInr(packagePrice.price, locale)} / per day
-                  </p>
-                  <p className="text-xs text-ink-2">{selectedPackage} package</p>
-                </div>
-                {/* Package Selector */}
-                <div className="flex gap-1.5 flex-shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPackage("12-hour")}
-                    aria-pressed={selectedPackage === "12-hour"}
-                    className={`min-h-[2.5rem] min-w-[3.5rem] px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all rounded-md ${selectedPackage === "12-hour"
-                        ? "bg-accent text-on-accent shadow-sm"
-                        : "bg-muted text-ink-2 hover:bg-muted/80"
-                      }`}
-                  >
-                    12HR
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (has24HourPricing) {
-                        setSelectedPackage("24-hour");
-                      }
-                    }}
-                    aria-pressed={selectedPackage === "24-hour"}
-                    className={`min-h-[2.5rem] min-w-[3.5rem] px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all rounded-md ${selectedPackage === "24-hour"
-                        ? "bg-accent text-on-accent shadow-sm"
-                        : "bg-muted text-ink-2 hover:bg-muted/80"
-                      }`}
-                  >
-                    24HR
-                  </button>
-                </div>
-              </div>
-
               {/* Hourly Rate */}
               {rate ? (
                 <p className="text-xs text-ink-2">{formatInr(rate.amountInr, locale)}/hour</p>
@@ -214,10 +210,30 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
                 ) : null}
               </div>
             </>
-          ) : (
-            <p className="text-sm font-semibold text-ink-2">{t("Common.priceOnRequest")}</p>
-          )}
+          ) : null}
         </div>
+
+        {/* Availability Indicator (below 12HR / 24HR section) */}
+        {car.isAvailable !== undefined ? (
+          <div>
+            <span
+              data-testid="car-availability"
+              className="inline-flex items-center gap-2 rounded-full bg-[#141416] px-3 py-1.5 text-white border border-white/10 shadow-xs"
+            >
+              <span
+                className={`size-2 rounded-full shrink-0 shadow-[0_0_8px] ${
+                  car.isAvailable
+                    ? "bg-[#00D26A] shadow-[#00D26A]"
+                    : "bg-[#EF4444] shadow-[#EF4444]"
+                }`}
+                aria-hidden="true"
+              />
+              <span className="leading-none tracking-wider uppercase select-none font-black text-[10px] sm:text-[11px]">
+                {car.isAvailable ? "AVAILABLE" : "NOT AVAILABLE"}
+              </span>
+            </span>
+          </div>
+        ) : null}
 
         {/* Action Buttons */}
         <div className="mt-auto flex gap-2 w-full max-w-full">

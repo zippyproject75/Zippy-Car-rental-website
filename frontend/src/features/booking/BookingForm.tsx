@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, CircleAlert, Clock, Info, RefreshCw } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Car as CarIcon, CircleAlert, Clock, Info, RefreshCw } from "lucide-react";
 import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, useEffect, type FormEvent } from "react";
@@ -32,6 +33,10 @@ import { FieldError, fieldControlClass } from "./fields";
 export type BookingCarOption = {
   id: CarId;
   label: string;
+  image?: {
+    src: string;
+    alt: string;
+  } | null;
   rentalPricing?: {
     packageCode: string;
     pricingStatus: "APPROVED" | "PENDING" | "PRICE_ON_REQUEST";
@@ -64,6 +69,7 @@ export function BookingForm({
   pickupLocations,
   initialCarId = null,
   headingId,
+  showCarPreview = true,
 }: {
   cars: BookingCarOption[];
   branches: BookingBranchOption[];
@@ -71,6 +77,7 @@ export function BookingForm({
   pickupLocations: BookingPickupLocationOption[];
   initialCarId?: CarId | null;
   headingId?: string;
+  showCarPreview?: boolean;
 }) {
   const t = useTranslations("Booking");
   const tDuration = useTranslations("Duration");
@@ -506,6 +513,51 @@ export function BookingForm({
                 />
               </div>
             </div>
+
+            {showCarPreview ? (
+              <div
+                data-testid="booking-car-preview"
+                className="overflow-hidden rounded-card border border-line bg-muted/40"
+              >
+                {selectedCarOption?.image ? (
+                  <div className="grid sm:grid-cols-[15rem_1fr] items-center">
+                    <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full bg-sunken overflow-hidden">
+                      <Image
+                        key={selectedCarOption.id}
+                        src={selectedCarOption.image.src}
+                        alt={selectedCarOption.image.alt}
+                        fill
+                        sizes="(min-width: 640px) 240px, 100vw"
+                        className="object-cover object-center"
+                      />
+                    </div>
+                    <div className="p-4 sm:p-5">
+                      <p className="eyebrow text-[11px] text-accent-ink">Selected Vehicle</p>
+                      <p className="mt-1 font-display text-lg font-bold text-ink">
+                        {selectedCarOption.label}
+                      </p>
+                      <p className="mt-1 text-xs text-ink-2">
+                        Change the car above to preview a different vehicle.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3.5 p-4 text-sm text-ink-2">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-sunken text-ink-3">
+                      <CarIcon aria-hidden className="size-6" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-ink">
+                        {selectedCarOption ? selectedCarOption.label : t("anyCar")}
+                      </p>
+                      <p className="text-xs text-ink-3">
+                        Select a specific car above to see its photograph.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
 
             {/* Rental Package Selector */}
             <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">

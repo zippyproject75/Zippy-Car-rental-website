@@ -161,6 +161,7 @@ export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
   const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState("");
   const [vehicleDraft, setVehicleDraft] = useState<Partial<Vehicle>>({});
+  const [pricingPackage, setPricingPackage] = useState<"12-hour" | "24-hour" | "hourly">("12-hour");
   const [newVehicle, setNewVehicle] = useState(false);
   const [newLocation, setNewLocation] = useState(false);
   const [selectedPolicyId, setSelectedPolicyId] = useState("");
@@ -658,25 +659,61 @@ export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
               {!newVehicle && selectedVehicle ? (
                 <>
                   <form
-                    key={selectedVehicle.id}
+                    key={`${selectedVehicle.id}-${pricingPackage}-${selectedVehicle.updatedAt}`}
                     className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2"
                     onSubmit={(event) => void savePricing(event)}
                   >
-                    <h3 className="font-semibold text-ink sm:col-span-2">Package pricing</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                      <h3 className="font-semibold text-ink">Package pricing</h3>
+                      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Select pricing package">
+                        {(["12-hour", "24-hour", "hourly"] as const).map((pkg) => {
+                          const existing = selectedVehicle.pricing.find(
+                            (item) => item.packageCode === pkg,
+                          );
+                          const active = pricingPackage === pkg;
+                          return (
+                            <button
+                              key={pkg}
+                              type="button"
+                              onClick={() => setPricingPackage(pkg)}
+                              aria-pressed={active}
+                              className={`min-h-9 rounded-control border px-3 py-1 text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-accent bg-accent text-on-accent"
+                                  : "border-line bg-canvas text-ink-2 hover:bg-muted"
+                              }`}
+                            >
+                              {pkg}
+                              {existing?.pricingStatus === "APPROVED" && existing.amountInr !== null
+                                ? ` (₹${existing.amountInr})`
+                                : ""}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                     {(() => {
                       const current = selectedVehicle.pricing.find(
-                        (item) => item.packageCode === "12-hour",
+                        (item) => item.packageCode === pricingPackage,
                       );
                       return (
                         <>
                           <label className={labelClass}>
                             Package
-                            <input
+                            <select
                               name="packageCode"
                               className={inputClass}
-                              defaultValue={current?.packageCode ?? "12-hour"}
-                              required
-                            />
+                              value={pricingPackage}
+                              onChange={(event) =>
+                                setPricingPackage(
+                                  event.target.value as "12-hour" | "24-hour" | "hourly",
+                                )
+                              }
+                            >
+                              <option value="12-hour">12-hour</option>
+                              <option value="24-hour">24-hour</option>
+                              <option value="hourly">hourly</option>
+                            </select>
                           </label>
                           <label className={labelClass}>
                             Status
@@ -719,7 +756,7 @@ export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
                             />
                           </label>
                           <button className={buttonClass} type="submit" disabled={busy}>
-                            Save pricing
+                            Save {pricingPackage} pricing
                           </button>
                         </>
                       );

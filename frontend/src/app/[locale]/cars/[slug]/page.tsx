@@ -184,6 +184,7 @@ export default async function CarPage({ params }: Params) {
                   {...bookingProps}
                   initialCarId={car.id}
                   headingId="car-enquiry-title"
+                  showCarPreview={false}
                 />
               ) : (
                 <div className="rounded-control border border-line bg-muted/50 p-4 text-sm text-ink-2">
