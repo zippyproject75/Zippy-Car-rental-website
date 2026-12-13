@@ -72,7 +72,7 @@ try {
       INSERT INTO admin_activity_logs (actor_user_id, action, subject_type, subject_id, summary)
       VALUES (
         ${ownerUser.id}, 'admin.owner_provisioned', 'user', ${ownerUser.id},
-        '{"method":"protected_operator_cli"}'::jsonb
+        ${JSON.stringify({ method: "protected_operator_cli" })}::jsonb
       )
     `;
     return "created";

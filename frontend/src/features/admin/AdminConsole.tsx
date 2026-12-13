@@ -1,11 +1,29 @@
 "use client";
 
 import Image from "next/image";
+import {
+  Activity as ActivityIcon,
+  CarFront,
+  FileText,
+  LayoutDashboard,
+  MapPin,
+  MessageSquareText,
+  Ticket,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { LogoutButton } from "@/features/auth/LogoutButton";
+import { CouponManagementPanel } from "@/features/admin/coupons/CouponManagementPanel";
 
-type Panel = "overview" | "vehicles" | "locations" | "enquiries" | "policies" | "activity";
+type Panel =
+  | "overview"
+  | "vehicles"
+  | "locations"
+  | "enquiries"
+  | "policies"
+  | "coupons"
+  | "activity";
 type Overview = {
   fleet?: { total?: number; available?: number; unavailable?: number };
   customers?: { total?: number };
@@ -91,13 +109,14 @@ type Activity = {
   actorEmail: string | null;
 };
 
-const panels: { id: Panel; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "vehicles", label: "Vehicles & pricing" },
-  { id: "locations", label: "Pickup locations" },
-  { id: "enquiries", label: "Enquiries" },
-  { id: "policies", label: "Policies" },
-  { id: "activity", label: "Activity log" },
+const panels: { id: Panel; label: string; icon: LucideIcon }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "vehicles", label: "Vehicles & pricing", icon: CarFront },
+  { id: "locations", label: "Pickup locations", icon: MapPin },
+  { id: "enquiries", label: "Enquiries", icon: MessageSquareText },
+  { id: "policies", label: "Policies", icon: FileText },
+  { id: "coupons", label: "Coupon Codes", icon: Ticket },
+  { id: "activity", label: "Activity log", icon: ActivityIcon },
 ];
 
 const inputClass =
@@ -149,8 +168,14 @@ function Field({
   );
 }
 
-export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
-  const [panel, setPanel] = useState<Panel>("overview");
+export function AdminConsole({
+  ownerEmail,
+  initialPanel = "overview",
+}: {
+  ownerEmail: string;
+  initialPanel?: Panel;
+}) {
+  const [panel, setPanel] = useState<Panel>(initialPanel);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -191,6 +216,7 @@ export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
   }, []);
 
   useEffect(() => {
+    if (panel === "coupons") return;
     const timer = window.setTimeout(() => {
       void loadPanel(panel).catch((error: unknown) => {
         setNotice(
@@ -471,666 +497,702 @@ export function AdminConsole({ ownerEmail }: { ownerEmail: string }) {
         </div>
       </header>
 
-      <nav aria-label="Owner management sections" className="mt-8 flex flex-wrap gap-2">
-        {panels.map((item) => (
-          <button
-            type="button"
-            key={item.id}
-            aria-pressed={panel === item.id}
-            className={`min-h-10 rounded-control border px-3 py-2 text-sm font-medium ${
-              panel === item.id
-                ? "border-accent bg-accent text-on-accent"
-                : "border-line bg-raised text-ink hover:bg-muted"
-            }`}
-            onClick={() => setPanel(item.id)}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+        <aside aria-label="Admin sidebar" className="lg:sticky lg:top-24">
+          <nav
+            aria-label="Owner management sections"
+            className="flex flex-wrap gap-2 lg:flex-col lg:rounded-card lg:border lg:border-line lg:bg-raised lg:p-3 lg:shadow-raised"
           >
-            {item.label}
-          </button>
-        ))}
-      </nav>
-
-      {notice ? (
-        <p
-          role="status"
-          className="mt-5 rounded-control border border-line bg-muted p-3 text-sm text-ink"
-        >
-          {notice}
-        </p>
-      ) : null}
-      {busy ? (
-        <p className="mt-3 text-sm text-ink-2" aria-live="polite">
-          Saving changes…
-        </p>
-      ) : null}
-
-      {panel === "overview" ? (
-        <section
-          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          aria-label="Business overview"
-        >
-          {(
-            [
-              ["Vehicles", overview?.fleet?.total],
-              ["Available", overview?.fleet?.available],
-              ["Customers", overview?.customers?.total],
-              ["Enquiries", overview?.enquiries?.total],
-            ] as const
-          ).map(([label, value]) => (
-            <article
-              key={String(label)}
-              className="rounded-card border border-line bg-raised p-5 shadow-raised"
-            >
-              <p className="text-sm text-ink-2">{label}</p>
-              <p className="mt-2 font-display text-3xl font-bold text-ink">
-                {value === undefined ? "—" : value}
-              </p>
-            </article>
-          ))}
-        </section>
-      ) : null}
-
-      {panel === "vehicles" ? (
-        <section className="mt-8 grid gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.5fr)]">
-          <div className="space-y-3">
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() => {
-                setSelectedVehicleId("");
-                setVehicleDraft({
-                  slug: "",
-                  make: "",
-                  model: "",
-                  displayName: "",
-                  isAvailable: false,
-                  isPublished: false,
-                  isFeatured: false,
-                  displayOrder: 0,
-                });
-                setNewVehicle(true);
-              }}
-            >
-              Add vehicle
-            </button>
-            {vehicles.map((vehicle) => (
-              <article
-                key={vehicle.id}
-                className="flex items-start justify-between gap-3 rounded-card border border-line bg-raised p-4"
-              >
+            {panels.map((item) => {
+              const Icon = item.icon;
+              const active = panel === item.id;
+              return (
                 <button
                   type="button"
-                  className="min-w-0 text-left"
-                  onClick={() => editVehicle(vehicle)}
+                  key={item.id}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-10 items-center gap-2.5 rounded-control border px-3 py-2 text-left text-sm font-medium transition-colors lg:w-full ${
+                    active
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-raised text-ink hover:bg-muted lg:border-transparent"
+                  }`}
+                  onClick={() => {
+                    setNotice("");
+                    setPanel(item.id);
+                  }}
                 >
-                  <span className="block truncate font-semibold text-ink">
-                    {vehicle.displayName}
-                  </span>
-                  <span className="mt-1 block text-xs text-ink-2">
-                    {vehicle.isPublished ? "Published" : "Unpublished"} ·{" "}
-                    {vehicle.isAvailable ? "Available" : "Unavailable"}
-                  </span>
+                  <Icon aria-hidden className="size-4 shrink-0" />
+                  <span>{item.label}</span>
                 </button>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-red-700 underline"
-                  onClick={() => void archiveVehicle(vehicle)}
-                >
-                  Archive
-                </button>
-              </article>
-            ))}
-          </div>
+              );
+            })}
+          </nav>
+        </aside>
 
-          {vehicleDraft.slug !== undefined ? (
-            <div className="space-y-6 rounded-card border border-line bg-raised p-5 shadow-raised sm:p-7">
-              <form
-                className="grid gap-4 sm:grid-cols-2"
-                onSubmit={(event) => void saveVehicle(event)}
-              >
-                <h2 className="text-xl font-bold text-ink sm:col-span-2">
-                  {newVehicle ? "Create vehicle" : "Vehicle details"}
-                </h2>
-                {(
-                  [
-                    ["slug", "URL slug"],
-                    ["make", "Make"],
-                    ["model", "Model"],
-                    ["displayName", "Display name"],
-                    ["variant", "Variant"],
-                    ["unitIdentifier", "Unit identifier"],
-                    ["fuelType", "Fuel type"],
-                    ["transmission", "Transmission"],
-                    ["seatingCapacity", "Seats"],
-                    ["bodyType", "Body type"],
-                    ["displayOrder", "Display order"],
-                  ] as const
-                ).map(([key, title]) => (
-                  <Field
-                    key={key}
-                    label={title}
-                    type={key === "seatingCapacity" || key === "displayOrder" ? "number" : "text"}
-                    value={String(vehicleDraft[key] ?? "")}
-                    required={(
-                      ["slug", "make", "model", "displayName"] as readonly string[]
-                    ).includes(key)}
-                    onChange={(value) =>
-                      updateVehicleField(
-                        key,
-                        key === "seatingCapacity" || key === "displayOrder"
-                          ? value
-                            ? Number(value)
-                            : null
-                          : value,
-                      )
-                    }
-                  />
-                ))}
-                <label className={`${labelClass} sm:col-span-2`}>
-                  Description
-                  <textarea
-                    className={`${inputClass} min-h-24`}
-                    value={vehicleDraft.description ?? ""}
-                    onChange={(event) => updateVehicleField("description", event.target.value)}
-                  />
-                </label>
-                <div className="flex flex-wrap gap-5 sm:col-span-2">
-                  {(
-                    [
-                      ["isAvailable", "Available"],
-                      ["isPublished", "Published on website"],
-                      ["isFeatured", "Featured"],
-                    ] as const
-                  ).map(([key, title]) => (
-                    <label className="flex items-center gap-2 text-sm text-ink" key={key}>
-                      <input
-                        type="checkbox"
-                        checked={Boolean(vehicleDraft[key])}
-                        onChange={(event) => updateVehicleField(key, event.target.checked)}
-                      />
-                      {title}
-                    </label>
-                  ))}
-                </div>
-                <button className={buttonClass} type="submit" disabled={busy}>
-                  Save vehicle
-                </button>
-              </form>
-
-              {!newVehicle && selectedVehicle ? (
-                <>
-                  <form
-                    key={`${selectedVehicle.id}-${pricingPackage}-${selectedVehicle.updatedAt}`}
-                    className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2"
-                    onSubmit={(event) => void savePricing(event)}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
-                      <h3 className="font-semibold text-ink">Package pricing</h3>
-                      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Select pricing package">
-                        {(["12-hour", "24-hour", "hourly"] as const).map((pkg) => {
-                          const existing = selectedVehicle.pricing.find(
-                            (item) => item.packageCode === pkg,
-                          );
-                          const active = pricingPackage === pkg;
-                          return (
-                            <button
-                              key={pkg}
-                              type="button"
-                              onClick={() => setPricingPackage(pkg)}
-                              aria-pressed={active}
-                              className={`min-h-9 rounded-control border px-3 py-1 text-xs font-semibold transition-colors ${
-                                active
-                                  ? "border-accent bg-accent text-on-accent"
-                                  : "border-line bg-canvas text-ink-2 hover:bg-muted"
-                              }`}
-                            >
-                              {pkg}
-                              {existing?.pricingStatus === "APPROVED" && existing.amountInr !== null
-                                ? ` (₹${existing.amountInr})`
-                                : ""}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    {(() => {
-                      const current = selectedVehicle.pricing.find(
-                        (item) => item.packageCode === pricingPackage,
-                      );
-                      return (
-                        <>
-                          <label className={labelClass}>
-                            Package
-                            <select
-                              name="packageCode"
-                              className={inputClass}
-                              value={pricingPackage}
-                              onChange={(event) =>
-                                setPricingPackage(
-                                  event.target.value as "12-hour" | "24-hour" | "hourly",
-                                )
-                              }
-                            >
-                              <option value="12-hour">12-hour</option>
-                              <option value="24-hour">24-hour</option>
-                              <option value="hourly">hourly</option>
-                            </select>
-                          </label>
-                          <label className={labelClass}>
-                            Status
-                            <select
-                              name="pricingStatus"
-                              className={inputClass}
-                              defaultValue={current?.pricingStatus ?? "PENDING"}
-                            >
-                              <option value="APPROVED">Approved price</option>
-                              <option value="PENDING">Pending confirmation</option>
-                              <option value="PRICE_ON_REQUEST">Price on request</option>
-                            </select>
-                          </label>
-                          <label className={labelClass}>
-                            Price (INR)
-                            <input
-                              name="amountInr"
-                              className={inputClass}
-                              type="number"
-                              min="0"
-                              defaultValue={current?.amountInr ?? ""}
-                            />
-                          </label>
-                          <label className={labelClass}>
-                            Included kilometres
-                            <input
-                              name="includedKm"
-                              className={inputClass}
-                              type="number"
-                              defaultValue={current?.includedKm ?? ""}
-                            />
-                          </label>
-                          <label className={labelClass}>
-                            Extra km charge (INR)
-                            <input
-                              name="extraKmChargeInr"
-                              className={inputClass}
-                              type="number"
-                              defaultValue={current?.extraKmChargeInr ?? ""}
-                            />
-                          </label>
-                          <button className={buttonClass} type="submit" disabled={busy}>
-                            Save {pricingPackage} pricing
-                          </button>
-                        </>
-                      );
-                    })()}
-                  </form>
-
-                  <div className="border-t border-line pt-5">
-                    <h3 className="font-semibold text-ink">Vehicle photographs</h3>
-                    <form
-                      className="mt-3 flex flex-wrap items-end gap-3"
-                      onSubmit={(event) => void uploadPhoto(event)}
-                    >
-                      <label className={`${labelClass} min-w-56 flex-1`}>
-                        Add photo (PNG, JPEG or WebP; maximum 8 MB)
-                        <input
-                          className={inputClass}
-                          type="file"
-                          name="photo"
-                          accept="image/png,image/jpeg,image/webp"
-                          required
-                        />
-                      </label>
-                      <button className={buttonClass} type="submit" disabled={busy}>
-                        Upload photo
-                      </button>
-                    </form>
-                    <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                      {selectedVehicle.photos.map((photo) => (
-                        <li
-                          key={photo.id}
-                          className="flex items-center gap-3 rounded-control border border-line p-2"
-                        >
-                          <Image
-                            src={photo.url}
-                            alt={photo.altText}
-                            width={64}
-                            height={64}
-                            className="size-16 rounded object-cover"
-                          />
-                          <span className="min-w-0 flex-1 truncate text-xs text-ink-2">
-                            {photo.altText}
-                            {photo.isPrimary ? " · Primary" : ""}
-                          </span>
-                          <div className="flex flex-col gap-1">
-                            <button
-                              type="button"
-                              className="text-xs text-accent-ink underline"
-                              onClick={() => void movePhoto(selectedVehicle, photo.id, "up")}
-                              aria-label="Move photo earlier"
-                            >
-                              Move up
-                            </button>
-                            <button
-                              type="button"
-                              className="text-xs text-accent-ink underline"
-                              onClick={() => void movePhoto(selectedVehicle, photo.id, "down")}
-                              aria-label="Move photo later"
-                            >
-                              Move down
-                            </button>
-                            {!photo.isPrimary ? (
-                              <button
-                                type="button"
-                                className="text-xs text-accent-ink underline"
-                                onClick={() => void movePhoto(selectedVehicle, photo.id, "primary")}
-                              >
-                                Make primary
-                              </button>
-                            ) : null}
-                            <button
-                              type="button"
-                              className="text-xs text-red-700 underline"
-                              onClick={() => void deletePhoto(selectedVehicle, photo.id)}
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              ) : null}
-            </div>
-          ) : (
-            <p className="rounded-card border border-line bg-raised p-6 text-sm text-ink-2">
-              Select a vehicle to edit it, or add a new vehicle.
+        <div className="min-w-0">
+          {notice ? (
+            <p
+              role="status"
+              className="mb-5 rounded-control border border-line bg-muted p-3 text-sm text-ink"
+            >
+              {notice}
             </p>
-          )}
-        </section>
-      ) : null}
+          ) : null}
+          {busy ? (
+            <p className="mb-3 text-sm text-ink-2" aria-live="polite">
+              Saving changes…
+            </p>
+          ) : null}
 
-      {panel === "locations" ? (
-        <section className="mt-8 space-y-4">
-          <button
-            className={buttonClass}
-            type="button"
-            onClick={() => setNewLocation((value) => !value)}
-          >
-            {newLocation ? "Cancel" : "Add pickup location"}
-          </button>
-          {newLocation ? (
-            <form
-              className="grid gap-4 rounded-card border border-line bg-raised p-5 sm:grid-cols-2"
-              onSubmit={(event) => void createLocation(event)}
+          {panel === "overview" ? (
+            <section
+              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+              aria-label="Business overview"
             >
               {(
                 [
-                  ["slug", "URL slug"],
-                  ["nameEn", "Name (English)"],
-                  ["nameHi", "Name (Hindi)"],
-                  ["nameMr", "Name (Marathi)"],
-                  ["locality", "Locality"],
-                  ["address", "Address"],
-                  ["postalCode", "Postal code"],
-                  ["pickupInstructions", "Pickup instructions"],
+                  ["Vehicles", overview?.fleet?.total],
+                  ["Available", overview?.fleet?.available],
+                  ["Customers", overview?.customers?.total],
+                  ["Enquiries", overview?.enquiries?.total],
                 ] as const
-              ).map(([name, title]) => (
-                <label key={name} className={labelClass}>
-                  {title}
-                  <input
-                    className={inputClass}
-                    name={name}
-                    required={["slug", "nameEn"].includes(name)}
-                  />
-                </label>
-              ))}
-              <button type="submit" className={buttonClass} disabled={busy}>
-                Create location
-              </button>
-            </form>
-          ) : null}
-          <ul className="grid gap-4 md:grid-cols-2">
-            {locations.map((location) => (
-              <li key={location.id} className="rounded-card border border-line bg-raised p-5">
-                <form
-                  key={`${location.id}-${location.nameEn}`}
-                  className="grid gap-3"
-                  onSubmit={(event) => void saveLocation(event, location)}
+              ).map(([label, value]) => (
+                <article
+                  key={String(label)}
+                  className="rounded-card border border-line bg-raised p-5 shadow-raised"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-semibold text-ink">{location.nameEn}</h2>
-                      <p className="mt-1 text-sm text-ink-2">
-                        {location.locality} · {location.address}
-                      </p>
-                    </div>
-                    <span className="text-xs text-ink-2">
-                      {location.isActive ? "Active" : "Inactive"}
-                    </span>
-                  </div>
-                  {(
-                    [
-                      ["nameEn", "Name (English)", location.nameEn],
-                      ["nameHi", "Name (Hindi)", location.nameHi ?? ""],
-                      ["nameMr", "Name (Marathi)", location.nameMr ?? ""],
-                      ["locality", "Locality", location.locality],
-                      ["address", "Address", location.address],
-                      ["postalCode", "Postal code", location.postalCode ?? ""],
-                      ["pickupInstructions", "Pickup instructions", location.pickupInstructions],
-                    ] as const
-                  ).map(([name, title, value]) => (
-                    <label className={labelClass} key={name}>
-                      {title}
-                      <input className={inputClass} name={name} defaultValue={value} />
-                    </label>
-                  ))}
-                  <div className="flex flex-wrap gap-4">
-                    <button className={buttonClass} type="submit" disabled={busy}>
-                      Save location
+                  <p className="text-sm text-ink-2">{label}</p>
+                  <p className="mt-2 font-display text-3xl font-bold text-ink">
+                    {value === undefined ? "—" : value}
+                  </p>
+                </article>
+              ))}
+            </section>
+          ) : null}
+
+          {panel === "vehicles" ? (
+            <section className="grid gap-6 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.5fr)]">
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  className={buttonClass}
+                  onClick={() => {
+                    setSelectedVehicleId("");
+                    setVehicleDraft({
+                      slug: "",
+                      make: "",
+                      model: "",
+                      displayName: "",
+                      isAvailable: false,
+                      isPublished: false,
+                      isFeatured: false,
+                      displayOrder: 0,
+                    });
+                    setNewVehicle(true);
+                  }}
+                >
+                  Add vehicle
+                </button>
+                {vehicles.map((vehicle) => (
+                  <article
+                    key={vehicle.id}
+                    className="flex items-start justify-between gap-3 rounded-card border border-line bg-raised p-4"
+                  >
+                    <button
+                      type="button"
+                      className="min-w-0 text-left"
+                      onClick={() => editVehicle(vehicle)}
+                    >
+                      <span className="block truncate font-semibold text-ink">
+                        {vehicle.displayName}
+                      </span>
+                      <span className="mt-1 block text-xs text-ink-2">
+                        {vehicle.isPublished ? "Published" : "Unpublished"} ·{" "}
+                        {vehicle.isAvailable ? "Available" : "Unavailable"}
+                      </span>
                     </button>
                     <button
                       type="button"
-                      className="text-sm font-semibold text-accent-ink underline"
-                      onClick={() => void toggleLocation(location)}
+                      className="text-xs font-medium text-red-700 underline"
+                      onClick={() => void archiveVehicle(vehicle)}
                     >
-                      {location.isActive ? "Deactivate" : "Activate"}
+                      Archive
+                    </button>
+                  </article>
+                ))}
+              </div>
+
+              {vehicleDraft.slug !== undefined ? (
+                <div className="space-y-6 rounded-card border border-line bg-raised p-5 shadow-raised sm:p-7">
+                  <form
+                    className="grid gap-4 sm:grid-cols-2"
+                    onSubmit={(event) => void saveVehicle(event)}
+                  >
+                    <h2 className="text-xl font-bold text-ink sm:col-span-2">
+                      {newVehicle ? "Create vehicle" : "Vehicle details"}
+                    </h2>
+                    {(
+                      [
+                        ["slug", "URL slug"],
+                        ["make", "Make"],
+                        ["model", "Model"],
+                        ["displayName", "Display name"],
+                        ["variant", "Variant"],
+                        ["unitIdentifier", "Unit identifier"],
+                        ["fuelType", "Fuel type"],
+                        ["transmission", "Transmission"],
+                        ["seatingCapacity", "Seats"],
+                        ["bodyType", "Body type"],
+                        ["displayOrder", "Display order"],
+                      ] as const
+                    ).map(([key, title]) => (
+                      <Field
+                        key={key}
+                        label={title}
+                        type={
+                          key === "seatingCapacity" || key === "displayOrder" ? "number" : "text"
+                        }
+                        value={String(vehicleDraft[key] ?? "")}
+                        required={(
+                          ["slug", "make", "model", "displayName"] as readonly string[]
+                        ).includes(key)}
+                        onChange={(value) =>
+                          updateVehicleField(
+                            key,
+                            key === "seatingCapacity" || key === "displayOrder"
+                              ? value
+                                ? Number(value)
+                                : null
+                              : value,
+                          )
+                        }
+                      />
+                    ))}
+                    <label className={`${labelClass} sm:col-span-2`}>
+                      Description
+                      <textarea
+                        className={`${inputClass} min-h-24`}
+                        value={vehicleDraft.description ?? ""}
+                        onChange={(event) => updateVehicleField("description", event.target.value)}
+                      />
+                    </label>
+                    <div className="flex flex-wrap gap-5 sm:col-span-2">
+                      {(
+                        [
+                          ["isAvailable", "Available"],
+                          ["isPublished", "Published on website"],
+                          ["isFeatured", "Featured"],
+                        ] as const
+                      ).map(([key, title]) => (
+                        <label className="flex items-center gap-2 text-sm text-ink" key={key}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(vehicleDraft[key])}
+                            onChange={(event) => updateVehicleField(key, event.target.checked)}
+                          />
+                          {title}
+                        </label>
+                      ))}
+                    </div>
+                    <button className={buttonClass} type="submit" disabled={busy}>
+                      Save vehicle
+                    </button>
+                  </form>
+
+                  {!newVehicle && selectedVehicle ? (
+                    <>
+                      <form
+                        key={`${selectedVehicle.id}-${pricingPackage}-${selectedVehicle.updatedAt}`}
+                        className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2"
+                        onSubmit={(event) => void savePricing(event)}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                          <h3 className="font-semibold text-ink">Package pricing</h3>
+                          <div
+                            className="flex flex-wrap gap-1.5"
+                            role="group"
+                            aria-label="Select pricing package"
+                          >
+                            {(["12-hour", "24-hour", "hourly"] as const).map((pkg) => {
+                              const existing = selectedVehicle.pricing.find(
+                                (item) => item.packageCode === pkg,
+                              );
+                              const active = pricingPackage === pkg;
+                              return (
+                                <button
+                                  key={pkg}
+                                  type="button"
+                                  onClick={() => setPricingPackage(pkg)}
+                                  aria-pressed={active}
+                                  className={`min-h-9 rounded-control border px-3 py-1 text-xs font-semibold transition-colors ${
+                                    active
+                                      ? "border-accent bg-accent text-on-accent"
+                                      : "border-line bg-canvas text-ink-2 hover:bg-muted"
+                                  }`}
+                                >
+                                  {pkg}
+                                  {existing?.pricingStatus === "APPROVED" &&
+                                  existing.amountInr !== null
+                                    ? ` (₹${existing.amountInr})`
+                                    : ""}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        {(() => {
+                          const current = selectedVehicle.pricing.find(
+                            (item) => item.packageCode === pricingPackage,
+                          );
+                          return (
+                            <>
+                              <label className={labelClass}>
+                                Package
+                                <select
+                                  name="packageCode"
+                                  className={inputClass}
+                                  value={pricingPackage}
+                                  onChange={(event) =>
+                                    setPricingPackage(
+                                      event.target.value as "12-hour" | "24-hour" | "hourly",
+                                    )
+                                  }
+                                >
+                                  <option value="12-hour">12-hour</option>
+                                  <option value="24-hour">24-hour</option>
+                                  <option value="hourly">hourly</option>
+                                </select>
+                              </label>
+                              <label className={labelClass}>
+                                Status
+                                <select
+                                  name="pricingStatus"
+                                  className={inputClass}
+                                  defaultValue={current?.pricingStatus ?? "PENDING"}
+                                >
+                                  <option value="APPROVED">Approved price</option>
+                                  <option value="PENDING">Pending confirmation</option>
+                                  <option value="PRICE_ON_REQUEST">Price on request</option>
+                                </select>
+                              </label>
+                              <label className={labelClass}>
+                                Price (INR)
+                                <input
+                                  name="amountInr"
+                                  className={inputClass}
+                                  type="number"
+                                  min="0"
+                                  defaultValue={current?.amountInr ?? ""}
+                                />
+                              </label>
+                              <label className={labelClass}>
+                                Included kilometres
+                                <input
+                                  name="includedKm"
+                                  className={inputClass}
+                                  type="number"
+                                  defaultValue={current?.includedKm ?? ""}
+                                />
+                              </label>
+                              <label className={labelClass}>
+                                Extra km charge (INR)
+                                <input
+                                  name="extraKmChargeInr"
+                                  className={inputClass}
+                                  type="number"
+                                  defaultValue={current?.extraKmChargeInr ?? ""}
+                                />
+                              </label>
+                              <button className={buttonClass} type="submit" disabled={busy}>
+                                Save {pricingPackage} pricing
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </form>
+
+                      <div className="border-t border-line pt-5">
+                        <h3 className="font-semibold text-ink">Vehicle photographs</h3>
+                        <form
+                          className="mt-3 flex flex-wrap items-end gap-3"
+                          onSubmit={(event) => void uploadPhoto(event)}
+                        >
+                          <label className={`${labelClass} min-w-56 flex-1`}>
+                            Add photo (PNG, JPEG or WebP; maximum 8 MB)
+                            <input
+                              className={inputClass}
+                              type="file"
+                              name="photo"
+                              accept="image/png,image/jpeg,image/webp"
+                              required
+                            />
+                          </label>
+                          <button className={buttonClass} type="submit" disabled={busy}>
+                            Upload photo
+                          </button>
+                        </form>
+                        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                          {selectedVehicle.photos.map((photo) => (
+                            <li
+                              key={photo.id}
+                              className="flex items-center gap-3 rounded-control border border-line p-2"
+                            >
+                              <Image
+                                src={photo.url}
+                                alt={photo.altText}
+                                width={64}
+                                height={64}
+                                className="size-16 rounded object-cover"
+                              />
+                              <span className="min-w-0 flex-1 truncate text-xs text-ink-2">
+                                {photo.altText}
+                                {photo.isPrimary ? " · Primary" : ""}
+                              </span>
+                              <div className="flex flex-col gap-1">
+                                <button
+                                  type="button"
+                                  className="text-xs text-accent-ink underline"
+                                  onClick={() => void movePhoto(selectedVehicle, photo.id, "up")}
+                                  aria-label="Move photo earlier"
+                                >
+                                  Move up
+                                </button>
+                                <button
+                                  type="button"
+                                  className="text-xs text-accent-ink underline"
+                                  onClick={() => void movePhoto(selectedVehicle, photo.id, "down")}
+                                  aria-label="Move photo later"
+                                >
+                                  Move down
+                                </button>
+                                {!photo.isPrimary ? (
+                                  <button
+                                    type="button"
+                                    className="text-xs text-accent-ink underline"
+                                    onClick={() =>
+                                      void movePhoto(selectedVehicle, photo.id, "primary")
+                                    }
+                                  >
+                                    Make primary
+                                  </button>
+                                ) : null}
+                                <button
+                                  type="button"
+                                  className="text-xs text-red-700 underline"
+                                  onClick={() => void deletePhoto(selectedVehicle, photo.id)}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="rounded-card border border-line bg-raised p-6 text-sm text-ink-2">
+                  Select a vehicle to edit it, or add a new vehicle.
+                </p>
+              )}
+            </section>
+          ) : null}
+
+          {panel === "locations" ? (
+            <section className="space-y-4">
+              <button
+                className={buttonClass}
+                type="button"
+                onClick={() => setNewLocation((value) => !value)}
+              >
+                {newLocation ? "Cancel" : "Add pickup location"}
+              </button>
+              {newLocation ? (
+                <form
+                  className="grid gap-4 rounded-card border border-line bg-raised p-5 sm:grid-cols-2"
+                  onSubmit={(event) => void createLocation(event)}
+                >
+                  {(
+                    [
+                      ["slug", "URL slug"],
+                      ["nameEn", "Name (English)"],
+                      ["nameHi", "Name (Hindi)"],
+                      ["nameMr", "Name (Marathi)"],
+                      ["locality", "Locality"],
+                      ["address", "Address"],
+                      ["postalCode", "Postal code"],
+                      ["pickupInstructions", "Pickup instructions"],
+                    ] as const
+                  ).map(([name, title]) => (
+                    <label key={name} className={labelClass}>
+                      {title}
+                      <input
+                        className={inputClass}
+                        name={name}
+                        required={["slug", "nameEn"].includes(name)}
+                      />
+                    </label>
+                  ))}
+                  <button type="submit" className={buttonClass} disabled={busy}>
+                    Create location
+                  </button>
+                </form>
+              ) : null}
+              <ul className="grid gap-4 md:grid-cols-2">
+                {locations.map((location) => (
+                  <li key={location.id} className="rounded-card border border-line bg-raised p-5">
+                    <form
+                      key={`${location.id}-${location.nameEn}`}
+                      className="grid gap-3"
+                      onSubmit={(event) => void saveLocation(event, location)}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h2 className="font-semibold text-ink">{location.nameEn}</h2>
+                          <p className="mt-1 text-sm text-ink-2">
+                            {location.locality} · {location.address}
+                          </p>
+                        </div>
+                        <span className="text-xs text-ink-2">
+                          {location.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                      {(
+                        [
+                          ["nameEn", "Name (English)", location.nameEn],
+                          ["nameHi", "Name (Hindi)", location.nameHi ?? ""],
+                          ["nameMr", "Name (Marathi)", location.nameMr ?? ""],
+                          ["locality", "Locality", location.locality],
+                          ["address", "Address", location.address],
+                          ["postalCode", "Postal code", location.postalCode ?? ""],
+                          [
+                            "pickupInstructions",
+                            "Pickup instructions",
+                            location.pickupInstructions,
+                          ],
+                        ] as const
+                      ).map(([name, title, value]) => (
+                        <label className={labelClass} key={name}>
+                          {title}
+                          <input className={inputClass} name={name} defaultValue={value} />
+                        </label>
+                      ))}
+                      <div className="flex flex-wrap gap-4">
+                        <button className={buttonClass} type="submit" disabled={busy}>
+                          Save location
+                        </button>
+                        <button
+                          type="button"
+                          className="text-sm font-semibold text-accent-ink underline"
+                          onClick={() => void toggleLocation(location)}
+                        >
+                          {location.isActive ? "Deactivate" : "Activate"}
+                        </button>
+                      </div>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {panel === "enquiries" ? (
+            <section className="space-y-4">
+              {enquiries.map((enquiry) => (
+                <form
+                  key={enquiry.id}
+                  className="grid gap-4 rounded-card border border-line bg-raised p-5 sm:grid-cols-2"
+                  onSubmit={(event) => void saveEnquiry(event, enquiry)}
+                >
+                  <div>
+                    <h2 className="font-semibold text-ink">
+                      {enquiry.customerName || "Customer enquiry"}
+                    </h2>
+                    <p className="mt-1 text-sm text-ink-2">
+                      {enquiry.vehicleName || "Any vehicle"} ·{" "}
+                      {enquiry.pickupLocation || "Pickup to confirm"}
+                    </p>
+                    <p className="mt-1 text-xs text-ink-3">
+                      {new Date(enquiry.pickupAt).toLocaleString()} –{" "}
+                      {new Date(enquiry.returnAt).toLocaleString()}
+                    </p>
+                    {enquiry.customerNote ? (
+                      <p className="mt-2 text-sm text-ink-2">{enquiry.customerNote}</p>
+                    ) : null}
+                  </div>
+                  <div className="grid gap-3">
+                    <label className={labelClass}>
+                      Status
+                      <select name="status" className={inputClass} defaultValue={enquiry.status}>
+                        {[
+                          "NEW",
+                          "CONTACTED",
+                          "AWAITING_CONFIRMATION",
+                          "CONFIRMED",
+                          "COMPLETED",
+                          "CANCELLED",
+                        ].map((status) => (
+                          <option key={status} value={status}>
+                            {status.replaceAll("_", " ")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={labelClass}>
+                      Private owner notes
+                      <textarea
+                        name="internalNotes"
+                        className={`${inputClass} min-h-20`}
+                        defaultValue={enquiry.internalNotes ?? ""}
+                      />
+                    </label>
+                    <button className={buttonClass} type="submit" disabled={busy}>
+                      Save enquiry
                     </button>
                   </div>
                 </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {panel === "enquiries" ? (
-        <section className="mt-8 space-y-4">
-          {enquiries.map((enquiry) => (
-            <form
-              key={enquiry.id}
-              className="grid gap-4 rounded-card border border-line bg-raised p-5 sm:grid-cols-2"
-              onSubmit={(event) => void saveEnquiry(event, enquiry)}
-            >
-              <div>
-                <h2 className="font-semibold text-ink">
-                  {enquiry.customerName || "Customer enquiry"}
-                </h2>
-                <p className="mt-1 text-sm text-ink-2">
-                  {enquiry.vehicleName || "Any vehicle"} ·{" "}
-                  {enquiry.pickupLocation || "Pickup to confirm"}
-                </p>
-                <p className="mt-1 text-xs text-ink-3">
-                  {new Date(enquiry.pickupAt).toLocaleString()} –{" "}
-                  {new Date(enquiry.returnAt).toLocaleString()}
-                </p>
-                {enquiry.customerNote ? (
-                  <p className="mt-2 text-sm text-ink-2">{enquiry.customerNote}</p>
-                ) : null}
-              </div>
-              <div className="grid gap-3">
-                <label className={labelClass}>
-                  Status
-                  <select name="status" className={inputClass} defaultValue={enquiry.status}>
-                    {[
-                      "NEW",
-                      "CONTACTED",
-                      "AWAITING_CONFIRMATION",
-                      "CONFIRMED",
-                      "COMPLETED",
-                      "CANCELLED",
-                    ].map((status) => (
-                      <option key={status} value={status}>
-                        {status.replaceAll("_", " ")}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className={labelClass}>
-                  Private owner notes
-                  <textarea
-                    name="internalNotes"
-                    className={`${inputClass} min-h-20`}
-                    defaultValue={enquiry.internalNotes ?? ""}
-                  />
-                </label>
-                <button className={buttonClass} type="submit" disabled={busy}>
-                  Save enquiry
-                </button>
-              </div>
-            </form>
-          ))}
-          {!enquiries.length ? <p className="text-sm text-ink-2">No enquiries received.</p> : null}
-        </section>
-      ) : null}
-
-      {panel === "policies" ? (
-        <section className="mt-8 grid gap-5 lg:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.5fr)]">
-          <ul className="space-y-2">
-            <li>
-              <button
-                type="button"
-                className={`w-full rounded-control border p-3 text-left text-sm ${
-                  selectedPolicyId === "new" ? "border-accent bg-muted" : "border-line bg-raised"
-                }`}
-                onClick={() => setSelectedPolicyId("new")}
-              >
-                <span className="block font-semibold text-ink">Create policy document</span>
-                <span className="text-xs text-ink-2">New locale or policy</span>
-              </button>
-            </li>
-            {policies.map((policy) => (
-              <li key={policy.id}>
-                <button
-                  type="button"
-                  className={`w-full rounded-control border p-3 text-left text-sm ${
-                    selectedPolicyId === policy.id
-                      ? "border-accent bg-muted"
-                      : "border-line bg-raised"
-                  }`}
-                  onClick={() => setSelectedPolicyId(policy.id)}
-                >
-                  <span className="block font-semibold text-ink">{policy.title}</span>
-                  <span className="text-xs text-ink-2">
-                    {policy.slug} · {policy.locale} · v{policy.version}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {selectedPolicy || selectedPolicyId === "new" ? (
-            <form
-              key={selectedPolicyId}
-              className="grid gap-4 rounded-card border border-line bg-raised p-5"
-              onSubmit={(event) => void savePolicy(event)}
-            >
-              <label className={labelClass}>
-                Slug
-                <input
-                  className={inputClass}
-                  name="slug"
-                  defaultValue={selectedPolicy?.slug ?? ""}
-                  required
-                />
-              </label>
-              <label className={labelClass}>
-                Locale
-                <select
-                  className={inputClass}
-                  name="locale"
-                  defaultValue={selectedPolicy?.locale ?? "en"}
-                >
-                  <option value="en">English</option>
-                  <option value="hi">Hindi</option>
-                  <option value="mr">Marathi</option>
-                </select>
-              </label>
-              <label className={labelClass}>
-                Title
-                <input
-                  className={inputClass}
-                  name="title"
-                  defaultValue={selectedPolicy?.title ?? ""}
-                  required
-                />
-              </label>
-              <label className={labelClass}>
-                Content
-                <textarea
-                  className={`${inputClass} min-h-80`}
-                  name="content"
-                  defaultValue={selectedPolicy?.content ?? ""}
-                  required
-                />
-              </label>
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  name="isPublished"
-                  defaultChecked={selectedPolicy?.isPublished ?? false}
-                />
-                Published
-              </label>
-              <button className={buttonClass} type="submit" disabled={busy}>
-                Save policy
-              </button>
-            </form>
-          ) : (
-            <p className="rounded-card border border-line bg-raised p-5 text-sm text-ink-2">
-              Select a policy document to edit.
-            </p>
-          )}
-        </section>
-      ) : null}
-
-      {panel === "activity" ? (
-        <section className="mt-8 divide-y divide-line rounded-card border border-line bg-raised px-5 shadow-raised sm:px-7">
-          {activity.map((entry) => (
-            <article key={entry.id} className="py-5">
-              <div className="flex flex-wrap justify-between gap-2">
-                <h2 className="font-semibold text-ink">{entry.action}</h2>
-                <time className="text-xs text-ink-3" dateTime={entry.createdAt}>
-                  {new Date(entry.createdAt).toLocaleString("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: "Asia/Kolkata",
-                  })}
-                </time>
-              </div>
-              <p className="mt-1 text-sm text-ink-2">
-                {entry.actorEmail ?? "Owner"} · {entry.subjectType ?? "account"}
-              </p>
-              {Object.keys(entry.summary).length ? (
-                <pre className="mt-2 overflow-auto text-xs text-ink-3">
-                  {JSON.stringify(entry.summary, null, 2)}
-                </pre>
+              ))}
+              {!enquiries.length ? (
+                <p className="text-sm text-ink-2">No enquiries received.</p>
               ) : null}
-            </article>
-          ))}
-          {!activity.length ? (
-            <p className="py-5 text-sm text-ink-2">No activity recorded.</p>
+            </section>
           ) : null}
-        </section>
-      ) : null}
+
+          {panel === "policies" ? (
+            <section className="grid gap-5 lg:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.5fr)]">
+              <ul className="space-y-2">
+                <li>
+                  <button
+                    type="button"
+                    className={`w-full rounded-control border p-3 text-left text-sm ${
+                      selectedPolicyId === "new"
+                        ? "border-accent bg-muted"
+                        : "border-line bg-raised"
+                    }`}
+                    onClick={() => setSelectedPolicyId("new")}
+                  >
+                    <span className="block font-semibold text-ink">Create policy document</span>
+                    <span className="text-xs text-ink-2">New locale or policy</span>
+                  </button>
+                </li>
+                {policies.map((policy) => (
+                  <li key={policy.id}>
+                    <button
+                      type="button"
+                      className={`w-full rounded-control border p-3 text-left text-sm ${
+                        selectedPolicyId === policy.id
+                          ? "border-accent bg-muted"
+                          : "border-line bg-raised"
+                      }`}
+                      onClick={() => setSelectedPolicyId(policy.id)}
+                    >
+                      <span className="block font-semibold text-ink">{policy.title}</span>
+                      <span className="text-xs text-ink-2">
+                        {policy.slug} · {policy.locale} · v{policy.version}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {selectedPolicy || selectedPolicyId === "new" ? (
+                <form
+                  key={selectedPolicyId}
+                  className="grid gap-4 rounded-card border border-line bg-raised p-5"
+                  onSubmit={(event) => void savePolicy(event)}
+                >
+                  <label className={labelClass}>
+                    Slug
+                    <input
+                      className={inputClass}
+                      name="slug"
+                      defaultValue={selectedPolicy?.slug ?? ""}
+                      required
+                    />
+                  </label>
+                  <label className={labelClass}>
+                    Locale
+                    <select
+                      className={inputClass}
+                      name="locale"
+                      defaultValue={selectedPolicy?.locale ?? "en"}
+                    >
+                      <option value="en">English</option>
+                      <option value="hi">Hindi</option>
+                      <option value="mr">Marathi</option>
+                    </select>
+                  </label>
+                  <label className={labelClass}>
+                    Title
+                    <input
+                      className={inputClass}
+                      name="title"
+                      defaultValue={selectedPolicy?.title ?? ""}
+                      required
+                    />
+                  </label>
+                  <label className={labelClass}>
+                    Content
+                    <textarea
+                      className={`${inputClass} min-h-80`}
+                      name="content"
+                      defaultValue={selectedPolicy?.content ?? ""}
+                      required
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      name="isPublished"
+                      defaultChecked={selectedPolicy?.isPublished ?? false}
+                    />
+                    Published
+                  </label>
+                  <button className={buttonClass} type="submit" disabled={busy}>
+                    Save policy
+                  </button>
+                </form>
+              ) : (
+                <p className="rounded-card border border-line bg-raised p-5 text-sm text-ink-2">
+                  Select a policy document to edit.
+                </p>
+              )}
+            </section>
+          ) : null}
+
+          {panel === "coupons" ? <CouponManagementPanel /> : null}
+
+          {panel === "activity" ? (
+            <section className="divide-y divide-line rounded-card border border-line bg-raised px-5 shadow-raised sm:px-7">
+              {activity.map((entry) => (
+                <article key={entry.id} className="py-5">
+                  <div className="flex flex-wrap justify-between gap-2">
+                    <h2 className="font-semibold text-ink">{entry.action}</h2>
+                    <time className="text-xs text-ink-3" dateTime={entry.createdAt}>
+                      {new Date(entry.createdAt).toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Kolkata",
+                      })}
+                    </time>
+                  </div>
+                  <p className="mt-1 text-sm text-ink-2">
+                    {entry.actorEmail ?? "Owner"} · {entry.subjectType ?? "account"}
+                  </p>
+                  {Object.keys(entry.summary).length ? (
+                    <pre className="mt-2 overflow-auto text-xs text-ink-3">
+                      {JSON.stringify(entry.summary, null, 2)}
+                    </pre>
+                  ) : null}
+                </article>
+              ))}
+              {!activity.length ? (
+                <p className="py-5 text-sm text-ink-2">No activity recorded.</p>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

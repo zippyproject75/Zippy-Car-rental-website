@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "auth:provision-owner": "node --env-file-if-exists=.env scripts/provision-owner.mjs",
-    "auth:recover-owner": "node --env-file-if-exists=.env scripts/recover-owner.mjs"
+    "auth:recover-owner": "node --env-file-if-exists=.env scripts/recover-owner.mjs",
+    "auth:swap-admin": "node --env-file-if-exists=.env scripts/swap-admin.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

@@ -50,7 +50,7 @@ try {
     INSERT INTO admin_activity_logs (actor_user_id, action, subject_type, subject_id, summary)
     VALUES (
       ${owner.user_id}, 'admin.password_recovered', 'user', ${owner.user_id},
-      '{"method":"protected_operator_cli"}'::jsonb
+      ${JSON.stringify({ method: "protected_operator_cli" })}::jsonb
     )
   `;
   console.info("Owner password reset. All active Supabase sessions were revoked.");
