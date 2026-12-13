@@ -125,6 +125,29 @@ function supabaseStorage() {
   }).storage;
 }
 
+/** Upload an image to a public Supabase bucket, creating the bucket once if missing. */
+async function uploadImageToBucket(
+  bucket: string,
+  storagePath: string,
+  image: Buffer,
+  contentType: string,
+) {
+  const client = supabaseStorage();
+  const options = { contentType, cacheControl: "3600", upsert: false } as const;
+  let { error: uploadError } = await client.from(bucket).upload(storagePath, image, options);
+  if (uploadError && /bucket not found/i.test(uploadError.message)) {
+    const { error: createError } = await client.createBucket(bucket, {
+      public: true,
+      fileSizeLimit: "8MB",
+      allowedMimeTypes: ["image/png", "image/jpeg", "image/webp"],
+    });
+    if (!createError || /already exists/i.test(createError.message)) {
+      ({ error: uploadError } = await client.from(bucket).upload(storagePath, image, options));
+    }
+  }
+  return { storage: client.from(bucket), uploadError };
+}
+
 function isSupportedImage(type: string, buffer: Buffer): boolean {
   if (type === "image/png") return buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   if (type === "image/jpeg") return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
@@ -402,12 +425,7 @@ export function registerAdminRoutes(app: FastifyInstance) {
     const extension = file.mimetype === "image/jpeg" ? "jpg" : file.mimetype.slice("image/".length);
     const storagePath = `${id}/${crypto.randomUUID()}.${extension}`;
     const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "vehicle-images";
-    const storage = supabaseStorage().from(bucket);
-    const { error: uploadError } = await storage.upload(storagePath, image, {
-      contentType: file.mimetype,
-      cacheControl: "3600",
-      upsert: false,
-    });
+    const { storage, uploadError } = await uploadImageToBucket(bucket, storagePath, image, file.mimetype);
     if (uploadError) throw new Error(`Vehicle image upload failed: ${uploadError.message}`);
 
     try {
@@ -757,12 +775,12 @@ export function registerAdminRoutes(app: FastifyInstance) {
     const isActive = query.isActive !== "false";
     const extension = file.mimetype === "image/jpeg" ? "jpg" : file.mimetype.slice("image/".length);
     const storagePath = `slider/${crypto.randomUUID()}.${extension}`;
-    const storage = supabaseStorage().from(sliderBucket());
-    const { error: uploadError } = await storage.upload(storagePath, image, {
-      contentType: file.mimetype,
-      cacheControl: "3600",
-      upsert: false,
-    });
+    const { storage, uploadError } = await uploadImageToBucket(
+      sliderBucket(),
+      storagePath,
+      image,
+      file.mimetype,
+    );
     if (uploadError) throw new Error(`Slider image upload failed: ${uploadError.message}`);
 
     try {
@@ -826,12 +844,12 @@ export function registerAdminRoutes(app: FastifyInstance) {
     const height = query.height && Number.isFinite(Number(query.height)) ? Math.round(Number(query.height)) : null;
     const extension = file.mimetype === "image/jpeg" ? "jpg" : file.mimetype.slice("image/".length);
     const storagePath = `slider/${crypto.randomUUID()}.${extension}`;
-    const storage = supabaseStorage().from(sliderBucket());
-    const { error: uploadError } = await storage.upload(storagePath, image, {
-      contentType: file.mimetype,
-      cacheControl: "3600",
-      upsert: false,
-    });
+    const { storage, uploadError } = await uploadImageToBucket(
+      sliderBucket(),
+      storagePath,
+      image,
+      file.mimetype,
+    );
     if (uploadError) throw new Error(`Slider replacement upload failed: ${uploadError.message}`);
 
     try {

@@ -15,7 +15,14 @@ export interface AdminSliderResult {
 
 async function readErrorMessage(response: Response, fallback: string): Promise<string> {
   try {
-    const payload = (await response.json()) as { error?: string };
+    const payload = (await response.json()) as { error?: string; message?: string };
+    if (
+      typeof payload.message === "string" &&
+      payload.message.trim().length > 0 &&
+      (!payload.error || payload.error === "Internal Server Error")
+    ) {
+      return payload.message;
+    }
     if (typeof payload.error === "string" && payload.error.trim().length > 0) {
       return payload.error;
     }

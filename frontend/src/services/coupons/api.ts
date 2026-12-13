@@ -18,7 +18,14 @@ export type PublicCouponValidationResult =
 
 async function readError(response: Response, fallback: string): Promise<string> {
   try {
-    const body = (await response.json()) as { error?: string };
+    const body = (await response.json()) as { error?: string; message?: string };
+    if (
+      typeof body.message === "string" &&
+      body.message.trim().length > 0 &&
+      (!body.error || body.error === "Internal Server Error")
+    ) {
+      return body.message;
+    }
     if (typeof body.error === "string" && body.error.trim().length > 0) {
       return body.error;
     }
