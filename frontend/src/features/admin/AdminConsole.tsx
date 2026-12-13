@@ -5,6 +5,7 @@ import {
   Activity as ActivityIcon,
   CarFront,
   FileText,
+  Images,
   LayoutDashboard,
   MapPin,
   MessageSquareText,
@@ -15,6 +16,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { LogoutButton } from "@/features/auth/LogoutButton";
 import { CouponManagementPanel } from "@/features/admin/coupons/CouponManagementPanel";
+import { HomepageSliderPanel } from "@/features/admin/slider/HomepageSliderPanel";
 
 type Panel =
   | "overview"
@@ -22,6 +24,7 @@ type Panel =
   | "locations"
   | "enquiries"
   | "policies"
+  | "slider"
   | "coupons"
   | "activity";
 type Overview = {
@@ -115,6 +118,7 @@ const panels: { id: Panel; label: string; icon: LucideIcon }[] = [
   { id: "locations", label: "Pickup locations", icon: MapPin },
   { id: "enquiries", label: "Enquiries", icon: MessageSquareText },
   { id: "policies", label: "Policies", icon: FileText },
+  { id: "slider", label: "Homepage Slider", icon: Images },
   { id: "coupons", label: "Coupon Codes", icon: Ticket },
   { id: "activity", label: "Activity log", icon: ActivityIcon },
 ];
@@ -176,6 +180,7 @@ export function AdminConsole({
   initialPanel?: Panel;
 }) {
   const [panel, setPanel] = useState<Panel>(initialPanel);
+  const [sliderDirty, setSliderDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -216,7 +221,7 @@ export function AdminConsole({
   }, []);
 
   useEffect(() => {
-    if (panel === "coupons") return;
+    if (panel === "coupons" || panel === "slider") return;
     const timer = window.setTimeout(() => {
       void loadPanel(panel).catch((error: unknown) => {
         setNotice(
@@ -517,6 +522,19 @@ export function AdminConsole({
                       : "border-line bg-raised text-ink hover:bg-muted lg:border-transparent"
                   }`}
                   onClick={() => {
+                    if (
+                      panel === "slider" &&
+                      item.id !== "slider" &&
+                      sliderDirty &&
+                      !window.confirm(
+                        "You have unsaved Homepage Slider changes. Leave this section without saving?",
+                      )
+                    ) {
+                      return;
+                    }
+                    if (panel === "slider" && item.id !== "slider") {
+                      setSliderDirty(false);
+                    }
                     setNotice("");
                     setPanel(item.id);
                   }}
@@ -1159,6 +1177,8 @@ export function AdminConsole({
               )}
             </section>
           ) : null}
+
+          {panel === "slider" ? <HomepageSliderPanel onDirtyChange={setSliderDirty} /> : null}
 
           {panel === "coupons" ? <CouponManagementPanel /> : null}
 
