@@ -12,8 +12,8 @@ import type { Car } from "@/types/car";
 type Variant = "card" | "detail";
 
 const ratio: Record<Variant, string> = {
-  card: "aspect-[16/10]",
-  detail: "aspect-[16/9] md:aspect-video",
+  card: "aspect-[4/3]",
+  detail: "aspect-[4/3] md:aspect-[16/10]",
 };
 
 /**
@@ -58,14 +58,14 @@ export function CarMedia({
       return null;
     }
     return (
-      <div className={cn("relative overflow-hidden bg-sunken", ratio[variant])}>
+      <div className={cn("relative overflow-hidden bg-sunken/70", ratio[variant])}>
         <Image
           src={currentImage.src}
           alt={currentImage.alt[locale]}
           fill
           priority={priority}
           sizes={sizes ?? "(min-width: 1024px) 60vw, (min-width: 640px) 100vw, 100vw"}
-          className="object-cover object-center scale-100 w-full h-full"
+          className="object-contain object-center w-full h-full p-1"
         />
 
         {/* Navigation Arrows */}

@@ -23,13 +23,10 @@ export const termsAndConditions: LegalDocument = {
           heading: "Key rental rules at a glance",
           body: [
             "• Payment: Full payment due at vehicle pickup (advance payment requirements pending owner confirmation)",
-            "• Security deposit: ₹10,000 OR motor-vehicle/two-wheeler deposit (OWNER TODO: Clarify two-wheeler option)",
-            "• Late returns: ₹150 per hour up to 5 hours delay; after 5 hours, full-day rental charge applies (OWNER TODO: Confirm if hourly charges are added to or replaced by full-day charge)",
             "• Kilometre allowance: 300 km per day; ₹10 per additional kilometre",
             "• Fuel: Return with same fuel level; extra fuel is non-refundable",
             "• Eligibility: Minimum 21 years old; valid driving licence and KYC documents required",
             "• Extension requests: Must be communicated at least 12 hours before scheduled return",
-            "• Cancellation: Subject to cancellation policy displayed at booking (OWNER TODO: Provide detailed cancellation schedule)",
           ],
         },
         {
@@ -53,12 +50,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "Payment",
           body: [
             "Full payment is due at vehicle pickup, according to the booking confirmation provided by Zippy Car Rental.",
-            "OWNER TODO: Clarify the following:",
-            "  - Whether advance payments are required for booking confirmation",
-            "  - What percentage or amount constitutes an advance payment",
-            "  - How advance payments are made (online, in person, etc.)",
-            "  - Whether advance payments are refundable and under what conditions",
-            "  - What payment methods are accepted (cash, UPI, bank transfer, etc.)",
           ],
         },
         {
@@ -66,14 +57,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "Security deposit",
           body: [
             "A refundable security deposit of ₹10,000 is required, OR a motor-vehicle/two-wheeler deposit arrangement as specified by Zippy Car Rental.",
-            "OWNER TODO: Clarify the two-wheeler deposit option:",
-            "  - Whether the customer may choose between ₹10,000 and a two-wheeler deposit",
-            "  - Whether the two-wheeler is physically held as security",
-            "  - Whether original vehicle documents are retained",
-            "  - How the two-wheeler and its documents are returned",
-            "  - What conditions govern deductions from the deposit",
-            "  - The exact refund process and timeline",
-            "  - Whether deposit deductions for damages or policy violations are specified",
           ],
         },
         {
@@ -83,7 +66,6 @@ export const termsAndConditions: LegalDocument = {
             "A late return charge of ₹150 per hour applies for each hour of delay beyond the scheduled return time.",
             "This hourly charge applies up to five hours of delay.",
             "After five hours of delay, a full day's rental charge applies.",
-            "OWNER TODO: Confirm whether the full-day charge REPLACES the hourly charges for the first five hours, or is ADDED to them.",
             "No grace period is specified unless confirmed by Zippy Car Rental.",
           ],
         },
@@ -103,7 +85,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "The vehicle must be returned with the same fuel level at which it was provided at pickup.",
             "Extra fuel is non-refundable.",
-            "OWNER TODO: Confirm whether this policy applies identically to every vehicle type and whether there are any exceptions.",
           ],
         },
         {
@@ -114,13 +95,6 @@ export const termsAndConditions: LegalDocument = {
             "Rental charges may continue for the number of days the vehicle remains in service for repairs.",
             "The customer is responsible for damages arising from unauthorized use, negligence, or breach of these terms.",
             "Insurance coverage, deductibles, and exclusions are subject to the applicable insurance policy terms. Zippy Car Rental will provide insurance details upon request.",
-            "OWNER TODO: Clarify and document:",
-            "  - How repair costs are assessed and verified",
-            "  - What evidence is used to establish responsibility",
-            "  - How rental charges during repair downtime are calculated",
-            "  - How insurance deductibles and exclusions are handled",
-            "  - The process for disputing damage assessments",
-            "  - Whether any maximum liability amount applies",
             "Do not promise comprehensive insurance or claim that insurance covers all accidents without verifying the actual policy.",
           ],
         },
@@ -129,7 +103,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "Traffic fines, challans and tolls",
           body: [
             "The customer is responsible for traffic fines, challans, tolls, and applicable parking charges incurred during the rental period, subject to applicable law and the actual booking agreement.",
-            "OWNER TODO: Confirm whether any administrative or processing fees apply for handling fines or challans.",
           ],
         },
         {
@@ -138,11 +111,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "The kilometre allowance is 300 km per day.",
             "A charge of ₹10 per additional kilometre applies above the applicable allowance.",
-            "OWNER TODO: Clarify the calculation method for:",
-            "  - Partial days",
-            "  - Multi-day bookings",
-            "  - Whether unused kilometre allowance from one day rolls over to the next",
-            "  - Whether any package-specific exceptions apply",
           ],
         },
         {
@@ -151,7 +119,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "The vehicle must be returned in a condition reasonably consistent with its pickup condition.",
             "Zippy Car Rental may charge for cleaning or restoration if the vehicle is returned with excessive dirt, smoking-related damage, stains, burns, foul odours, or requires abnormal cleaning effort.",
-            "OWNER TODO: Specify any fixed cleaning fees or provide a clear methodology for determining cleaning charges.",
           ],
         },
         {
@@ -167,8 +134,6 @@ export const termsAndConditions: LegalDocument = {
             "• Family or relative contact number",
             "• Driving licence",
             "• Original registration certificate of a vehicle provided as a deposit",
-            "OWNER TODO: Specify which documents are mandatory in each rental scenario and the purpose of each document.",
-            "Do not claim that collecting every listed item is legally mandatory in every circumstance without legal review.",
           ],
         },
         {
@@ -184,7 +149,6 @@ export const termsAndConditions: LegalDocument = {
             "• Unauthorized commercial transportation (such as ride-sharing or delivery services)",
             "• Sub-renting or unauthorized transfer of the vehicle",
             "• Use contrary to applicable law or vehicle requirements",
-            "OWNER TODO: Clarify whether any additional prohibitions apply.",
           ],
         },
         {
@@ -193,10 +157,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "The customer is responsible for inspecting the vehicle and reporting existing damage before starting the rental.",
             "Pre-rental and post-rental photographs or videos may be used to document vehicle condition.",
-            "OWNER TODO: Clarify the process for:",
-            "  - How and when pre-rental inspection is conducted",
-            "  - How damage disputes are resolved",
-            "  - Whether photographs or videos are mandatory",
             "Do not assert that a photograph automatically proves liability.",
           ],
         },
@@ -206,7 +166,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "Vehicles are subject to applicable insurance policy terms, exclusions, and limitations.",
             "The customer may be required to bear applicable repair costs in certain accident situations, subject to the insurance policy and applicable law.",
-            "OWNER TODO: Provide the actual insurance policy details or state that they will be provided on request.",
             "Do not promise comprehensive insurance or invent coverage details.",
           ],
         },
@@ -216,8 +175,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "The customer must notify Zippy Car Rental promptly about theft, accidents, breakdowns, or material damage.",
             "The customer must cooperate with relevant authorities and insurers as required.",
-            'OWNER TODO: Clarify the expected notification timeframe and what constitutes "promptly."',
-            "Do not invent roadside assistance or replacement-vehicle guarantees unless they are actually provided.",
           ],
         },
         {
@@ -225,14 +182,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "Cancellation, refunds and no-shows",
           body: [
             "Cancellation and refund eligibility depends on the cancellation policy displayed at booking.",
-            "OWNER TODO: CRITICAL — Provide the actual cancellation policy with:",
-            "  - Cancellation deadlines (e.g., 24 hours, 48 hours before pickup)",
-            "  - Refund percentages for different cancellation windows",
-            "  - Whether any portion is non-refundable",
-            "  - Processing timelines for refunds",
-            "  - No-show penalties or charges",
-            "  - Whether advance payments are treated differently",
-            "Do not invent a cancellation schedule. Publish only the actual policy confirmed by the owner.",
           ],
         },
         {
@@ -249,8 +198,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "Zippy Car Rental may provide a similar-category replacement vehicle when necessary, subject to availability.",
             "If no suitable replacement is available, the applicable refund or adjustment will follow the actual booking terms.",
-            "OWNER TODO: Clarify the substitution policy and refund process.",
-            "Do not invent an unconditional replacement guarantee.",
           ],
         },
         {
@@ -297,8 +244,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "These terms are governed by the laws of India.",
             "Any disputes are subject to the jurisdiction of competent courts and authorities in Pune, Maharashtra, subject to applicable law.",
-            "OWNER TODO: If a specific court is designated, confirm the exact court name.",
-            "Do not invent a specific court, legal entity, or registered business address.",
           ],
         },
         {
@@ -323,13 +268,10 @@ export const termsAndConditions: LegalDocument = {
           heading: "मुख्य किराये नियम एक नज़र में",
           body: [
             "• भुगतान: वाहन पिकअप पर पूर्ण भुगतान देय (अग्रिमेंट भुगतान आवश्यकताएं मालिक की पुष्टि के लिए लंबित)",
-            "• सुरक्षा जमा राशि: ₹10,000 या मोटर-वाहन/दोपहिया जमा व्यवस्था (OWNER TODO: दोपहिया विकल्प स्पष्ट करें)",
-            "• देराव वापसी: 5 घंटे की देर के लिए ₹150 प्रति घंटा; 5 घंटे के बाद, पूर्ण दिन किराया शुल्क लागू होता है (OWNER TODO: पुष्टि करें कि पूर्ण-दिन शुल्क पहले 5 घंटों के घंटा शुल्कों में जोड़ा जाता है या बदला जाता है)",
             "• किलोमीटर अनुमति: प्रति दिन 300 किमी; अतिरिक्त किलोमीटर पर ₹10",
             "• ईंधन: वाहन को उसी ईंधन स्तर पर वापस करें; अतिरिक्त ईंधन वापस नहीं किया जाता",
             "• पात्रता: न्यूनतम 21 वर्ष; वैध ड्राइविंग लाइसेंस और KYC दस्तावेज़ आवश्यक",
             "• विस्तार: निर्धारित वापसी समय से कम से 12 घंटे पहले संवाद करें",
-            "• रद्द: बुकिंग पर प्रदर्शित रद्द नीति के अधीन (OWNER TODO: विस्तृत रद्द अनुसूची प्रदान करें)",
           ],
         },
         {
@@ -353,12 +295,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "भुगतान",
           body: [
             "वाहन पिकअक पर पूर्ण भुगतान देय है, Zippy Car Rental द्वारा प्रदान की गई बुकिंग पुष्टि के अनुसार।",
-            "OWNER TODO: स्पष्ट करें:",
-            "  - क्या बुकिंग पुष्टि के लिए अग्रिमेंट भुगतान आवश्यक हैं",
-            "  - क्या प्रतिशत या राशि अग्रिमेंट भुगतान है",
-            "  - अग्रिमेंट भुगतान कैसे किए जाते हैं (ऑनलाइन, व्यक्तिगत रूप से, आदि)",
-            "  - क्या अग्रिमेंट भुगतान वापस करने योग्य हैं और किन शर्तों में",
-            "  - कौन से भुगतान तरीक स्वीकार किए जाते हैं (नकद, UPI, बैंक ट्रांसफर, आदि)",
           ],
         },
         {
@@ -366,14 +302,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "सुरक्षा जमा राशि",
           body: [
             "₹10,000 की वापस योग्य सुरक्षा जमा राशि आवश्यक है, या Zippy Car Rental द्वारा निर्दिष्ट मोटर-वाहन/दोपहिया जमा व्यवस्था।",
-            "OWNER TODO: दोपहिया जमा विकल्प स्पष्ट करें:",
-            "  - क्या ग्राहक ₹10,000 और दोपहिया जमा के बीच चुन सकता है",
-            "  - क्या दोपहिया सुरक्षा के रूप में भौतिक रूप से रखा जाता है",
-            "  - क्या मूल वाहन दस्तावेज़ रखे जाते हैं",
-            "  - दोपहिया और उसके दस्तावेज़ कैसे वापस किए जाते हैं",
-            "  - जमा से कटौत के लिए कौन से नियम लागू होते हैं",
-            "  - सटीक वापसी प्रक्रिया और समयरेखा",
-            "  - क्या क्षति या नीति उल्लंघन के लिए जमा से कटौत निर्दिष्ट है",
           ],
         },
         {
@@ -383,7 +311,6 @@ export const termsAndConditions: LegalDocument = {
             "निर्धारित वापसी समय से देर के प्रति घंटे ₹150 का देर वापसी लगता है।",
             "यह घंटावार देर पांच घंटे की देर तक लागू होता है।",
             "पांच घंटे की देर के बाद, पूर्ण दिन किराया शुल्क लागू होता है।",
-            "OWNER TODO: पुष्टि करें कि पूर्ण-दिन शुल्क पहले पांच घंटों के घंटा शुल्कों में जोड़ा जाता है या बदला जाता है।",
             "जब तक Zippy Car Rental पुष्टि नहीं करता, कोई अनुग्रह अवधि निर्दिष्ट नहीं है।",
           ],
         },
@@ -403,7 +330,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन को उसी ईंधन स्तर पर वापस करना होगा जिस पर यह पिकअक पर प्रदान किया गया था।",
             "अतिरिक्त ईंधन वापस नहीं किया जाता।",
-            "OWNER TODO: पुष्टि करें कि क्या यह नीति हर वाहन प्रकार के लिए समान रूप से लागू होती है और क्या कोई अपवाद हैं।",
           ],
         },
         {
@@ -414,13 +340,6 @@ export const termsAndConditions: LegalDocument = {
             "मरम्मत के लिए वाहन के सेवा में रहने दिनों की संख्या के लिए किराया शुल्क जारी रह सकता है।",
             "ग्राहक अनधिकृत उपयोग, लापरवाही, या इन नियमों के उल्लंघन से उत्पन्न क्षतियों के लिए जिम्मेदार है।",
             "बीमा कवरेज, डिडक्टिबल और अपवाद लागू बीमा पॉलिसी शर्तों के अधीन हैं।",
-            "OWNER TODO: स्पष्ट करें और दस्तावेज़ करें:",
-            "  - मरम्मत लागत कैसे आकलित और सत्यापित किए जाते हैं",
-            "  - जिम्मेदारी स्थापित करने के लिए क्या साक्ष्य प्रयुक्त होता है",
-            "  - मरम्मत डाउनटाइम के दौरान किराया शुल्क कैसे गणित किए जाते हैं",
-            "  - बीमा डिडक्टिबल और अपवाद कैसे संभाले जाते हैं",
-            "  - क्षति मूल्यांकन विवादों का समाधान प्रक्रिया",
-            "  - क्या कोई अधिकतम दायिता राशी लागू होती है",
             "वास्तव बीमा को दावा न करें या दावा न करें कि बीमा सभी दुर्घटनाओं को कवर करती है।",
           ],
         },
@@ -429,7 +348,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "ट्रैफिक जुर्माना, चालान और टोल",
           body: [
             "ग्राहक किराये अवधि ट्रैफिक जुर्माना, चालान, टोल और लागू पार्किंग शुल्क के लिए जिम्मेदार है, लागू कानून और वास्तिक बुकिंग समझौते के अनुसार।",
-            "OWNER TODO: पुष्टि करें कि जुर्माना या चालान संभाल के लिए कोई प्रशासनी या प्रसंस्करण शुल्क लागू होता है।",
           ],
         },
         {
@@ -438,11 +356,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "किलोमीटर अनुमति प्रति दिन 300 किमी है।",
             "लागू अनुमति से अतिरिक्त किलोमीटर पर ₹10 का शुल्क लागू होता है।",
-            "OWNER TODO: गणना विधि स्पष्ट करें:",
-            "  - आंशिक दिनों के लिए",
-            "  - कई दिन के बुकिंग के लिए",
-            "  - क्या एक दिन से अप्रयोग किलोमीटर अगले दिन में रोलओवर होता है",
-            "  - क्या कोई पैकेज-विशिष्ट अपवाद लागू होते हैं",
           ],
         },
         {
@@ -451,7 +364,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन को उस स्थिति में वापस करना होगा जो पिकअक स्थिति के साथ उचित रूप से मेल खाता है।",
             "यदि वाहन अत्यधिक गंदगी, धूम्रपान क्षति, दाग, जले, बदबू या या असामान्य सफाई की आवश्यकता के साथ वापस किया जाता है, तो Zippy Car Rental सफाई या शुल्क लगा सकता है।",
-            "OWNER TODO: कोई निश्चित सफाई शुल्क निर्दिष्ट करें या सफाई शुल्क निर्धारित करने की स्पष्ट प्रक्रिया प्रदान करें।",
           ],
         },
         {
@@ -467,7 +379,6 @@ export const termsAndConditions: LegalDocument = {
             "• परिवार/रिश्तेदार संपर्क नंबर",
             "• ड्राइविंग लाइसेंस",
             "• जमा के रूप में प्रदान किए गए वाहन का मूल पंजीकरण प्रमाणपत्र",
-            "OWNER TODO: प्रत्येक किराये परिदृश्य में कौन से दस्तावेज़ अनिवार्य हैं और प्रत्येक का उद्देश्य।",
             "यह दावा न करें कि हर स्थिति में हर सूची आइटम कानूनी रूप से अनिवार्य है।",
           ],
         },
@@ -484,7 +395,6 @@ export const termsAndConditions: LegalDocument = {
             "• अनधिकृत वाणिज्य परिवहन (जैसे राइड-शेयरिंग या डिलीवरी सेवाएं)",
             "• सब-रेंटिंग या अनधिकृत हस्तांतर",
             "• लागू कानून या वाहन आवश्यकताओं के विपरीत उपयोग",
-            "OWNER TODO: क्या कोई अतिरिक प्रतिबंध लागू होते हैं स्पष्ट करें।",
           ],
         },
         {
@@ -493,10 +403,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ग्राहक किराया शुरू करने से पहले वाहन का निरीक्षण करने और मौजूदा क्षति की रिपोर्ट करने के लिए जिम्मेदार है।",
             "पूर्व-किराया और पश्च-किराया फोटो/वीडियो वाहन की स्थिति दस्तावेज़ करने के लिए उपयोग किए जा सकते हैं।",
-            "OWNER TODO: प्रक्रिया स्पष्ट करें:",
-            "  - पूर्व-किराया निरीक्षण कैसे और कब किया जाता है",
-            "  - क्षति विवाद कैसे सुलझाए जाते हैं",
-            "  - क्या फोटो/वीडियो अनिवार्य हैं",
             "यह दावा न करें कि फोटो स्वचालित रूप से जिम्मेदारी साबित करता है।",
           ],
         },
@@ -506,7 +412,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन लागू बीमा पॉलिसी शर्तों, अपवाद और सीमाओं के अधीन हैं।",
             "कुछ दुर्घटन स्थितियों में ग्राहक को लागू मरम्मत वहन करना पड़ सकता है, यह बीमा पॉलिसी और लागू कानून के अनुसार।",
-            "OWNER TODO: वास्तव बीमा पॉलिसी विवरण प्रदान करें या अनुरोध पर कहें कि वे अनुरोध पर प्रदान किए जाएंगे।",
             "वास्तव व्यापक बीमा या दावा न करें या बीमा सभी दुर्घटनाओं को कवर करती है।",
           ],
         },
@@ -516,7 +421,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ग्राहक को चोरी, दुर्घटना, खराब या पदार्थ मूल्यांकन या बारे में तुरंत Zippy Car Rental को सूचित करना चाहिए।",
             "आवश्यकता के अनुसार प्रासंगिक अधिकारियों और बीमाकर्ताओं के साथ सहयोग करना चाहिए।",
-            'OWNER TODO: स्पष्ट करें कि "तुरंत" में क्या समय सीमा माना जाता है।',
             "जो सुविधाएं या दावा न करें जब तक वे वास्तव में प्रदान नहीं हैं।",
           ],
         },
@@ -525,13 +429,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "रद्दीकरण, वापसी और नो-शो",
           body: [
             "रद्दीकरण और वापसी पात्रता बुकिंग पर प्रदर्शित रद्द नीति पर निर्भर करती है।",
-            "OWNER TODO: महत्वपूर्ण — वास्तव रद्द नीति प्रदान करें साथ:",
-            "  - रद्द अंतिम समयरेखा (जैसे, पिकअक से 24 घंटे, 48 घंटे पहले)",
-            "  - विभिन्न रद्द खिड़ों के लिए वापसी प्रतिशत",
-            "  - क्या कोई हिस्सा वापस नहीं किया जाता है",
-            "  - वापसी प्रसंस्करण समयरेखा",
-            "  - नो-शो दंड या कोई दंड",
-            "  - क्या अग्रिमेंट भुगतान अलग से व्यवहार किया जाता है",
             "वास्तव रद्द अनुसूची बनाएं। मालिक द्वारा पुष्टित वास्तव नीति प्रकाशित करें।",
           ],
         },
@@ -549,7 +446,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "आवश्यकता के अनुसार, Zippy Car Rental एक समान श्रेणी का प्रतिस्थापन वाहन प्रदान कर सकता है, उपलब्धता के अधीन।",
             "यदि कोई उपयुक्त प्रतिस्थापन उपलब्ध नहीं है, तो लागू बुकिंग शर्तों के अनुसार उपयुक्त वापसी या समायोचित होगा।",
-            "OWNER TODO: प्रतिस्थापन नीति और वापसी प्रक्रिया स्पष्ट करें।",
             "असी शर्तहीन प्रतिस्थापन गारंटी का दावा न करें।",
           ],
         },
@@ -597,7 +493,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ये नियम भारत के कानूनों द्वारा शासित हैं।",
             "कोई भी विवाद पुणे, महाराष्ट्र की सक्षम अदालताओं और अधिकारियों के क्षेत्राधिकार में है, लागू कानून के अनुसार।",
-            "OWNER TODO: यदि कोई विशिष्ट अदालत नामित की जाती है, तो सटीक अदालत का नाम पुष्टि करें।",
             "कोई विशिष्ट अदालत, पंजीकृत व्यवसाय पता या पंजीकृत कार्यालया पता या दावा न करें।",
           ],
         },
@@ -623,13 +518,10 @@ export const termsAndConditions: LegalDocument = {
           heading: "मुख्य भाड्याचे नियम एका नजरात",
           body: [
             "• भरगता: वाहन उचवण्यवर पूर्ण भरगता द्यावे (अग्रिमेंट भरगता आवश्यकता मालिकाच्या पुष्टीकरण्यास लांबित)",
-            "• सुरक्षा जामा रक्कम: ₹10,000 किंवा मोटर-वाहन/दोनचाकी जामा व्यवस्था (OWNER TODO: दोनचाकी पर्याय स्पष्ट करा)",
-            "• उश्र वापसी: ५ तासां देर प्रति तास ₹१५५ देय; ५ तासांनंतर पूर्ण दिवस भाड्या शुल्क लागू होतो (OWNER TODO: पुष्टी करा की पूर्ण-दिवस शुल्क पहिली ५ तासांच्या तास-शुल्कांमध्य जोडले जातात का बदला जातो)",
             "• किलोमीटर अनुमत: प्रति दिवस ३०० किमी; अतिरिक्त किलोमीटर ₹१०",
             "• इंधन: वाहन ती दिलेलगेल्या इंधन पात्यावर परत करा; अतिरिक्त इंधन परत नाही जातो",
             "• पात्रता: किमीत २१ वर्ष; वैय ड्रायव्हिंग लायसेंस आणि KYC कागदपत्र आवश्यक",
             "• विस्तार: निर्धारित परत समया किमीत कमी १२ तासां आधी असलाव करा",
-            "• रद्द: बुकिंगवर प्रदर्शित रद्द नीतीच्या अधीन (OWNER TODO: विस्तृत रद्द अनुसूची प्रदान करा)",
           ],
         },
         {
@@ -653,12 +545,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "भरगता",
           body: [
             "वाहन उचवण्यवर पूर्ण भरगता देय आहे, Zippy Car Rental द्वारे दिलेल्या बुकिंग पुष्टीच्या अनुसार.",
-            "OWNER TODO: स्पष्ट करा:",
-            "  - बुकिंग पुष्टीसाठी कोणते अग्रिमेंट भरगता आवश्यक आहेत",
-            "  - किती प्रतिशत किंवा रक्कम अग्रिमेंट भरगता आहे",
-            "  - अग्रिमेंट भरगता कसे केले जातात (ऑनलाइन, व्यक्तिकरित्या, इत्य)",
-            "  - अग्रिमेंट भरगता परत करण्योग्य आहेत आणि कुणा शर्तींमध्य",
-            "  - कोणते भरगता पद्धत स्वीकार केले जातात (नकद, UPI, बँक ट्रांसफर, आणि)",
           ],
         },
         {
@@ -666,24 +552,15 @@ export const termsAndConditions: LegalDocument = {
           heading: "सुरक्षा जामा रक्कम",
           body: [
             "₹10,000 ची वापसयोग्य सुरक्षा जामा रक्कम आवश्यक आहे, किंवा Zippy Car Rental द्वारे निर्दिष्ट मोटर-वाहन/दोनचाकी जामा व्यवस्था.",
-            "OWNER TODO: दोनचाकी जामा पर्याय स्पष्ट करा:",
-            "  - ग्राहाला ₹10,000 आणि दोनचाकी जामा यांत कूण निवडू शकतो",
-            "  - दोनचाकी सुरक्षा म्हणून कस भौतिकपणे राखले जाते",
-            "  - मूळ वाहन कागदपत्र राखले जातात का",
-            "  - दोनचाकी आणि त्याचे कागदपत्र कसे परत केले जातात",
-            "  - जामा रक्कमापासून करण्यासाठी कोणते नियम लागू होतात",
-            "  - सटीक वापसी प्रक्रिया आणि समयरेखा",
-            "  - क्षति अथवा नीती उल्लंघनासाठी जामा सूत कसे कापत आहे",
           ],
         },
         {
           id: "late-returns",
           heading: "उश्र वापसी",
           body: [
-            "निर्धारित वापसी वेळेपू प्रति तास ₹१५५ देय उश्र वापसी लागू होतो.",
+            "निर्धारित वापसी वेळेपू प्रति तास ₹150 देय उश्र वापसी लागू होतो.",
             "हा तास-वार पांच तासांपर्यंत लागू होतो.",
             "पांच तासांनंतर पूर्ण दिवस भाड्या शुल्क लागू होतो.",
-            "OWNER TODO: पुष्टी करा की पूर्ण-दिवस शुल्क पहिली पाच तासांच्या तास-शुल्कांमध्य जोडले जातात का बदला जातो.",
             "जेपर्यंत Zippy Car Rental पुष्टी करेपर्यंत कोणतेही अनुग्रह अवधी निर्दिष्ट नाहीं.",
           ],
         },
@@ -703,7 +580,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन ती दिलेलगेल्या इंधन पात्यावर परत करावे.",
             "अतिरिक्त इंधन परत नाही जातो.",
-            "OWNER TODO: पुष्टी करा की ही धोरण प्रत्येक वाहन प्रकारासाठी समान रूप लागू होती आणि कुणतीही अपवाद आहेत.",
           ],
         },
         {
@@ -714,13 +590,6 @@ export const termsAndConditions: LegalDocument = {
             "दुरुस्तासाठीक वाहन सेवामध्य राहण दिवसान ती दिवसान ती दिवसांच्या भाड्या शुल्क जारी राहू शकतो.",
             "ग्राहक अनधिकृत उपयोग, लापरवाही, या या नियमांच्या उल्लंघनापासून नुकसाणींसाठी जिम्मेदार आहे.",
             "बीमा कव्हरेज, डिडक्टिबल आणि अपवाद लागू बीमा पॉलिसी शर्त आणि सीमांच्या अंतर्गत आहेत.",
-            "OWNER TODO: स्पष्ट करा आणि दस्तावेज करा:",
-            "  - दुरुस्ता खर्च कसे आकलित आणि सत्यापित केले जातात",
-            "  - जिम्मेदारी स्थापित करण्यासाठी कोणते साक्ष्य प्रयुक्त होते",
-            "  - दुरुस्ता डाउनटाइम दरम्यान भाड्या शुल्क कसे गणित केले जातात",
-            "  - बीमा डिडक्टिबल आणि अपवाद कसे संभालले जातात",
-            "  - क्षति मूल्यांकन विवादांची समाधान प्रक्रिया",
-            "  - कोणती अधिकतम दायदिता राशी लागू होती",
             "वास्तव व्यापक बीमा दावा न करा या दावा न करा की बीमा सभी दुर्घटनांना कवर करते.",
           ],
         },
@@ -729,7 +598,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "ट्रैफिक जुर्माना, चालान आणि टोल",
           body: [
             "भाड्या अवधी ट्रैफिक जुर्माना, चालान, टोल आणि लागू पार्किंग शुल्कांसाठी जिम्मेदार आहे, लागू कायद्या आणि वास्तिक बुकिंग समजौते के अनुसार.",
-            "OWNER TODO: पुष्टी करा की जुर्माना या चालान संभालण्यासाठी कोणती प्रशासनी या प्रसंस्करण शुल्क लागू होतो.",
           ],
         },
         {
@@ -738,11 +606,7 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "किलोमीटर अनुमत प्रति दिवस ३०० किमी आहे.",
             "लागू अनुमतीपेक्षा अतिरिक्त किलोमीटर पर ₹१० शुल्क लागू होतो.",
-            "OWNER TODO: गणना पद्धत स्पष्ट करा:",
-            "  - आंशिक दिवसांसाठी",
             "   काही दिवसांच्या बुकिंगांसाठी",
-            "  - एका दिवसापासून अप्रयोग किलोमीटर अगल्या दिवसात रोलओवर होतो का",
-            "  - कोणतेही पैकेज-विशिष्ट अपवाद लागू होतात",
           ],
         },
         {
@@ -751,7 +615,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन ती जी दिलेलगेल्या स्थितीशी उचित रूपात परत करावे.",
             "जर वाहन अत्याधिक गंदगी, धूम्रपान क्षति, दाग, जळे, बदबू या या असामान्य सफाईची आवश्यकतेसहित वापस केले तर Zippy Car Rental सफाई या शुल्क लगू सकतो.",
-            "OWNER TODO: कोणतेही निश्चित सफाई शुल्क निर्दिष्ट करा या सफाई शुल्क निर्धारित करण्याची स्पष्ट प्रक्रिया प्रदान करा.",
           ],
         },
         {
@@ -767,7 +630,6 @@ export const termsAndConditions: LegalDocument = {
             "• कुटुंब/रिश्तेदार संपर्क क्रमांक",
             "• ड्रायव्हिंग लायसेंस",
             "• जामा क्य म्हणून जामा करून दिलेलेल्या वाहनाचे मूळ पंजीकरण प्रमाणपत्र",
-            "OWNER TODO: प्रत्येक भाड्यांसाठी कोणते दस्तावेज अनिवार्य आहेत आणि प्रत्येकचा उद्देश्य.",
             "हे दावा न करा की हर स्थितीती सर्व कै नीत्याच होते हे दावा न करा.",
           ],
         },
@@ -784,7 +646,6 @@ export const termsAndConditions: LegalDocument = {
             "• अनधिकृत वाणिज्य परिवहन (जसे राइड-शेयरिंग किंवा डिलिवरी सेवा)",
             "• सब-रेंटिंग किंवा अनधिकृत हस्तांतर",
             "• लागू कायद्या आवश्यकतांच्या विपरीत उपयोग",
-            "OWNER TODO: कोणतीही अतिरिक प्रतिबंध लागू होतात स्पष्ट करा.",
           ],
         },
         {
@@ -793,10 +654,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ग्राहक भाड्या सुरू करण्यापूर वाहनाचे निरीक्षण करण्या आणि मूळ्य क्षतीची रिपोर्ट करण्यासाठी जिम्मेदार आहे.",
             "पूर्व-भाड्या आणि पश्च-भाड्या फोटो/वीडियो वाहनाची स्थिती दस्तावेज करण्यासाठी उपयोग केले जाऊ शकतात.",
-            "OWNER TODO: प्रक्रिया स्पष्ट करा:",
-            "  - पूर्व-भाड्या निरीक्षण कसे आणि कब केले जाते",
-            "  - क्षति विवाद कसे सुलझावे जातात",
-            "  - क्या फोटो/वीडियो अनिवार्य हैत",
             "यह दावा न करा की फोटो स्वचालित रूपात जिम्मेदारी साबित करते.",
           ],
         },
@@ -806,7 +663,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "वाहन लागू बीमा पॉलिसी शर्त, अपवाद आणि सीमांच्या अंतर्गत आहेत.",
             "काही दुर्घटन स्थितींमध्ये ग्राहाला लागू मरम्मत वहन करणे पडू शकता है, यह बीमा पॉलिसी आणि लागू कानून के अनुसार.",
-            "OWNER TODO: वास्तव बीमा पॉलिसी विवरण प्रदान करें या अनुरोध पर कहें की ते अनुरोध पर प्रदान केले जातील.",
             "वास्तव व्यापक बीमा या दावा न करा की बीमा सभी दुर्घटनांना कवर करती है.",
           ],
         },
@@ -816,7 +672,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ग्राहाला चोरी, दुर्घटना, खराब या पदार्थ मूल्यांकनाबरे मध्ये तुरंत Zippy Car Rental ला सूचित करावे लागतो.",
             "आवश्यकतेच्या अनुसार प्रासंगिक अधिकारियां आणि बीमाकर्तांशी सहयोग करावे लागतो.",
-            'OWNER TODO: स्पष्ट करा की "तुरंत" मध्ये कोणता सीमा माना जात आहे.',
             "जे सुविधाएं या दावा न करा जेव्ही ते वास्तव मध्ये प्रदान नाही ते.",
           ],
         },
@@ -825,13 +680,6 @@ export const termsAndConditions: LegalDocument = {
           heading: "रद्द करण, वापसी आणि नो-शो",
           body: [
             "रद्द करण आणि वापसी पात्रता बुकिंग पर प्रदर्शित रद्द नीतीवर निर्भर करते.",
-            "OWNER TODO: महत्वपूर्ण — वास्तव रद्द नीती प्रदान करा साथ:",
-            "  - रद्द अंतिम समयरेखा (जसे, पिकअकसे २४ तास, ४८ तास पहले)",
-            "  - विभिन्न रद्द खिड़ोंसाठी वापसी प्रतिशत",
-            "  - कोणी हिस्सा वापस नाहीं किया जात है",
-            "  - वापसी प्रसंस्करण समयरेखा",
-            "  - नो-शो दंडाचा कोण दंड",
-            "  - क्या अग्रिमेंट भरगता अलग से व्यवहार केले जाता है",
             "वास्तव रद्द अनुसूची बनाएं. मालिक द्वारे पुष्टित वास्तव नीति प्रकाशित करें.",
           ],
         },
@@ -849,7 +697,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "आवश्यकतेच्या अनुसार, Zippy Car Rental एक समान श्रेणीचा प्रतिस्थापन वाहन प्रदान करू शकतो, उपलब्धतेवर निर्भर.",
             "यदि कोणतीही उपयुक्त प्रतिस्थापन उपलब्ध नाही, तो लागू बुकिंग शर्तांच्या अनुसार उपयुक्त वापसी या समायोचित होईल.",
-            "OWNER TODO: प्रतिस्थापन नीती आणि वापसी प्रक्रिया स्पष्ट करा.",
             "असी शर्तहीन प्रतिस्थापन गारंटी का दावा न करा.",
           ],
         },
@@ -897,7 +744,6 @@ export const termsAndConditions: LegalDocument = {
           body: [
             "ही अटी भारताच्या कायद्यांच्या शासित आहे.",
             "कोणतीही विवाद पुणे, महाराष्ट्राच्या सक्षम अदालताओं आणि अधिकारियांच्या क्षेत्राधिकार में है, लागू कायद्यांच्या अनुसार.",
-            "OWNER TODO: जर कोणती विशिष्ट अदालत नामित केली तर सटीक अदालताचे नाव स्पष्टी करा.",
             "कोणतीही विशिष्ट अदालत, पंजीकृत व्यवसाय पता या पंजीकृत कार्यालया पत्ता या दावा न करा.",
           ],
         },

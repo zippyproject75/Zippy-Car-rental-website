@@ -110,7 +110,7 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
         href={`/cars/${car.slug}`}
         tabIndex={-1}
         aria-hidden
-        className="block overflow-hidden relative aspect-[4/3] w-full max-w-full"
+        className="block overflow-hidden relative w-full max-w-full"
       >
         <CarMedia car={car} />
       </Link>

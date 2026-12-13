@@ -98,8 +98,8 @@ export async function LegalPage({ slug, locale }: { slug: LegalSlug; locale: Loc
                 <FileText aria-hidden className="size-4 text-accent-ink" />
                 {s.heading}
               </h2>
-              {s.body.map((p) => (
-                <p key={p} className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
+              {s.body.map((p, idx) => (
+                <p key={`${s.id}-${idx}`} className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
                   {p}
                 </p>
               ))}
