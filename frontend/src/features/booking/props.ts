@@ -17,6 +17,12 @@ export async function getBookingFormProps(locale: Locale, catalog?: readonly Car
     id: c.id,
     label: c.model,
     rentalPricing: c.rentalPricing,
+    image: c.images.primary
+      ? {
+          src: c.images.primary.src,
+          alt: c.images.primary.alt[locale] || c.displayName,
+        }
+      : null,
   }));
   const branches: BookingBranchOption[] = getPublishedBranches(env.showPendingContent).map((b) => ({
     id: b.id,

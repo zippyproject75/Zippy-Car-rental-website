@@ -68,25 +68,6 @@ export function CarMedia({
           className="object-cover object-center scale-100 w-full h-full"
         />
 
-        {car.isAvailable !== undefined ? (
-          <div
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-bold text-white shadow-md backdrop-blur-sm border border-white/10"
-          >
-            <span
-              className={cn(
-                "size-2 rounded-full shrink-0 shadow-[0_0_8px]",
-                car.isAvailable
-                  ? "bg-[#00D26A] shadow-[#00D26A]"
-                  : "bg-[#EF4444] shadow-[#EF4444]",
-              )}
-              aria-hidden="true"
-            />
-            <span className="leading-none tracking-wider uppercase select-none font-black text-[10px] sm:text-[11px]">
-              {car.isAvailable ? "AVAILABLE" : "NOT AVAILABLE"}
-            </span>
-          </div>
-        ) : null}
-
         {/* Navigation Arrows */}
         {hasMultipleImages && (
           <>
@@ -142,24 +123,6 @@ export function CarMedia({
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/10 to-transparent"
       />
-      {car.isAvailable !== undefined ? (
-        <div
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-black/80 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-bold text-white shadow-md backdrop-blur-sm border border-white/10"
-        >
-          <span
-            className={cn(
-              "size-2 rounded-full shrink-0 shadow-[0_0_8px]",
-              car.isAvailable
-                ? "bg-[#00D26A] shadow-[#00D26A]"
-                : "bg-[#EF4444] shadow-[#EF4444]",
-            )}
-            aria-hidden="true"
-          />
-          <span className="leading-none tracking-wider uppercase select-none font-black text-[10px] sm:text-[11px]">
-            {car.isAvailable ? "AVAILABLE" : "NOT AVAILABLE"}
-          </span>
-        </div>
-      ) : null}
       <p className="font-display text-sm font-semibold tracking-wide text-ink uppercase">
         {car.displayName}
       </p>
