@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { site } from "@/data/site";
 import { bookingRules } from "@/data/booking";
@@ -168,6 +169,7 @@ function FieldErr({ msg }: { msg?: string }) {
 // ---------------------------------------------------------------------------
 export function RentalSearchBar() {
   const locale = useLocale() as Locale;
+  const router = useRouter();
   const [now] = useState(() => new Date());
   const { first, last } = requestDateBounds(now, bookingRules);
   const slots = timeSlots(bookingRules.slotMinutes);
@@ -256,14 +258,14 @@ export function RentalSearchBar() {
       // sessionStorage may be unavailable
     }
 
-    // scroll to fleet
-    document.getElementById("fleet")?.scrollIntoView({ behavior: "smooth" });
+    // navigate to the cars page
+    router.push("/cars");
   }
 
   const selectedBranchLabel = branchId ? BRANCH_LABELS[branchId] : null;
 
   return (
-    <section aria-label="Search for a rental car" className="bg-[#0b0b0d] py-4 sm:py-5 border-y border-white/5">
+    <section aria-label="Search for a rental car" className="relative z-20 bg-[#0b0b0d] py-4 sm:py-5 border-y border-white/5">
       <div className="container-site">
         {/* Outer Bar Card */}
         <div className="bg-[#121215] border border-white/10 rounded-2xl p-3 sm:p-4 shadow-2xl">

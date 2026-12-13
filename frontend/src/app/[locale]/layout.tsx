@@ -121,7 +121,7 @@ export default async function LocaleLayout({
               <main
                 id="main"
                 tabIndex={-1}
-                className="outline-none w-full max-w-full overflow-hidden"
+                className="outline-none w-full max-w-full overflow-x-clip"
               >
                 <PageContentWrapper>{children}</PageContentWrapper>
               </main>
