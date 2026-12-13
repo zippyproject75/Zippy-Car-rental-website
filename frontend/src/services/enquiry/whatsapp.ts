@@ -20,6 +20,13 @@ export function buildEnquiryMessage(
   );
   if (fields.estimate) lines.push(`${labels.estimate}: ${fields.estimate}`);
   if (fields.freeKm) lines.push(`${labels.freeKm}: ${fields.freeKm}`);
+  if (fields.couponCode) {
+    lines.push(
+      fields.couponDiscount
+        ? `Coupon Applied: ${fields.couponCode} (${fields.couponDiscount})`
+        : `Coupon Applied: ${fields.couponCode}`,
+    );
+  }
   if (fields.securityDeposit) lines.push(`Security Deposit: ${fields.securityDeposit}`);
   if (fields.paymentMethod) lines.push(`Payment Method: ${fields.paymentMethod}`);
   const name = clean(fields.name);

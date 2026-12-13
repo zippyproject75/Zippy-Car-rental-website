@@ -3,13 +3,21 @@
 import Image from "next/image";
 import {
   ArrowRight,
-  Car as CarIcon,
   Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CircleAlert,
   Clock,
+  Fuel,
+  Gauge,
+  Images,
   Info,
   RefreshCw,
   ShieldCheck,
+  Tag,
+  Users,
+  X,
 } from "lucide-react";
 import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
@@ -22,6 +30,11 @@ import { packagePricing, pricingConfig } from "@/data/pricing";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import type { VisibleContacts } from "@/lib/contacts";
+import {
+  calculateDiscountPreview,
+  getEffectiveCouponStatus,
+  normalizeCouponCode,
+} from "@/lib/coupons";
 import { localizedPath } from "@/lib/routes";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -34,9 +47,11 @@ import {
 } from "@/lib/dates";
 import { formatDateTime, formatInr, formatTimeKey } from "@/lib/formatting";
 import { calculateEstimate } from "@/lib/pricing";
+import { loadCoupons } from "@/services/coupons/storage";
 import { enquiryService, type EnquiryResult } from "@/services/enquiry";
 import type { RequestErrorCode, RequestField } from "@/types/booking";
 import type { CarId } from "@/types/car";
+import type { Coupon } from "@/types/coupon";
 import type { BranchId } from "@/types/site";
 import { DateField } from "./DateField";
 import { formatDuration } from "./duration";
@@ -45,11 +60,25 @@ import { FieldError, fieldControlClass } from "./fields";
 
 export type BookingCarOption = {
   id: CarId;
+  slug?: string;
+  make?: string;
   label: string;
+  displayName?: string;
+  isAvailable?: boolean;
+  description?: string | null;
+  specs?: {
+    seats: string | null;
+    transmission: string | null;
+    fuel: string | null;
+  };
   image?: {
     src: string;
     alt: string;
   } | null;
+  images?: {
+    src: string;
+    alt: string;
+  }[];
   rentalPricing?: {
     packageCode: string;
     pricingStatus: "APPROVED" | "PENDING" | "PRICE_ON_REQUEST";
@@ -145,6 +174,13 @@ export function BookingForm({
   const [returnDate, setReturnDate] = useState("");
   const [returnTime, setReturnTime] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<PackageType>("12-hour");
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{
+    tone: "success" | "error";
+    text: string;
+  } | null>(null);
   const [securityDeposit, setSecurityDeposit] = useState<SecurityDepositType>("cash");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>("cash");
   const [paidBookingAmount, setPaidBookingAmount] = useState(false);
@@ -332,8 +368,10 @@ export function BookingForm({
       returnTime: formatTimeKey(returnTime, locale),
       duration: formatDuration(check.durationMinutes, tDuration),
       packagePrice: packagePrice ? formatInr(packagePrice, locale) : null,
+      numericPackagePrice: packagePrice,
       freeKm,
       estimate: est.kind === "estimate" ? formatInr(est.amountInr, locale) : null,
+      numericEstimate: est.kind === "estimate" ? est.amountInr : null,
     };
   })();
 
@@ -372,6 +410,49 @@ export function BookingForm({
     return { depositLabel, paymentLabel };
   }
 
+  function handleApplyCoupon() {
+    const normalized = normalizeCouponCode(couponInput);
+    if (!normalized) {
+      setCouponMessage({ tone: "error", text: "Enter a coupon code." });
+      return;
+    }
+    const storedCoupons = loadCoupons();
+    const match = storedCoupons.find((item) => normalizeCouponCode(item.code) === normalized);
+    if (!match) {
+      setAppliedCoupon(null);
+      setCouponMessage({ tone: "error", text: "Invalid coupon code. Please check and try again." });
+      return;
+    }
+    const effective = getEffectiveCouponStatus(match);
+    if (effective === "inactive") {
+      setAppliedCoupon(null);
+      setCouponMessage({ tone: "error", text: "This coupon is currently inactive." });
+      return;
+    }
+    if (effective === "scheduled") {
+      setAppliedCoupon(null);
+      setCouponMessage({ tone: "error", text: "This coupon is not active yet." });
+      return;
+    }
+    if (effective === "expired") {
+      setAppliedCoupon(null);
+      setCouponMessage({ tone: "error", text: "This coupon has expired." });
+      return;
+    }
+    setCouponInput(match.code);
+    setAppliedCoupon(match);
+    setCouponMessage({
+      tone: "success",
+      text: `${match.code} applied — ${match.discountPercentage}% OFF!`,
+    });
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponMessage(null);
+  }
+
   function prepareBookingEnquiry() {
     setSubmitted(true);
     setSubmitWarning("");
@@ -392,7 +473,17 @@ export function BookingForm({
     const pickupLocation = pickupLocations.find((l) => l.id === pickupLocationId);
     const packageInfo = getPackageInfo(selectedPackage);
     const packageName = selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour");
-    const packagePrice = packageInfo?.price ? formatInr(packageInfo.price, locale) : null;
+    const baseNumeric =
+      packageInfo?.price ?? (est.kind === "estimate" ? est.amountInr : null);
+    const preview =
+      appliedCoupon && baseNumeric !== null && baseNumeric > 0
+        ? calculateDiscountPreview(baseNumeric, appliedCoupon.discountPercentage)
+        : null;
+    const finalEstimateText = preview
+      ? formatInr(preview.finalAmount, locale)
+      : baseNumeric !== null
+        ? formatInr(baseNumeric, locale)
+        : null;
     const freeKm = packageInfo?.limitKm ?? null;
     const { depositLabel, paymentLabel } = buildCheckoutLabels();
 
@@ -404,9 +495,15 @@ export function BookingForm({
         pickup: formatDateTime(check.pickupAt, locale),
         return: formatDateTime(check.returnAt, locale),
         duration: formatDuration(check.durationMinutes, tDuration),
-        estimate: est.kind === "estimate" ? formatInr(est.amountInr, locale) : packagePrice,
+        estimate: finalEstimateText,
         packageName,
         freeKm: freeKm ? `${freeKm} km` : null,
+        couponCode: appliedCoupon?.code,
+        couponDiscount: appliedCoupon
+          ? preview
+            ? `${appliedCoupon.discountPercentage}% OFF (-${formatInr(preview.discountAmount, locale)})`
+            : `${appliedCoupon.discountPercentage}% OFF`
+          : undefined,
         securityDeposit: depositLabel,
         paymentMethod: paymentLabel,
       },
@@ -469,7 +566,15 @@ export function BookingForm({
           pickupLocationSlug: pickupLocationId,
           pickupAt: check.pickupAt.toISOString(),
           returnAt: check.returnAt.toISOString(),
-          customerNote: `Security Deposit: ${depositLabel} | Payment: ${paymentLabel}`,
+          customerNote: [
+            `Security Deposit: ${depositLabel}`,
+            `Payment: ${paymentLabel}`,
+            appliedCoupon
+              ? `Coupon: ${appliedCoupon.code} (${appliedCoupon.discountPercentage}% OFF)`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" | "),
         }),
       });
       if (!response.ok) {
@@ -523,8 +628,33 @@ export function BookingForm({
     terms: "Terms & Conditions",
   };
   const shownErrors = FIELD_ORDER.filter((f) => liveErrors[f]);
-  const totalDisplayAmount =
-    rentalSummary.packagePrice ?? rentalSummary.estimate ?? tc("priceOnRequest");
+  const activePackageInfo = getPackageInfo(selectedPackage);
+  const baseAmountInr =
+    activePackageInfo?.price ??
+    (rentalSummary.valid ? (rentalSummary.numericEstimate ?? null) : null);
+  const discountPreview =
+    appliedCoupon && baseAmountInr !== null && baseAmountInr > 0
+      ? calculateDiscountPreview(baseAmountInr, appliedCoupon.discountPercentage)
+      : null;
+  const totalDisplayAmount = discountPreview
+    ? formatInr(discountPreview.finalAmount, locale)
+    : baseAmountInr !== null
+      ? formatInr(baseAmountInr, locale)
+      : tc("priceOnRequest");
+  const originalDisplayAmount =
+    discountPreview && baseAmountInr !== null ? formatInr(baseAmountInr, locale) : null;
+
+  const sliderImages =
+    selectedCarOption?.images && selectedCarOption.images.length > 0
+      ? selectedCarOption.images
+      : selectedCarOption?.image
+        ? [selectedCarOption.image]
+        : cars
+            .filter((car) => Boolean(car.image))
+            .map((car) => ({ src: car.image!.src, alt: car.image!.alt }));
+  const safeSlideIndex = sliderImages.length > 0 ? slideIndex % sliderImages.length : 0;
+  const activeSlide = sliderImages[safeSlideIndex] ?? null;
+
   const bookNextPath = `${localizedPath(locale, "/book")}${
     selectedCar ? `?car=${encodeURIComponent(selectedCar)}` : ""
   }`;
@@ -567,14 +697,231 @@ export function BookingForm({
             ) : null}
           </m.div>
         ) : (
-          <form
-            noValidate
-            onSubmit={handleSubmit}
-            aria-labelledby={headingId}
-            aria-label={headingId ? undefined : t("formLabel")}
-            className="space-y-6 w-full max-w-full overflow-x-hidden"
-            data-testid="booking-form"
+          <div
+            className={cn(
+              showCarPreview
+                ? "grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-start"
+                : "w-full",
+            )}
           >
+            {showCarPreview ? (
+              <div
+                data-testid="booking-car-preview"
+                className="space-y-6 lg:sticky lg:top-24"
+              >
+                {/* Vehicle Header (Availability Badge + Model Title) */}
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {selectedCarOption?.isAvailable !== undefined ? (
+                      <span className="inline-flex items-center gap-2 rounded-full bg-[#141416] px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-white border border-white/10">
+                        <span
+                          className={`size-2 rounded-full ${
+                            selectedCarOption.isAvailable
+                              ? "bg-[#00D26A] shadow-[0_0_8px_#00D26A]"
+                              : "bg-[#EF4444] shadow-[0_0_8px_#EF4444]"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {selectedCarOption.isAvailable ? "AVAILABLE NOW" : "NOT AVAILABLE"}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-accent-ink">
+                        ZIPPY FLEET
+                      </span>
+                    )}
+                    <span className="text-xs font-semibold tracking-[0.12em] uppercase text-ink-3">
+                      {selectedCarOption?.make ?? "MARUTI SUZUKI"}
+                    </span>
+                  </div>
+                  <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight uppercase text-ink">
+                    {selectedCarOption?.displayName ?? selectedCarOption?.label ?? "Choose Your Ride"}
+                  </h2>
+                </div>
+
+                {/* Car Image Slider */}
+                <div className="relative overflow-hidden rounded-card border border-line bg-raised shadow-raised">
+                  <div className="relative aspect-[16/10] w-full bg-sunken overflow-hidden">
+                    {activeSlide ? (
+                      <Image
+                        key={activeSlide.src}
+                        src={activeSlide.src}
+                        alt={activeSlide.alt}
+                        fill
+                        priority
+                        sizes="(min-width: 1024px) 55vw, 100vw"
+                        className="object-cover object-center transition-opacity duration-300"
+                      />
+                    ) : null}
+
+                    {sliderImages.length > 1 ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSlideIndex(
+                              (prev) => (prev - 1 + sliderImages.length) % sliderImages.length,
+                            )
+                          }
+                          aria-label="Previous photo"
+                          data-testid="slider-prev"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80"
+                        >
+                          <ChevronLeft className="size-5" aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSlideIndex((prev) => (prev + 1) % sliderImages.length)
+                          }
+                          aria-label="Next photo"
+                          data-testid="slider-next"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/80"
+                        >
+                          <ChevronRight className="size-5" aria-hidden />
+                        </button>
+
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+                          {sliderImages.map((_, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setSlideIndex(idx)}
+                              aria-label={`Go to photo ${idx + 1}`}
+                              className={cn(
+                                "h-2 rounded-full transition-all",
+                                idx === safeSlideIndex
+                                  ? "w-5 bg-white"
+                                  : "w-2 bg-white/50 hover:bg-white/80",
+                              )}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    ) : null}
+
+                    {sliderImages.length > 0 ? (
+                      <div className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-white backdrop-blur-sm border border-white/10">
+                        <Images className="size-3.5 text-accent" aria-hidden />
+                        <span>
+                          {sliderImages.length} {sliderImages.length === 1 ? "PHOTO" : "PHOTOS"}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* 4 Spec Cards Row (KSP style) */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
+                    <Users className="size-4 text-accent-ink mb-2" aria-hidden />
+                    <p className="font-semibold text-sm text-ink truncate">
+                      {selectedCarOption?.specs?.seats ?? "5–7 Seats"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
+                      Capacity
+                    </p>
+                  </div>
+                  <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
+                    <Gauge className="size-4 text-accent-ink mb-2" aria-hidden />
+                    <p className="font-semibold text-sm text-ink truncate">
+                      {selectedCarOption?.specs?.transmission ?? "Manual"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
+                      Transmission
+                    </p>
+                  </div>
+                  <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
+                    <Fuel className="size-4 text-accent-ink mb-2" aria-hidden />
+                    <p className="font-semibold text-sm text-ink truncate">
+                      {selectedCarOption?.specs?.fuel ?? "Petrol / CNG"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
+                      Fuel
+                    </p>
+                  </div>
+                  <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
+                    <ShieldCheck className="size-4 text-accent-ink mb-2" aria-hidden />
+                    <p className="font-semibold text-sm text-ink truncate">Insured</p>
+                    <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
+                      Safety
+                    </p>
+                  </div>
+                </div>
+
+                {/* About This Vehicle Card */}
+                <div className="rounded-card border border-line bg-raised p-5 sm:p-6 shadow-xs space-y-4">
+                  <p className="text-xs font-bold tracking-[0.12em] uppercase text-accent-ink">
+                    About This Vehicle
+                  </p>
+                  <p className="text-sm leading-relaxed text-ink-2">
+                    {selectedCarOption?.description ??
+                      "Well-maintained Maruti Suzuki fleet kept clean, sanitized, and ready for self-drive journeys across Pune and outstation routes."}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-line text-xs font-semibold tracking-wide uppercase text-ink">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>{selectedCarOption?.specs?.seats ?? "5–7 Seats"}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>{selectedCarOption?.specs?.transmission ?? "Manual"}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>{selectedCarOption?.specs?.fuel ?? "Petrol + CNG"}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>
+                        {activePackageInfo?.limitKm != null
+                          ? `${activePackageInfo.limitKm} km included`
+                          : "Flexible km plans"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>
+                        {activePackageInfo?.extraKmChargeInr != null
+                          ? `Extra km ₹${activePackageInfo.extraKmChargeInr}/km`
+                          : "Transparent extra km rates"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
+                      <span>Fully insured &amp; sanitized</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            <form
+              noValidate
+              onSubmit={handleSubmit}
+              aria-labelledby={headingId}
+              aria-label={headingId ? undefined : t("formLabel")}
+              className={cn(
+                "space-y-6 w-full max-w-full overflow-x-hidden",
+                showCarPreview &&
+                  "rounded-card border border-line bg-raised p-4 sm:p-6 shadow-raised",
+              )}
+              data-testid="booking-form"
+            >
+              {showCarPreview ? (
+                <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+                  <p className="font-display text-lg font-extrabold tracking-wide uppercase text-ink">
+                    Booking
+                  </p>
+                  <div className="text-right">
+                    <p className="font-display text-xl sm:text-2xl font-extrabold text-accent-ink tabular-nums">
+                      {baseAmountInr !== null ? formatInr(baseAmountInr, locale) : tc("priceOnRequest")}
+                    </p>
+                    <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-ink-3">
+                      {selectedPackage === "12-hour" ? "12-Hour Package" : "24-Hour Package"}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
             <div
               ref={summaryRef}
               tabIndex={-1}
@@ -682,7 +1029,10 @@ export function BookingForm({
                 <select
                   id="booking-carId"
                   value={carId}
-                  onChange={(e) => setCarId(e.target.value as CarId | "any")}
+                  onChange={(e) => {
+                    setCarId(e.target.value as CarId | "any");
+                    setSlideIndex(0);
+                  }}
                   aria-describedby="booking-carId-hint"
                   className={fieldControlClass(false)}
                 >
@@ -728,51 +1078,6 @@ export function BookingForm({
                 />
               </div>
             </div>
-
-            {showCarPreview ? (
-              <div
-                data-testid="booking-car-preview"
-                className="overflow-hidden rounded-card border border-line bg-muted/40"
-              >
-                {selectedCarOption?.image ? (
-                  <div className="grid sm:grid-cols-[15rem_1fr] items-center">
-                    <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full bg-sunken overflow-hidden">
-                      <Image
-                        key={selectedCarOption.id}
-                        src={selectedCarOption.image.src}
-                        alt={selectedCarOption.image.alt}
-                        fill
-                        sizes="(min-width: 640px) 240px, 100vw"
-                        className="object-cover object-center"
-                      />
-                    </div>
-                    <div className="p-4 sm:p-5">
-                      <p className="eyebrow text-[11px] text-accent-ink">Selected Vehicle</p>
-                      <p className="mt-1 font-display text-lg font-bold text-ink">
-                        {selectedCarOption.label}
-                      </p>
-                      <p className="mt-1 text-xs text-ink-2">
-                        Change the car above to preview a different vehicle.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3.5 p-4 text-sm text-ink-2">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-sunken text-ink-3">
-                      <CarIcon aria-hidden className="size-6" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-ink">
-                        {selectedCarOption ? selectedCarOption.label : t("anyCar")}
-                      </p>
-                      <p className="text-xs text-ink-3">
-                        Select a specific car above to see its photograph.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : null}
 
             {/* Rental Package Selector */}
             <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
@@ -1051,17 +1356,95 @@ export function BookingForm({
               data-testid="checkout-panel"
               className="space-y-5 rounded-card border border-line bg-canvas p-4 sm:p-6"
             >
-              {/* Total Amount */}
-              <div className="flex items-center justify-between gap-4 rounded-control border border-line bg-muted/40 px-4 py-3.5">
-                <span className="text-xs font-bold tracking-[0.1em] uppercase text-accent-ink">
-                  Total Amount
-                </span>
-                <span
-                  data-testid="checkout-total-amount"
-                  className="font-display text-xl sm:text-2xl font-bold text-ink tabular-nums"
+              {/* Coupon Code Section */}
+              <div className="space-y-2" data-testid="coupon-section">
+                <label
+                  htmlFor="booking-coupon-code"
+                  className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3"
                 >
-                  {totalDisplayAmount}
-                </span>
+                  <Tag className="size-3.5 text-accent-ink" aria-hidden />
+                  <span>Coupon Code</span>
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="booking-coupon-code"
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleApplyCoupon();
+                      }
+                    }}
+                    placeholder="Enter coupon code"
+                    className="min-h-11 flex-1 rounded-control border border-line bg-raised px-3.5 text-sm font-semibold uppercase tracking-wider text-ink placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-3 focus:border-accent focus:outline-none"
+                  />
+                  {appliedCoupon ? (
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      data-testid="coupon-remove"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-raised px-3.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-muted transition-colors"
+                    >
+                      <X className="size-3.5" aria-hidden />
+                      <span>Remove</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      data-testid="coupon-apply"
+                      className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-xs sm:text-sm font-bold uppercase tracking-wide text-on-accent hover:bg-accent-hover transition-colors"
+                    >
+                      Apply
+                    </button>
+                  )}
+                </div>
+                {couponMessage ? (
+                  <p
+                    role="status"
+                    data-testid="coupon-feedback"
+                    className={cn(
+                      "text-xs font-medium",
+                      couponMessage.tone === "success" ? "text-success" : "text-danger",
+                    )}
+                  >
+                    {couponMessage.text}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* Total Amount */}
+              <div className="space-y-2 rounded-control border border-line bg-muted/40 px-4 py-3.5">
+                {discountPreview ? (
+                  <div className="flex items-center justify-between text-xs font-medium text-success">
+                    <span>
+                      Coupon Discount ({appliedCoupon?.code} · {discountPreview.discountPercentage}% OFF)
+                    </span>
+                    <span className="tabular-nums">
+                      -{formatInr(discountPreview.discountAmount, locale)}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-xs font-bold tracking-[0.1em] uppercase text-accent-ink">
+                    Total Amount
+                  </span>
+                  <div className="flex items-baseline gap-2">
+                    {originalDisplayAmount ? (
+                      <span className="text-sm text-ink-3 line-through tabular-nums">
+                        {originalDisplayAmount}
+                      </span>
+                    ) : null}
+                    <span
+                      data-testid="checkout-total-amount"
+                      className="font-display text-xl sm:text-2xl font-bold text-ink tabular-nums"
+                    >
+                      {totalDisplayAmount}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Security Deposit */}
@@ -1258,6 +1641,7 @@ export function BookingForm({
               </div>
             </div>
           </form>
+          </div>
         )}
       </LazyMotion>
     </MotionConfig>

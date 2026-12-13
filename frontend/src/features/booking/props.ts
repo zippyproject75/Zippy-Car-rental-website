@@ -13,17 +13,37 @@ import type {
 /** Serializable, localized data for the client booking form (built on the server). */
 export async function getBookingFormProps(locale: Locale, catalog?: readonly Car[]) {
   const vehicles = catalog ?? (await getPublicCars());
-  const cars: BookingCarOption[] = vehicles.map((c) => ({
-    id: c.id,
-    label: c.model,
-    rentalPricing: c.rentalPricing,
-    image: c.images.primary
-      ? {
-          src: c.images.primary.src,
-          alt: c.images.primary.alt[locale] || c.displayName,
-        }
-      : null,
-  }));
+  const cars: BookingCarOption[] = vehicles.map((c) => {
+    const galleryAssets = [c.images.primary, ...(c.images.gallery ?? [])].filter(
+      (img): img is NonNullable<typeof img> => Boolean(img),
+    );
+    return {
+      id: c.id,
+      slug: c.slug,
+      make: c.make,
+      label: c.model,
+      displayName: c.displayName,
+      isAvailable: c.isAvailable,
+      description: c.description.status === "confirmed" ? c.description.value[locale] : null,
+      specs: {
+        seats: c.specs.seats.status === "confirmed" ? `${c.specs.seats.value} Seats` : null,
+        transmission:
+          c.specs.transmission.status === "confirmed" ? c.specs.transmission.value : null,
+        fuel: c.specs.fuel.status === "confirmed" ? c.specs.fuel.value : null,
+      },
+      rentalPricing: c.rentalPricing,
+      image: c.images.primary
+        ? {
+            src: c.images.primary.src,
+            alt: c.images.primary.alt[locale] || c.displayName,
+          }
+        : null,
+      images: galleryAssets.map((img) => ({
+        src: img.src,
+        alt: img.alt[locale] || c.displayName,
+      })),
+    };
+  });
   const branches: BookingBranchOption[] = getPublishedBranches(env.showPendingContent).map((b) => ({
     id: b.id,
     name: b.name[locale],

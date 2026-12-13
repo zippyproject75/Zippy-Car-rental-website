@@ -54,11 +54,8 @@ export default async function BookPage({
         intro={t("Booking.pageIntro")}
       />
       <div className="w-full max-w-full overflow-x-hidden">
-        <div className="container-site grid gap-10 py-12 lg:grid-cols-[1fr_20rem] lg:py-16 px-4 sm:px-6">
-          <section
-            aria-labelledby="book-form-title"
-            className="rounded-card border border-line bg-raised p-4 sm:p-5 md:p-8 shadow-raised w-full max-w-full overflow-x-hidden"
-          >
+        <div className="container-site py-10 lg:py-14 px-4 sm:px-6 space-y-12">
+          <section aria-labelledby="book-form-title" className="w-full max-w-full">
             <h2 id="book-form-title" className="sr-only">
               {t("Booking.formLabel")}
             </h2>
@@ -81,14 +78,15 @@ export default async function BookPage({
               />
             </Suspense>
           </section>
+
           <aside
             aria-labelledby="book-how-title"
-            className="space-y-6 lg:pt-2 w-full max-w-full overflow-x-hidden"
+            className="rounded-card border border-line bg-raised p-6 sm:p-8 shadow-xs"
           >
             <h2 id="book-how-title" className="eyebrow">
               {t("Home.howTitle")}
             </h2>
-            <ol className="space-y-4">
+            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
               {steps.map((step, i) => (
                 <li key={step} className="flex gap-3 text-[0.9375rem] text-ink">
                   <span className="font-display text-sm font-bold text-accent-ink tabular-nums">
@@ -98,22 +96,24 @@ export default async function BookPage({
                 </li>
               ))}
             </ol>
-            <p className="flex gap-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink-2">
-              <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
-              {t("Booking.readyBody")}
-            </p>
-            {props.contacts.phones[0] ? (
-              <a
-                href={`tel:${props.contacts.phones[0].e164}`}
-                className="flex items-center gap-2.5 text-sm font-medium text-ink hover:underline"
-              >
-                <Phone aria-hidden className="size-4 text-accent-ink" />
-                {t("Booking.call", { number: props.contacts.phones[0].display })}
-                {props.contacts.phones[0].pending ? (
-                  <span className="text-xs text-warning">({t("Common.pendingBadge")})</span>
-                ) : null}
-              </a>
-            ) : null}
+            <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex gap-2.5 text-sm leading-relaxed text-ink-2">
+                <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
+                {t("Booking.readyBody")}
+              </p>
+              {props.contacts.phones[0] ? (
+                <a
+                  href={`tel:${props.contacts.phones[0].e164}`}
+                  className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-ink hover:underline"
+                >
+                  <Phone aria-hidden className="size-4 text-accent-ink" />
+                  {t("Booking.call", { number: props.contacts.phones[0].display })}
+                  {props.contacts.phones[0].pending ? (
+                    <span className="text-xs text-warning">({t("Common.pendingBadge")})</span>
+                  ) : null}
+                </a>
+              ) : null}
+            </div>
           </aside>
         </div>
       </div>
