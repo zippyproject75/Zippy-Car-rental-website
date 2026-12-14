@@ -619,10 +619,13 @@ export function registerAdminRoutes(app: FastifyInstance) {
     const enquiries = await getDatabase()`
       SELECT e.id, e.vehicle_name_snapshot AS "vehicleName", e.package_code AS "packageCode",
         e.pickup_location_snapshot AS "pickupLocation", e.pickup_at AS "pickupAt",
-        e.return_at AS "returnAt", e.customer_name AS "customerName",
+        e.return_at AS "returnAt",
+        COALESCE(NULLIF(e.customer_name, ''), cp.display_name) AS "customerName",
         e.customer_note AS "customerNote", e.status, e.internal_notes AS "internalNotes",
         e.price_snapshot AS "priceSnapshot", e.created_at AS "createdAt", e.updated_at AS "updatedAt"
-      FROM enquiries e ORDER BY e.created_at DESC LIMIT 200
+      FROM enquiries e
+      LEFT JOIN customer_profiles cp ON cp.user_id = e.customer_id
+      ORDER BY e.created_at DESC LIMIT 200
     `;
     return reply.send({ enquiries });
   });

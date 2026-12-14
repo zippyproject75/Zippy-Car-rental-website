@@ -1,13 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { safePublicImageUrl } from "../lib/storage.js";
 import { getDatabase } from "./database.js";
 import type { UserRole } from "./permissions.js";
 
 export type AuthenticatedUser = {
   id: string;
   email: string;
+  pendingEmail: string | null;
   displayName: string | null;
   phone: string | null;
+  avatarUrl: string | null;
+  createdAt: string | null;
+  authProvider: string | null;
   role: UserRole;
 };
 
@@ -59,7 +64,9 @@ export async function getCurrentUser(
     SELECT
       COALESCE(roles.role, 'CUSTOMER') AS role,
       profiles.display_name AS "displayName",
-      profiles.phone
+      profiles.phone,
+      (to_jsonb(profiles) ->> 'avatar_path') AS "avatarPath",
+      profiles.created_at AS "createdAt"
     FROM (SELECT ${data.user.id}::uuid AS user_id) auth_user
     LEFT JOIN user_roles roles ON roles.user_id = auth_user.user_id
     LEFT JOIN customer_profiles profiles ON profiles.user_id = auth_user.user_id
@@ -69,11 +76,23 @@ export async function getCurrentUser(
   if (role !== "SUPER_ADMIN" && role !== "CUSTOMER") {
     throw new Error("The authenticated account has an unsupported application role.");
   }
+
+  const rawCreatedAt = profile?.createdAt ?? data.user.created_at ?? null;
+  const createdAt = rawCreatedAt ? new Date(rawCreatedAt).toISOString() : null;
+  const provider =
+    typeof data.user.app_metadata?.provider === "string"
+      ? data.user.app_metadata.provider
+      : null;
+
   return {
     id: data.user.id,
     email: data.user.email ?? "",
+    pendingEmail: data.user.new_email ?? null,
     displayName: profile?.displayName ?? null,
     phone: profile?.phone ?? null,
+    avatarUrl: safePublicImageUrl(profile?.avatarPath ?? null),
+    createdAt,
+    authProvider: provider,
     role,
   };
 }

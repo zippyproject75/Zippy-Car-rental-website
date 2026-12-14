@@ -47,6 +47,10 @@ Zippy Car Rental is a multilingual web application for browsing and enquiring ab
 
 ## 🚀 Getting Started
 
+**⚠️ Prerequisite:** This application requires a Supabase project. Before running the development servers, you must:
+1. Create a Supabase project at https://supabase.com
+2. Configure the required environment variables in `backend/.env` and `frontend/.env.local` (see [Environment Variables](#-environment-variables) below)
+
 Install and run each application in a separate terminal:
 ```bash
 git clone https://github.com/zippyproject75/Zippy-Car-rental-website.git
@@ -60,17 +64,27 @@ globally installed `pnpm` does not match that version.
 
 **Terminal 1 — backend API (`http://127.0.0.1:4000`):**
 ```bash
+# PowerShell
 Copy-Item backend/.env.example backend/.env
+corepack pnpm@10.34.3 --dir backend dev
+
+# macOS/Linux
+cp backend/.env.example backend/.env
 corepack pnpm@10.34.3 --dir backend dev
 ```
 
 **Terminal 2 — frontend (`http://localhost:3000`):**
 ```bash
+# PowerShell
 Copy-Item frontend/.env.example frontend/.env.local
+corepack pnpm@10.34.3 --dir frontend dev
+
+# macOS/Linux
+cp frontend/.env.example frontend/.env.local
 corepack pnpm@10.34.3 --dir frontend dev
 ```
 
-PowerShell users can use these commands as shown. On macOS/Linux, copy the example env files with `cp`.
+**Important:** The backend requires Supabase credentials to function. After copying the example env files, you must configure the required environment variables in both `backend/.env` and `frontend/.env.local` (see [Environment Variables](#-environment-variables) below). Without these, the backend will fail to handle authentication requests.
 
 **Additional Scripts (`frontend/`):**
 - `pnpm content:report` - Generate content report showing approved/pending status
@@ -134,8 +148,24 @@ backend at request time; backend failures are surfaced rather than hidden behind
 | `/cancellation-and-refund-policy` | Cancellation & Refund Policy | Yes (approved) |
 | `/cookie-policy` | Cookie Policy | Yes (approved) |
 | `/copyright` | Copyright | Yes (approved) |
+| `/account` | Customer Dashboard (authenticated) | No |
+| `/account/profile` | Customer Profile & Avatar Management | No |
+| `/account/bookings` | Customer Booking History & Details | No |
 
 **Sitemap:** `/sitemap.xml` (42 URLs, 14 pages × 3 locales) | **Robots.txt:** `/robots.txt`
+
+---
+
+## 👤 Customer Profile & Booking History Module
+
+Authenticated customers (`CUSTOMER` role) can access their account from the header navigation (`Sign in` / `My Account` dropdown) and mobile menu:
+
+- **Customer Dashboard (`/account`):** Dynamic summary cards (Total, Upcoming, Completed, Cancelled bookings), profile snapshot, recent bookings list, and an empty state linking to `/cars`.
+- **My Profile (`/account/profile`):** Displays full name, mobile number, verified email address, read-only customer ID, and account creation timestamp. Supports editing name and mobile number (`PATCH /api/account`), initiating verified email changes via Supabase Auth (`supabase.auth.updateUser`), and uploading/replacing/removing profile pictures (`POST` / `DELETE /api/account/avatar`) using Supabase Storage.
+- **My Bookings (`/account/bookings`):** Lists bookings/enquiries scoped exclusively to the authenticated customer (`GET /api/account/bookings` and `GET /api/account/bookings/:id`), with status filters (`All`, `Upcoming`, `Ongoing`, `Completed`, `Cancelled`), search by reference ID or vehicle, and a detailed breakdown modal.
+- **Authorization & IDOR Prevention:** All customer APIs derive `user.id` strictly from server-side Supabase session cookies, enforce `CUSTOMER` role checks, exclude owner-only `internal_notes`, and scope SQL queries with `WHERE customer_id = $1`.
+- **Database Migration:** Apply `backend/migrations/0006_customer_profile_avatar_and_enquiries_index.sql` via `pnpm --dir backend db:migrate` to add `customer_profiles.avatar_path` and `enquiries_customer_created_idx`.
+- **Cancellation Note:** Self-serve online cancellation is intentionally not enabled because Zippy's cancellation policy is owner-handled; the booking details modal provides pre-filled WhatsApp/phone contact actions with the booking reference.
 
 ---
 

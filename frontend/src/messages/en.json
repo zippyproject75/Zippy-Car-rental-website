@@ -57,7 +57,13 @@
     "primary": "Main",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "menuTitle": "Menu"
+    "menuTitle": "Menu",
+    "myAccount": "My Account",
+    "dashboard": "Dashboard",
+    "myProfile": "My Profile",
+    "myBookings": "My Bookings",
+    "signIn": "Sign in",
+    "logout": "Logout"
   },
   "Theme": {
     "toDark": "Switch to dark theme",

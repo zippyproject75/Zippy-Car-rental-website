@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getVisibleContacts } from "@/lib/contacts";
 import { env } from "@/lib/env";
+import { AccountNavControl } from "./AccountNavControl";
 import { HeaderCta } from "./HeaderCta";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
@@ -24,10 +25,7 @@ export async function SiteHeader() {
           <MapPin aria-hidden className="size-3 text-accent-ink" />
           <span>Pune, Maharashtra</span>
         </span>
-        <span aria-hidden className="text-line-strong">
-
-        </span>
-
+        <span aria-hidden className="text-line-strong"></span>
       </div>
       {phone ? (
         <a
@@ -64,6 +62,9 @@ export async function SiteHeader() {
         </div>
         <div className="hidden sm:block">
           <ThemeToggle />
+        </div>
+        <div className="hidden sm:block">
+          <AccountNavControl variant="desktop" />
         </div>
 
         {/* Primary CTA button */}

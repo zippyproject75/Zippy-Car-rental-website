@@ -13,6 +13,8 @@ import { getDatabase } from "./auth/database.js";
 import { enforceRateLimits } from "./auth/http.js";
 import { isTrustedFrontendOrigin, normalizeClientAddress } from "./auth/security.js";
 import { getCurrentUser } from "./auth/session.js";
+import { publicImageUrl } from "./lib/storage.js";
+import { registerAccountRoutes } from "./routes/account.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 
 const frontendOrigin = process.env.FRONTEND_ORIGIN ?? "http://localhost:3000";
@@ -50,17 +52,6 @@ function requiredBody<T extends z.ZodType>(
     return null;
   }
   return parsed.data;
-}
-
-function publicImageUrl(storagePath: string): string {
-  if (storagePath.startsWith("/")) return storagePath;
-  const url = process.env.SUPABASE_URL;
-  if (!url) throw new Error("SUPABASE_URL must be configured to serve vehicle photos.");
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? "vehicle-images";
-  return `${url.replace(/\/+$/, "")}/storage/v1/object/public/${bucket}/${storagePath
-    .split("/")
-    .map(encodeURIComponent)
-    .join("/")}`;
 }
 
 export function createServer(): FastifyInstance {
@@ -170,28 +161,6 @@ export function createServer(): FastifyInstance {
     }
 
     return reply.code(201).send({ created: true });
-  });
-
-  app.patch("/api/account", async (request, reply) => {
-    const user = await getCurrentUser(request, reply);
-    if (!user) return reply.code(401).send({ error: "Authentication required." });
-    if (user.role !== "CUSTOMER") return reply.code(403).send({ error: "Forbidden." });
-    const schema = z.object({
-      displayName: z.string().trim().min(1).max(100).optional(),
-      phone: z.union([z.string().trim().max(30), z.literal("")]).optional(),
-    }).strict().refine((value) => Object.keys(value).length > 0);
-    const body = requiredBody(request, reply, schema);
-    if (!body) return;
-    const [profile] = await getDatabase()`
-      UPDATE customer_profiles
-      SET display_name = COALESCE(${body.displayName ?? null}, display_name),
-          phone = CASE WHEN ${body.phone !== undefined} THEN ${body.phone || null} ELSE phone END,
-          updated_at = now()
-      WHERE user_id = ${user.id}
-      RETURNING display_name AS "displayName", phone
-    `;
-    if (!profile) return reply.code(404).send({ error: "Customer profile was not found." });
-    return reply.send({ user: { ...user, ...profile } });
   });
 
   app.get("/api/public/catalog", async (_request, reply) => {
@@ -406,7 +375,7 @@ export function createServer(): FastifyInstance {
         ${authenticated.id}, ${vehicleId},
         ${vehicleName}, ${body.packageCode}, ${locationId}, ${locationName},
         ${new Date(body.pickupAt)}, ${new Date(body.returnAt)},
-        ${body.customerName ?? null}, ${body.customerNote ?? ""},
+        ${body.customerName || authenticated.displayName || null}, ${body.customerNote ?? ""},
         ${JSON.stringify(priceSnapshot)}::jsonb
       )
       RETURNING id, created_at AS "createdAt"
@@ -414,6 +383,7 @@ export function createServer(): FastifyInstance {
     return reply.code(201).send({ enquiry });
   });
 
+  registerAccountRoutes(app);
   registerAdminRoutes(app);
   return app;
 }

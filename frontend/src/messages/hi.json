@@ -57,7 +57,13 @@
     "primary": "Main",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "menuTitle": "Menu"
+    "menuTitle": "Menu",
+    "myAccount": "मेरा खाता",
+    "dashboard": "डैशबोर्ड",
+    "myProfile": "मेरी प्रोफ़ाइल",
+    "myBookings": "मेरी बुकिंग",
+    "signIn": "साइन इन",
+    "logout": "लॉग आउट"
   },
   "Theme": {
     "toDark": "Switch to dark theme",

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { ENQUIRY_PATH } from "@/data/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
+import { AccountNavControl } from "./AccountNavControl";
 import { LanguageList } from "./LanguageSwitcher";
 import { NavLinks } from "./NavLinks";
 import { ThemeToggle } from "./ThemeToggle";
@@ -87,6 +88,8 @@ export function MobileMenu({ contact }: { contact: ContactLink | null }) {
           <nav aria-label={t("primary")}>
             <NavLinks orientation="vertical" onNavigate={() => setOpen(false)} />
           </nav>
+
+          <AccountNavControl variant="mobile" onNavigate={() => setOpen(false)} />
 
           <div className="space-y-3 pt-2">
             <p className="eyebrow text-xs">{tLang("label")}</p>

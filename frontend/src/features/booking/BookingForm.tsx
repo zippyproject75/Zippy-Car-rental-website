@@ -702,7 +702,13 @@ export function BookingForm({
                 className="mt-4 rounded-control border border-line bg-muted p-3 text-sm text-ink"
               >
                 Your enquiry has been recorded (reference {enquiryId}). This is not a confirmed
-                booking; Zippy will follow up to confirm availability.
+                booking; Zippy will follow up to confirm availability.{" "}
+                <Link
+                  href="/account/bookings"
+                  className="font-semibold text-accent-ink underline underline-offset-4 hover:text-ink"
+                >
+                  View in My Bookings
+                </Link>
               </p>
             ) : null}
             {submitWarning ? (
