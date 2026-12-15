@@ -256,17 +256,19 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
     };
   }, [startAutoplay]);
 
-  // Preload upcoming slide background & vehicle images for default built-in slides
+  // Defer preloading next slide background & vehicle images so slide 0 LCP gets network priority.
   useEffect(() => {
     if (typeof window === "undefined" || usingCustomSlides) return;
     const nextIndex = (safeSlideIndex + 1) % defaultSlides.length;
     const nextSlideData = defaultSlides[nextIndex];
-    if (nextSlideData) {
+    if (!nextSlideData) return;
+    const timer = window.setTimeout(() => {
       const bgImg = new window.Image();
       bgImg.src = nextSlideData.bgImage;
       const vehImg = new window.Image();
       vehImg.src = nextSlideData.vehicleImage;
-    }
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [safeSlideIndex, usingCustomSlides]);
 
   // Manual navigation handlers that reset the 5s autoplay countdown
@@ -426,17 +428,14 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
               >
                 {/* Layer A: Full-Bleed High-Resolution Scenic Background Image */}
                 <div className="absolute inset-0 size-full pointer-events-none">
-                  <picture>
-                    <source srcSet={activeSlide.bgImage} type="image/webp" />
-                    <Image
-                      src={activeSlide.bgFallback}
-                      alt=""
-                      fill
-                      priority={safeSlideIndex === 0}
-                      sizes="100vw"
-                      className="size-full object-cover object-center"
-                    />
-                  </picture>
+                  <Image
+                    src={activeSlide.bgImage}
+                    alt=""
+                    fill
+                    priority={safeSlideIndex === 0}
+                    sizes="100vw"
+                    className="size-full object-cover object-center"
+                  />
 
                   {/* Cinematic multi-stop gradient washes ensuring 100% text readability */}
                   <div className="absolute inset-0 bg-gradient-to-r from-[#0d0e12] via-[#0d0e12]/85 to-[#0d0e12]/40 lg:to-transparent" />
@@ -523,17 +522,14 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
 
                         {/* Vehicle Image Stage (Smooth, non-blank presentation) */}
                         <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-gradient-to-b from-white/5 via-white/0 to-transparent flex items-center justify-center p-2">
-                          <picture>
-                            <source srcSet={activeSlide.vehicleImage} type="image/webp" />
-                            <Image
-                              src={activeSlide.vehicleFallback}
-                              alt={activeSlide.vehicleName}
-                              fill
-                              priority={true}
-                              sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 520px"
-                              className="size-full object-contain object-center transition-transform duration-500 hover:scale-105"
-                            />
-                          </picture>
+                          <Image
+                            src={activeSlide.vehicleImage}
+                            alt={activeSlide.vehicleName}
+                            fill
+                            priority={safeSlideIndex === 0}
+                            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 520px"
+                            className="size-full object-contain object-center transition-transform duration-500 hover:scale-105"
+                          />
                         </div>
 
                         {/* Showcase Box Footer: Synchronized Vehicle Name, Tagline & Rental Rate */}

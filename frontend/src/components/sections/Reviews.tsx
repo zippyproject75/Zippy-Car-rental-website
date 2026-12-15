@@ -102,9 +102,9 @@ export function Reviews() {
                 <Info aria-hidden className="size-5 text-ink-2" />
               </div>
               <div>
-                <h4 className="font-display text-base font-bold text-ink">
+                <h3 className="font-display text-base font-bold text-ink">
                   {t("confirmationNote.title")}
-                </h4>
+                </h3>
                 <p className="mt-1 text-sm text-ink-2 max-w-xl">
                   {t("confirmationNote.description")}
                 </p>

@@ -19,9 +19,11 @@ describe("routes", () => {
       "/cars/baleno",
       "/cars/ertiga-1",
       "/cars/xl6",
+      "/locations",
       "/locations/khadi-machine-chowk",
       "/locations/ganga-dham",
       "/locations/undri",
+      "/calculator",
       "/book",
       "/how-it-works",
       "/about",
@@ -69,6 +71,8 @@ describe("indexing", () => {
     // Static core pages
     expect(isPathContentIndexable("/", "en", approvedConfig)).toBe(true);
     expect(isPathContentIndexable("/cars", "en", approvedConfig)).toBe(true);
+    expect(isPathContentIndexable("/locations", "en", approvedConfig)).toBe(true);
+    expect(isPathContentIndexable("/calculator", "en", approvedConfig)).toBe(true);
     expect(isPathContentIndexable("/how-it-works", "en", approvedConfig)).toBe(true);
   });
   it("populates sitemap entries with canonical URLs and locale alternates", () => {
@@ -78,10 +82,12 @@ describe("indexing", () => {
     });
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toHaveLength(48);
+    expect(urls).toHaveLength(54);
     expect(urls).toContain("https://www.zippycarrental.in");
     expect(urls).toContain("https://www.zippycarrental.in/hi");
     expect(urls).toContain("https://www.zippycarrental.in/mr");
+    expect(urls).toContain("https://www.zippycarrental.in/locations");
+    expect(urls).toContain("https://www.zippycarrental.in/calculator");
     expect(urls).toContain("https://www.zippycarrental.in/cars/ertiga-1");
     expect(urls).toContain("https://www.zippycarrental.in/cars/xl6");
     expect(urls).not.toContain("https://www.zippycarrental.in/cars/ertiga-2");
@@ -117,5 +123,13 @@ describe("content security policy", () => {
     expect(csp).toContain("frame-src https://www.google.com");
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("object-src 'none'");
+
+    const gaCsp = buildContentSecurityPolicy({
+      isDev: false,
+      mapsEnabled: false,
+      gaEnabled: true,
+    });
+    expect(gaCsp).toContain("https://www.googletagmanager.com");
+    expect(gaCsp).toContain("https://www.google-analytics.com");
   });
 });

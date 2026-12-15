@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { site } from "@/data/site";
 import { localeTags, locales, type Locale } from "@/i18n/routing";
 import { env, metadataOrigin } from "@/lib/env";
 import { isPathContentIndexable, localizedPath } from "@/lib/routes";
@@ -10,8 +11,12 @@ export function absoluteUrl(path: string): string {
   return path === "/" ? origin : `${origin}${path}`;
 }
 
-export function isIndexable(path: string, locale: Locale): boolean {
-  return env.isProduction && Boolean(env.siteUrl) && isPathContentIndexable(path, locale);
+export function isIndexable(path: string, locale: Locale, contentIndexable?: boolean): boolean {
+  const allowedByContent =
+    contentIndexable !== undefined
+      ? site.copyReview[locale] === "approved" && contentIndexable
+      : isPathContentIndexable(path, locale);
+  return env.isProduction && Boolean(env.siteUrl) && allowedByContent;
 }
 
 /** The single metadata builder used by every page. */
@@ -23,6 +28,8 @@ export function buildMetadata(options: {
   description: string;
   absoluteTitle?: boolean;
   forceNoindex?: boolean;
+  /** Override for dynamic catalog items whose indexability comes from the backend DB. */
+  contentIndexable?: boolean;
   image?: {
     url: string;
     width?: number;
@@ -32,11 +39,23 @@ export function buildMetadata(options: {
 }): Metadata {
   const { locale, path, title, description, image } = options;
   const canonical = absoluteUrl(localizedPath(locale, path));
-  const indexable = !options.forceNoindex && isIndexable(path, locale);
-  const languages: Record<string, string> = Object.fromEntries(
-    locales.map((l) => [localeTags[l], absoluteUrl(localizedPath(l, path))]),
-  );
-  languages["x-default"] = absoluteUrl(localizedPath("en", path));
+  const allowedByContent = (l: Locale) =>
+    options.contentIndexable !== undefined
+      ? site.copyReview[l] === "approved" && options.contentIndexable
+      : isPathContentIndexable(path, l);
+  const contentIndexable = !options.forceNoindex && allowedByContent(locale);
+  const indexable = !options.forceNoindex && isIndexable(path, locale, options.contentIndexable);
+  const indexableLocales = contentIndexable ? locales.filter((l) => allowedByContent(l)) : [];
+  const languages: Record<string, string> | undefined = indexableLocales.length
+    ? {
+        ...Object.fromEntries(
+          indexableLocales.map((l) => [localeTags[l], absoluteUrl(localizedPath(l, path))]),
+        ),
+        ...(indexableLocales.includes("en")
+          ? { "x-default": absoluteUrl(localizedPath("en", path)) }
+          : {}),
+      }
+    : undefined;
 
   const ogImages = image
     ? [
@@ -63,7 +82,7 @@ export function buildMetadata(options: {
   return {
     title: options.absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical, languages },
+    alternates: languages ? { canonical, languages } : { canonical },
     robots: indexable
       ? { index: true, follow: true }
       : { index: false, follow: true, googleBot: { index: false, follow: true } },

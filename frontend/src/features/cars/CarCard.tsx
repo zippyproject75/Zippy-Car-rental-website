@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Link } from "@/i18n/navigation";
+import { trackContactClick, trackEnquiryStart } from "@/lib/analytics";
 import { env } from "@/lib/env";
 import { formatInr } from "@/lib/formatting";
 import { displayRate } from "@/lib/pricing";
@@ -112,14 +113,20 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
         aria-hidden
         className="block overflow-hidden relative w-full max-w-full"
       >
-        <CarMedia car={car} />
+        <CarMedia car={car} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
       </Link>
 
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6 w-full max-w-full">
         {/* Vehicle Name and Unit */}
         <div>
           <Heading className="font-display text-lg sm:text-xl font-bold tracking-[-0.01em] text-ink leading-tight">
-            {car.model}
+            <Link
+              href={`/cars/${car.slug}`}
+              className="hover:text-accent-ink transition-colors focus-visible:outline-2 focus-visible:outline-focus rounded-xs"
+            >
+              {car.displayName}
+              {car.unitNumber ? ` (${t("Common.vehicleUnit", { unit: car.unitNumber })})` : ""}
+            </Link>
           </Heading>
         </div>
 
@@ -240,6 +247,7 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
           <ButtonLink
             href={{ pathname: "/book", query: { car: car.slug } }}
             size="sm"
+            onClick={() => trackEnquiryStart("car_card", car.slug)}
             aria-label={`Book ${fullName}`}
             className="flex-1 justify-center text-xs sm:text-sm font-semibold min-h-[2.75rem]"
           >
@@ -250,6 +258,7 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackContactClick("whatsapp", "car_card", car.slug)}
               aria-label={`Enquire on WhatsApp about ${fullName}`}
               className="inline-flex items-center justify-center min-h-[2.75rem] min-w-[2.75rem] px-2.5 rounded-control border border-line bg-transparent hover:border-line-strong hover:bg-muted transition-all flex-shrink-0"
             >

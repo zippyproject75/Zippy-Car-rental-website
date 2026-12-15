@@ -17,20 +17,42 @@ export function isProductionSite(): boolean {
 export function buildContentSecurityPolicy(options: {
   isDev: boolean;
   mapsEnabled: boolean;
+  gaEnabled?: boolean;
   apiOrigin?: string;
   storageOrigin?: string;
 }): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     // Static prerendering is incompatible with per-request nonces; Next.js and next-themes
-    // inline bootstrap scripts therefore need 'unsafe-inline'. No third-party scripts load.
-    "script-src": ["'self'", "'unsafe-inline'", ...(options.isDev ? ["'unsafe-eval'"] : [])],
+    // inline bootstrap scripts therefore need 'unsafe-inline'. GA4 loads only when configured and consented.
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(options.isDev ? ["'unsafe-eval'"] : []),
+      ...(options.gaEnabled ? ["https://www.googletagmanager.com"] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", "blob:", ...(options.storageOrigin ? [options.storageOrigin] : [])],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...(options.storageOrigin ? [options.storageOrigin] : []),
+      ...(options.gaEnabled
+        ? ["https://www.google-analytics.com", "https://www.googletagmanager.com"]
+        : []),
+    ],
     "font-src": ["'self'"],
     "connect-src": [
       "'self'",
       ...(options.apiOrigin ? [options.apiOrigin] : []),
+      ...(options.gaEnabled
+        ? [
+            "https://www.google-analytics.com",
+            "https://*.google-analytics.com",
+            "https://*.analytics.google.com",
+            "https://www.googletagmanager.com",
+          ]
+        : []),
       ...(options.isDev ? ["ws:", "wss:"] : []),
     ],
     // Google Maps Embed API iframes load only after a visitor clicks "View map".

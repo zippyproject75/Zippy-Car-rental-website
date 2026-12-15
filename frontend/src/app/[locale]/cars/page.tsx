@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { AnalyticsViewTracker } from "@/components/analytics/AnalyticsViewTracker";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -10,7 +11,6 @@ import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { localizedPath } from "@/lib/routes";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { resolveLocale, type LocaleParams } from "@/lib/page";
-import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -57,6 +57,7 @@ export default async function CarsPage({ params }: LocaleParams) {
         </div>
       </section>
       <CtaBand />
+      <AnalyticsViewTracker type="list" locale={locale} vehicleCount={cars.length} />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
     </>
   );

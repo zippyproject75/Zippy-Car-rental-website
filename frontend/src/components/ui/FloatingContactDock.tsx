@@ -2,6 +2,7 @@
 
 import { Phone } from "lucide-react";
 import { useMounted } from "@/components/layout/useMounted";
+import { trackContactClick } from "@/lib/analytics";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -43,6 +44,7 @@ export function FloatingContactDock() {
       <div className="group relative flex items-center">
         <a
           href={`tel:${PHONE_NUMBER_TEL}`}
+          onClick={() => trackContactClick("phone", "floating_dock")}
           aria-label={`Call Zippy Car Rental at ${PHONE_NUMBER_DISPLAY}`}
           className="animate-dock-phone relative flex size-12 sm:size-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:bg-[#20bd5a] active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
@@ -68,6 +70,7 @@ export function FloatingContactDock() {
           href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_MESSAGE)}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackContactClick("whatsapp", "floating_dock")}
           aria-label="Chat with Zippy Car Rental on WhatsApp"
           className="animate-dock-whatsapp relative flex size-12 sm:size-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:bg-[#20bd5a] active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >

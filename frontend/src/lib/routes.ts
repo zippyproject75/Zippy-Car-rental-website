@@ -3,15 +3,18 @@ import { getApprovedFaqs } from "@/data/faqs";
 import { isLegalApproved, legalDocuments } from "@/data/legal";
 import { site } from "@/data/site";
 import { locales, localeTags, type Locale } from "@/i18n/routing";
+import type { Car } from "@/types/car";
 import type { SiteConfig } from "@/types/site";
 
 /** Every public English path. Localized paths add a /hi or /mr prefix. */
-export function allPublicPaths(): string[] {
-  return [
+export function allPublicPaths(carsCatalog: readonly Car[] = cars): string[] {
+  const paths = [
     "/",
     "/cars",
-    ...cars.map((c) => `/cars/${c.slug}`),
+    ...carsCatalog.map((c) => `/cars/${c.slug}`),
+    "/locations",
     ...site.branches.map((b) => `/locations/${b.id}`),
+    "/calculator",
     "/book",
     "/how-it-works",
     "/about",
@@ -19,6 +22,7 @@ export function allPublicPaths(): string[] {
     "/faq",
     ...legalDocuments.map((d) => `/${d.slug}`),
   ];
+  return [...new Set(paths)];
 }
 
 export function localizedPath(locale: Locale, path: string): string {
@@ -36,11 +40,21 @@ function contactConfirmed(config: SiteConfig): boolean {
 }
 
 /** Whether the page's own content allows indexing (independent of environment). */
-export function isPathContentIndexable(path: string, locale: Locale, config = site): boolean {
+export function isPathContentIndexable(
+  path: string,
+  locale: Locale,
+  config = site,
+  carsCatalog: readonly Car[] = cars,
+): boolean {
   if (config.copyReview[locale] !== "approved") return false;
-  if (path === "/" || path === "/cars" || path === "/how-it-works") return true;
+  if (path === "/" || path === "/cars" || path === "/how-it-works" || path === "/calculator") {
+    return true;
+  }
+  if (path === "/locations") {
+    return config.branches.some((b) => b.address.status === "confirmed");
+  }
   if (path.startsWith("/cars/")) {
-    const car = cars.find((c) => `/cars/${c.slug}` === path);
+    const car = carsCatalog.find((c) => `/cars/${c.slug}` === path);
     return car ? car.indexable : false;
   }
   if (path.startsWith("/locations/")) {
@@ -63,12 +77,15 @@ export function sitemapEntries(options: {
   isProduction: boolean;
   siteUrl: string | undefined;
   config?: SiteConfig;
+  carsCatalog?: readonly Car[];
 }): SitemapEntry[] {
-  const { isProduction, siteUrl, config = site } = options;
+  const { isProduction, siteUrl, config = site, carsCatalog = cars } = options;
   if (!isProduction || !siteUrl) return [];
   const entries: SitemapEntry[] = [];
-  for (const path of allPublicPaths()) {
-    const indexableLocales = locales.filter((l) => isPathContentIndexable(path, l, config));
+  for (const path of allPublicPaths(carsCatalog)) {
+    const indexableLocales = locales.filter((l) =>
+      isPathContentIndexable(path, l, config, carsCatalog),
+    );
     const languages: Record<string, string> = Object.fromEntries(
       indexableLocales.map((l) => [
         localeTags[l],

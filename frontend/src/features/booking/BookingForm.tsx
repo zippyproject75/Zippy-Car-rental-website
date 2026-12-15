@@ -23,8 +23,8 @@ import { LazyMotion, MotionConfig, domAnimation, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useRef, useState, useEffect, type FormEvent } from "react";
-import { buttonClass } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { trackEnquirySubmitted } from "@/lib/analytics";
 import { bookingRules } from "@/data/booking";
 import { packagePricing, pricingConfig } from "@/data/pricing";
 import type { Locale } from "@/i18n/routing";
@@ -551,6 +551,7 @@ export function BookingForm({
     const built = prepareBookingEnquiry();
     if (!built) return;
     if (built.prepared.kind === "whatsapp-ready") {
+      trackEnquirySubmitted("whatsapp", selectedCar ?? "any", selectedPackage);
       window.open(built.prepared.url, "_blank", "noopener,noreferrer");
     }
     setResult(built.prepared);
@@ -601,6 +602,7 @@ export function BookingForm({
       }
       const body = (await response.json()) as { enquiry?: { id?: string } };
       setEnquiryId(body.enquiry?.id ?? null);
+      trackEnquirySubmitted("account_api", selectedCar ?? "any", selectedPackage);
     } catch (error) {
       setEnquiryId(null);
       setSubmitWarning(

@@ -1,5 +1,6 @@
 import { Mail, Phone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AnalyticsConsentButton } from "@/components/analytics/GoogleAnalytics";
 import { PendingBadge } from "@/components/ui/PendingBadge";
 import { visibleLegalLinks } from "@/data/legal";
 import { ENQUIRY_PATH } from "@/data/navigation";
@@ -50,7 +51,12 @@ export async function SiteFooter() {
             </li>
             <li>
               <Link href="/calculator" className={linkClass}>
-                Calculator
+                {nav("calculator")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/locations" className={linkClass}>
+                {nav("locations")}
               </Link>
             </li>
             <li>
@@ -141,12 +147,13 @@ export async function SiteFooter() {
 
       {/* Bottom Bar */}
       <div className="border-t border-line/80 dark:border-white/10">
-        <div className="container-site flex flex-col gap-3 py-6 text-sm text-ink-3 dark:text-white/50 md:flex-row md:items-center md:justify-between md:gap-0">
+        <div className="container-site flex flex-col gap-3 py-6 text-sm text-ink-3 dark:text-white/50 md:flex-row md:items-center md:justify-between md:gap-4">
           <p>
             <Link href="/copyright" className="hover:text-ink dark:hover:text-white">
               {t("rights", { year })}
             </Link>
           </p>
+          <AnalyticsConsentButton />
         </div>
       </div>
     </footer>

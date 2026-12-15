@@ -36,10 +36,14 @@
     "faqDescription": "Answers about enquiring for a self-drive car with Zippy Car Rental in Pune: how enquiries, WhatsApp and price confirmation work.",
     "legalDescription": "{title} for the Zippy Car Rental website.",
     "notFoundTitle": "Page not found",
-    "howItWorksTitle": "How It Works | Zippy Car Rental",
+    "howItWorksTitle": "How Self-Drive Car Rental Works",
     "howItWorksDescription": "Explore how self-drive car rental works with Zippy in Pune. Browse our Maruti fleet, pick dates and location, enquire on WhatsApp, and enjoy your journey.",
     "locationsTitle": "Pickup Locations in Pune",
-    "locationsDescription": "Choose from our convenient pickup locations across Pune for your self-drive car rental.",
+    "locationsDescription": "Choose from our three convenient pickup locations in Pune — Khadi Machine Chowk, Ganga Dham, and Undri — for self-drive car rental.",
+    "branchTitle": "{branch} Pickup Location — Self-Drive Car Rental Pune",
+    "branchDescription": "Self-drive car rental pickup at {branch}, Pune {postalCode}. Enquire for Maruti Suzuki Fronx, Brezza, Baleno, Ertiga, or XL6 with Zippy Car Rental.",
+    "calculatorTitle": "Car Rental Fare Calculator Pune",
+    "calculatorDescription": "Estimate your self-drive car rental cost in Pune with Zippy Car Rental. Select your Maruti Suzuki vehicle and rental duration for an instant fare breakdown.",
     "getDirections": "Get Directions"
   },
   "Nav": {
@@ -163,7 +167,15 @@
     "policiesTitle": "Before you rent",
     "policiesPending": "Rental policies haven’t been published yet. Zippy Car Rental will explain the applicable terms before any rental.",
     "relatedTitle": "Other cars in the fleet",
-    "stickyEnquire": "Enquire about this car"
+    "stickyEnquire": "Enquire about this car",
+    "aboutVehicleTitle": "About this vehicle",
+    "bookingSectionTitle": "Booking enquiry",
+    "customerAccountRequired": "A customer account is required to submit a rental enquiry.",
+    "signInPrompt": "Sign in or create a customer account to continue with this rental enquiry.",
+    "signInAction": "Sign in",
+    "createAccountAction": "Create an account",
+    "pickupBranchesTitle": "Pune pickup locations",
+    "pickupBranchesIntro": "Pick up from our Pune branches or request doorstep delivery within 3 km."
   },
   "Specs": {
     "bodyType": "Body type",
@@ -480,5 +492,36 @@
     "intro": "Customers receive free doorstep delivery within a 3 km radius of our pickup locations.",
     "beyond3km": "Beyond 3 KM: ₹500 Delivery Charge",
     "beyond3kmIntro": "A ₹500 doorstep delivery charge applies beyond the 3 km radius. This charge includes both sides."
+  },
+  "Locations": {
+    "eyebrow": "Pune Branches",
+    "title": "Pickup Locations in Pune",
+    "intro": "Visit any of our three Pune pickup branches in Khadi Machine Chowk, Ganga Dham, or Undri, or request doorstep delivery within 3 km.",
+    "viewBranch": "Branch details",
+    "addressLabel": "Address",
+    "hoursLabel": "Operating hours",
+    "phoneLabel": "Phone",
+    "whatsappLabel": "WhatsApp",
+    "callBranch": "Call Zippy Car Rental",
+    "bookFromBranch": "Enquire from this branch",
+    "exploreFleet": "Explore our fleet",
+    "otherBranchesTitle": "Other pickup branches in Pune",
+    "doorstepTitle": "Doorstep delivery available",
+    "doorstepBody": "Free doorstep delivery within 3 km of our pickup locations; ₹500 beyond 3 km."
+  },
+  "Calculator": {
+    "breadcrumb": "Fare Calculator",
+    "title": "Know Your Fare Before You Book",
+    "intro": "Get an instant estimate for your self-drive car rental in Pune. Select your vehicle and duration to see the fare breakdown."
+  },
+  "Consent": {
+    "bannerLabel": "Analytics cookie preference",
+    "title": "Help us improve Zippy Car Rental",
+    "description": "We use Google Analytics 4 only with your permission to understand how visitors find and use our site. Essential site preferences continue working either way.",
+    "accept": "Accept analytics",
+    "reject": "Decline",
+    "manageLabel": "Analytics preferences",
+    "statusAccepted": "Analytics enabled",
+    "statusDeclined": "Analytics declined"
   }
 }

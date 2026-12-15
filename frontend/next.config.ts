@@ -13,6 +13,7 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
 const baseCsp = buildContentSecurityPolicy({
   isDev: process.env.NODE_ENV === "development",
   mapsEnabled: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY),
+  gaEnabled: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) && isProductionSite(),
   storageOrigin: supabaseHostname ? `https://${supabaseHostname}` : undefined,
 });
 const csp = isFigmaPreview ? baseCsp.replace("; frame-ancestors 'none'", "") : baseCsp;

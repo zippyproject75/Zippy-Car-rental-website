@@ -5,7 +5,6 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageIntro } from "@/components/sections/PageIntro";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Link } from "@/i18n/navigation";
 import { BookFromSearchParams } from "@/features/booking/BookFromSearchParams";
 import { BookingForm } from "@/features/booking/BookingForm";
 import { getBookingFormProps } from "@/features/booking/props";

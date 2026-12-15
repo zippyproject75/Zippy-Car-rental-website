@@ -4,6 +4,7 @@ import { Check, Copy, Mail, MessageCircle, Pencil, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
+import { trackContactClick } from "@/lib/analytics";
 import type { VisibleContacts } from "@/lib/contacts";
 import type { EnquiryResult } from "@/services/enquiry";
 
@@ -78,7 +79,10 @@ export function EnquiryResultPanel({
             href={result.url}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => setOpened(true)}
+            onClick={() => {
+              setOpened(true);
+              trackContactClick("whatsapp", "enquiry_result");
+            }}
             className={buttonClass("primary", "lg")}
             data-testid="open-whatsapp"
           >

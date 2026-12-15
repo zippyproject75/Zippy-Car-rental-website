@@ -1,23 +1,23 @@
-import { ArrowRight, FileText } from "lucide-react";
+import { FileText, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AnalyticsViewTracker } from "@/components/analytics/AnalyticsViewTracker";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { Notice } from "@/components/ui/Notice";
 import { visibleLegalLinks } from "@/data/legal";
 import { BookingForm } from "@/features/booking/BookingForm";
 import { getBookingFormProps } from "@/features/booking/props";
 import { CarCard } from "@/features/cars/CarCard";
 import { CarMedia } from "@/features/cars/CarMedia";
-import { PriceBlock, PriceLine } from "@/features/cars/PriceBlock";
-import { SpecList, useSpecValue } from "@/features/cars/SpecList";
+import { PriceLine } from "@/features/cars/PriceBlock";
+import { SpecList } from "@/features/cars/SpecList";
 import { getPublicSpecs } from "@/features/cars/specs";
 import { Link } from "@/i18n/navigation";
 import { isLocale, locales, type Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth";
-import { getCars, getPublicCars, getRelatedCars } from "@/lib/catalog";
+import { getCars, getPublicCars, getPublishedBranches, getRelatedCars } from "@/lib/catalog";
 import { visibleFact } from "@/lib/content";
 import { env } from "@/lib/env";
 import { breadcrumbJsonLd, carProductJsonLd } from "@/lib/jsonld";
@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     path: `/cars/${car.slug}`,
     title: t(unit ? "carTitleUnit" : "carTitle", values),
     description: t(unit ? "carDescriptionUnit" : "carDescription", values),
+    contentIndexable: car.indexable,
     image: car.images.primary
       ? {
           url: car.images.primary.src,
@@ -82,7 +83,7 @@ export default async function CarPage({ params }: Params) {
     (car.unitNumber ? t("Common.vehicleUnit", { unit: car.unitNumber }) : null);
   const specs = getPublicSpecs(car, env.showPendingContent);
   const description = visibleFact(car.description, env.showPendingContent);
-  const distinguishing = visibleFact(car.distinguishingDetails, env.showPendingContent);
+  const branches = getPublishedBranches(env.showPendingContent);
   const policies = visibleLegalLinks(locale, env.showPendingContent).filter(
     (d) => d.slug === "terms-and-conditions" || d.slug === "cancellation-and-refund-policy",
   );
@@ -135,35 +136,52 @@ export default async function CarPage({ params }: Params) {
               </h1>
             </div>
 
-            {/* Specs Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {specs.length
-                ? specs.slice(0, 4).map((spec) => (
-                    <div
-                      key={spec.key}
-                      className="bg-muted border border-line rounded-lg p-4 text-center"
-                    >
-                      <p className="text-ink-2 text-xs uppercase mb-1">{t(`Specs.${spec.key}`)}</p>
-                      <p className="text-ink font-semibold">{String(spec.value)}</p>
-                    </div>
-                  ))
-                : null}
-            </div>
+            {/* Specs */}
+            {specs.length ? <SpecList specs={specs} /> : null}
 
             {/* About This Vehicle */}
-            <section>
-              <h2 className="font-display text-xl font-bold text-ink mb-4">ABOUT THIS VEHICLE</h2>
+            <section aria-labelledby="about-vehicle-title">
+              <h2 id="about-vehicle-title" className="font-display text-xl font-bold text-ink mb-4">
+                {t("Car.aboutVehicleTitle")}
+              </h2>
               <p className="text-ink-2 leading-relaxed">{intro}</p>
               {description ? (
                 <p className="text-ink-2 leading-relaxed mt-4">{description.value[locale]}</p>
               ) : null}
             </section>
+
+            {/* Pune Pickup Branches */}
+            {branches.length ? (
+              <section aria-labelledby="car-branches-title">
+                <h2 id="car-branches-title" className="font-display text-xl font-bold text-ink mb-2">
+                  {t("Car.pickupBranchesTitle")}
+                </h2>
+                <p className="text-sm text-ink-2 mb-4">{t("Car.pickupBranchesIntro")}</p>
+                <ul className="flex flex-wrap gap-2.5">
+                  {branches.map((branch) => (
+                    <li key={branch.id}>
+                      <Link
+                        href={`/locations/${branch.id}`}
+                        className="inline-flex min-h-10 items-center gap-2 rounded-control border border-line bg-raised px-3.5 py-2 text-sm font-medium text-ink hover:border-line-strong hover:bg-muted transition-colors"
+                      >
+                        <MapPin aria-hidden className="size-4 text-accent-ink" />
+                        <span>
+                          {branch.name[locale]} ({branch.publicAddress.postalCode})
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
 
           {/* Right Column: Booking Form */}
           <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
             <div className="bg-raised border border-line rounded-card p-4 sm:p-6 shadow-raised w-full max-w-full overflow-hidden">
-              <h2 className="font-display text-2xl font-bold text-ink mb-6">BOOKING</h2>
+              <h2 className="font-display text-2xl font-bold text-ink mb-6">
+                {t("Car.bookingSectionTitle")}
+              </h2>
 
               {/* Price */}
               <div className="mb-6">
@@ -188,24 +206,20 @@ export default async function CarPage({ params }: Params) {
                 />
               ) : (
                 <div className="rounded-control border border-line bg-muted/50 p-4 text-sm text-ink-2">
-                  <p>
-                    {user
-                      ? "A customer account is required to submit a rental enquiry."
-                      : "Sign in or create a customer account to continue with this rental enquiry."}
-                  </p>
+                  <p>{user ? t("Car.customerAccountRequired") : t("Car.signInPrompt")}</p>
                   {!user ? (
                     <div className="mt-4 flex flex-wrap gap-3">
                       <Link
                         href={{ pathname: "/login", query: { next: bookingReturnPath } }}
                         className="inline-flex min-h-10 items-center rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
                       >
-                        Sign in
+                        {t("Car.signInAction")}
                       </Link>
                       <Link
                         href={{ pathname: "/signup", query: { next: bookingReturnPath } }}
                         className="inline-flex min-h-10 items-center rounded-control border border-line px-4 text-sm font-semibold text-ink hover:bg-raised"
                       >
-                        Create an account
+                        {t("Car.createAccountAction")}
                       </Link>
                     </div>
                   ) : null}
@@ -266,6 +280,7 @@ export default async function CarPage({ params }: Params) {
         </div>
       </div>
 
+      <AnalyticsViewTracker type="detail" locale={locale} carSlug={car.slug} carModel={car.displayName} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: t("Common.home"), url: absoluteUrl(localizedPath(locale, "/")) },
@@ -276,7 +291,7 @@ export default async function CarPage({ params }: Params) {
           },
         ])}
       />
-      {car ? <JsonLd data={carProductJsonLd(car)} /> : null}
+      <JsonLd data={carProductJsonLd(car, locale)} />
     </>
   );
 }

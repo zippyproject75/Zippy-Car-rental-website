@@ -13,7 +13,6 @@ import { getApprovedFaqs } from "@/data/faqs";
 import { CarGrid } from "@/features/cars/CarGrid";
 import { getPublicCars } from "@/lib/catalog";
 import { getPublicSliderSlides } from "@/lib/slider-api";
-import { env } from "@/lib/env";
 import { autoRentalJsonLd, faqPageJsonLd, webSiteJsonLd } from "@/lib/jsonld";
 import { resolveLocale, type LocaleParams } from "@/lib/page";
 import { buildMetadata } from "@/lib/seo";
@@ -105,8 +104,8 @@ export default async function HomePage({ params }: LocaleParams) {
       <CinematicCta />
 
       {/* Structured data */}
-      <JsonLd data={webSiteJsonLd()} />
-      <JsonLd data={autoRentalJsonLd()} />
+      <JsonLd data={webSiteJsonLd(locale)} />
+      <JsonLd data={autoRentalJsonLd(locale)} />
       {faqs.length ? <JsonLd data={faqPageJsonLd(faqs)} /> : null}
     </>
   );

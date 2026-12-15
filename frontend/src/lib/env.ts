@@ -32,6 +32,12 @@ const schema = z
           .optional(),
       ),
     mapsEmbedKey: optionalString,
+    gaMeasurementId: optionalString.pipe(
+      z
+        .string()
+        .regex(/^G-[A-Z0-9]+$/i, "NEXT_PUBLIC_GA_MEASUREMENT_ID must match G-XXXXXXXXXX")
+        .optional(),
+    ),
   })
   .transform((data) => {
     if (data.siteEnv === "production" && !data.siteUrl) {
@@ -50,6 +56,7 @@ export type Env = {
   /** Owner-confirmed canonical origin. Undefined outside production until supplied. */
   siteUrl: string | undefined;
   mapsEmbedKey: string | undefined;
+  gaMeasurementId: string | undefined;
   isProduction: boolean;
   /** Pending (unconfirmed) facts may be shown, clearly marked, only outside production. */
   showPendingContent: boolean;
@@ -61,6 +68,7 @@ function readEnv(): Env {
     // NEXT_PUBLIC_* values must be referenced literally so Next.js can inline them.
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
     mapsEmbedKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY,
+    gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   });
   if (!parsed.success) {
     throw new Error(
@@ -74,6 +82,7 @@ function readEnv(): Env {
     siteEnv: parsed.data.siteEnv,
     siteUrl: parsed.data.siteUrl,
     mapsEmbedKey: parsed.data.mapsEmbedKey,
+    gaMeasurementId: parsed.data.gaMeasurementId,
     isProduction,
     showPendingContent: !isProduction,
   };

@@ -17,9 +17,12 @@ import { getTranslations } from "next-intl/server";
 import { PageIntro } from "@/components/sections/PageIntro";
 import { RentalJourneyFlowchart } from "@/components/sections/RentalJourneyFlowchart";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { ENQUIRY_PATH } from "@/data/navigation";
+import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { resolveLocale, type LocaleParams } from "@/lib/page";
-import { buildMetadata } from "@/lib/seo";
+import { localizedPath } from "@/lib/routes";
+import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -63,8 +66,8 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
         "Doorstep delivery available across Pune Station, Viman Nagar, Hinjawadi, and Kothrud.",
         "Choose your preferred pickup calendar date and exact morning or afternoon time slot.",
       ],
-      ctaText: null,
-      ctaHref: null,
+      ctaText: "View Pickup Locations",
+      ctaHref: "/locations",
     },
     {
       num: "03",
@@ -154,7 +157,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
       <PageIntro
         crumbs={[{ label: tCommon("home"), href: "/" }, { label: tNav("howItWorks") }]}
         title="Simple, transparent self-drive process."
-        intro="From selecting your preferred Maruti Suzuki vehicle to personal WhatsApp owner confirmation, here is our complete 5-step customer journey designed for effortless car rental in Pune."
+        intro="From selecting your preferred Maruti Suzuki vehicle to personal WhatsApp owner confirmation, here is our complete 6-step customer journey designed for effortless car rental in Pune."
       />
 
       {/* ── Rental Journey Flowchart ── */}
@@ -309,6 +312,12 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
           </div>
         </div>
       </section>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tCommon("home"), url: absoluteUrl(localizedPath(locale, "/")) },
+          { name: tNav("howItWorks"), url: absoluteUrl(localizedPath(locale, "/how-it-works")) },
+        ])}
+      />
     </>
   );
 }

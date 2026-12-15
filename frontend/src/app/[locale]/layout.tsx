@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
@@ -49,6 +50,7 @@ const CLIENT_NAMESPACES = [
   "Home",
   "PickupLocations",
   "DoorstepDelivery",
+  "Consent",
 ];
 
 export const dynamicParams = false;
@@ -65,6 +67,9 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
+
   return {
     metadataBase: new URL(metadataOrigin()),
     title: { default: "Zippy Car Rental", template: "%s | Zippy Car Rental" },
@@ -75,6 +80,14 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: "/zippy_main_logo.png",
     },
     formatDetection: { telephone: false, email: false, address: false },
+    ...(googleVerification || bingVerification
+      ? {
+          verification: {
+            ...(googleVerification ? { google: googleVerification } : {}),
+            ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+          },
+        }
+      : {}),
   };
 }
 
@@ -129,6 +142,7 @@ export default async function LocaleLayout({
               {/* Fixed vertical contact dock on the left side of the viewport (Phone & WhatsApp) */}
               <FloatingContactDock />
             </PageTransitionProvider>
+            <GoogleAnalytics />
           </NextIntlClientProvider>
         </ThemeProvider>
         <JsonLd data={organizationJsonLd()} />

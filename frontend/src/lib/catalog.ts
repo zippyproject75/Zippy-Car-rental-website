@@ -132,7 +132,10 @@ export async function getPublicCars(): Promise<Car[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return [...getCars()];
 
   try {
-    const response = await fetch(backendApiUrl("/api/public/catalog"), { cache: "no-store" });
+    const response = await fetch(backendApiUrl("/api/public/catalog"), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
     if (!response.ok) {
       console.warn(`Public vehicle catalog request returned status ${response.status}. Using fallback catalog.`);
       return [...getCars()];
