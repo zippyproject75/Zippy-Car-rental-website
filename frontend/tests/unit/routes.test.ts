@@ -29,6 +29,9 @@ describe("routes", () => {
       "/about",
       "/contact",
       "/faq",
+      "/guides",
+      "/guides/self-drive-car-rental-pune-guide",
+      "/guides/documents-required-self-drive-car-rental",
       "/terms-and-conditions",
       "/privacy-policy",
       "/cookie-policy",
@@ -82,7 +85,7 @@ describe("indexing", () => {
     });
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toHaveLength(54);
+    expect(urls).toHaveLength(63);
     expect(urls).toContain("https://www.zippycarrental.in");
     expect(urls).toContain("https://www.zippycarrental.in/hi");
     expect(urls).toContain("https://www.zippycarrental.in/mr");

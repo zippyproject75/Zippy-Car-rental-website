@@ -47,7 +47,9 @@
     "calculatorDescription": "Estimate your self-drive car rental cost in Pune with Zippy Car Rental. Select your Maruti Suzuki vehicle and rental duration for an instant fare breakdown.",
     "getDirections": "Get Directions",
     "supportTitle": "Support Center",
-    "supportDescription": "Get help with your rental. Submit grievances, feedback, or request towing assistance."
+    "supportDescription": "Get help with your rental. Submit grievances, feedback, or request towing assistance.",
+    "guidesTitle": "Self-Drive Car Rental Guides for Pune",
+    "guidesDescription": "Practical guides to self-drive car rental in Pune from Zippy Car Rental — how it works, documents required, deposits and popular road trips."
   },
   "Nav": {
     "home": "Home",
@@ -596,7 +598,19 @@
     "rights": "© {year} Zippy Car Rental. All rights reserved.",
     "legalPending": "Policies will be listed here once approved.",
     "contactsPending": "Contact details will appear once confirmed.",
-    "enquire": "Rental enquiry"
+    "enquire": "Rental enquiry",
+    "guides": "Guides"
+  },
+  "Guides": {
+    "indexTitle": "Self-Drive Car Rental Guides",
+    "indexIntro": "Practical, honest guides to renting a self-drive car from Zippy Car Rental in Pune — written from our actual fleet, terms and process.",
+    "guideLabel": "Guide",
+    "readGuide": "Read guide",
+    "backToGuides": "All guides",
+    "faqTitle": "Frequently asked questions",
+    "enquireCta": "Send a rental enquiry",
+    "browseFleet": "Browse the fleet",
+    "relatedTitle": "More guides"
   },
   "NotFound": {
     "eyebrow": "404",
@@ -760,6 +774,8 @@
     "durationTooShort": "Duration is too short",
     "invalidValue": "Invalid value",
     "locations": {
+      "khadi-machine-chowk": "Khadi Machine Chowk Branch",
+      "ganga-dham": "Ganga Dham Branch",
       "undri": "Undri Branch",
       "doorstep-delivery": "Doorstep Delivery"
     },

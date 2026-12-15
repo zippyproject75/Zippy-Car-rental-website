@@ -86,11 +86,7 @@ export function organizationJsonLd(ctx: SchemaContext = defaultContext()): JsonL
   return data;
 }
 
-function buildAutoRentalBranch(
-  branch: Branch,
-  locale: Locale,
-  siteUrl: string,
-): JsonLd | null {
+function buildAutoRentalBranch(branch: Branch, locale: Locale, siteUrl: string): JsonLd | null {
   if (branch.address.status !== "confirmed") return null;
   const phone =
     branch.phone.status === "confirmed"
@@ -224,10 +220,9 @@ function resolveApprovedOfferPrice(car: Pick<Car, "id" | "rentalPricing">): {
     return null;
   }
 
-  const pkg12 =
-    Object.hasOwn(packagePricing["12-hour"], car.id)
-      ? packagePricing["12-hour"][car.id as keyof (typeof packagePricing)["12-hour"]]
-      : null;
+  const pkg12 = Object.hasOwn(packagePricing["12-hour"], car.id)
+    ? packagePricing["12-hour"][car.id as keyof (typeof packagePricing)["12-hour"]]
+    : null;
   if (pkg12) {
     return { price: pkg12.price, unitText: "12-hour package" };
   }
@@ -243,7 +238,16 @@ function resolveApprovedOfferPrice(car: Pick<Car, "id" | "rentalPricing">): {
 export function carProductJsonLd(
   car: Pick<
     Car,
-    "id" | "displayName" | "make" | "model" | "slug" | "unitNumber" | "unitIdentifier" | "images" | "isAvailable" | "rentalPricing"
+    | "id"
+    | "displayName"
+    | "make"
+    | "model"
+    | "slug"
+    | "unitNumber"
+    | "unitIdentifier"
+    | "images"
+    | "isAvailable"
+    | "rentalPricing"
   > & { specs?: Car["specs"] },
   locale: Locale = "en",
   ctx: SchemaContext = defaultContext(),
@@ -312,6 +316,36 @@ export function carProductJsonLd(
   }
 
   return data;
+}
+
+export function articleJsonLd(
+  guide: {
+    slug: string;
+    publishedDate: string;
+    updatedDate: string;
+    content: {
+      title: Record<Locale, string>;
+      description: Record<Locale, string>;
+    };
+  },
+  locale: Locale = "en",
+  ctx: SchemaContext = defaultContext(),
+): JsonLd | null {
+  if (!ctx.isProduction || !ctx.siteUrl) return null;
+  const url = fullUrl(ctx.siteUrl, locale, `/guides/${guide.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: guide.content.title[locale],
+    description: guide.content.description[locale],
+    datePublished: guide.publishedDate,
+    dateModified: guide.updatedDate,
+    inLanguage: localeTags[locale],
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    author: { "@id": orgId(ctx.siteUrl) },
+    publisher: { "@id": orgId(ctx.siteUrl) },
+  };
 }
 
 /** Safe JSON serialisation for an inline <script type="application/ld+json">. */

@@ -1,5 +1,6 @@
 import { cars } from "@/data/cars";
 import { getApprovedFaqs } from "@/data/faqs";
+import { getApprovedGuides } from "@/data/guides";
 import { isLegalApproved, legalDocuments } from "@/data/legal";
 import { site } from "@/data/site";
 import { locales, localeTags, type Locale } from "@/i18n/routing";
@@ -20,6 +21,8 @@ export function allPublicPaths(carsCatalog: readonly Car[] = cars): string[] {
     "/about",
     "/contact",
     "/faq",
+    "/guides",
+    ...getApprovedGuides().map((g) => `/guides/${g.slug}`),
     ...legalDocuments.map((d) => `/${d.slug}`),
   ];
   return [...new Set(paths)];
@@ -65,6 +68,11 @@ export function isPathContentIndexable(
   if (path === "/about") return config.aboutStory.status === "confirmed";
   if (path === "/contact") return contactConfirmed(config);
   if (path === "/faq") return getApprovedFaqs().length > 0;
+  if (path === "/guides") return getApprovedGuides().length > 0;
+  if (path.startsWith("/guides/")) {
+    const slug = path.slice("/guides/".length);
+    return getApprovedGuides().some((g) => g.slug === slug);
+  }
   const doc = legalDocuments.find((d) => `/${d.slug}` === path);
   if (doc) return isLegalApproved(doc.content[locale]);
   return false;
