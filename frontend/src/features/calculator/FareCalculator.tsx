@@ -12,6 +12,9 @@ import type { Locale } from "@/i18n/routing";
 
 type PricingMode = "hourly" | "12-hour";
 
+const MIN_CALCULATOR_HOURS = 12;
+const DURATION_PRESETS = [12, 24, 36, 48, 72] as const;
+
 export function FareCalculator({ catalog }: { catalog: Car[] }) {
   const locale = useLocale() as Locale;
   const t = useTranslations("Calculator");
@@ -19,7 +22,48 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
   const cars = catalog;
   const [selectedCarId, setSelectedCarId] = useState<CarId | null>(null);
   const [pricingMode, setPricingMode] = useState<PricingMode>("hourly");
-  const [durationHours, setDurationHours] = useState(12);
+  const [durationHours, setDurationHours] = useState(MIN_CALCULATOR_HOURS);
+  const [durationInput, setDurationInput] = useState(String(MIN_CALCULATOR_HOURS));
+  const [belowMinWarning, setBelowMinWarning] = useState(false);
+
+  const effectiveHours = Math.max(MIN_CALCULATOR_HOURS, durationHours);
+
+  function applyDuration(hours: number) {
+    const safeHours = Math.max(MIN_CALCULATOR_HOURS, Math.round(hours));
+    setDurationHours(safeHours);
+    setDurationInput(String(safeHours));
+    setBelowMinWarning(false);
+  }
+
+  function handleDurationInputChange(raw: string) {
+    setDurationInput(raw);
+    if (raw.trim() === "") {
+      setBelowMinWarning(true);
+      setDurationHours(MIN_CALCULATOR_HOURS);
+      return;
+    }
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isNaN(parsed) || parsed < MIN_CALCULATOR_HOURS) {
+      setBelowMinWarning(true);
+      setDurationHours(MIN_CALCULATOR_HOURS);
+      return;
+    }
+    setBelowMinWarning(false);
+    setDurationHours(parsed);
+  }
+
+  function handleDurationBlur() {
+    const parsed = Number.parseInt(durationInput, 10);
+    if (Number.isNaN(parsed) || parsed < MIN_CALCULATOR_HOURS) {
+      setDurationHours(MIN_CALCULATOR_HOURS);
+      setDurationInput(String(MIN_CALCULATOR_HOURS));
+      setBelowMinWarning(false);
+    } else {
+      setDurationHours(parsed);
+      setDurationInput(String(parsed));
+      setBelowMinWarning(false);
+    }
+  }
 
   const selectedCar = cars.find((c) => c.id === selectedCarId);
   const managedHourly = selectedCar?.rentalPricing?.find((item) => item.packageCode === "hourly");
@@ -50,8 +94,8 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
       // Use fixed 12-hour package price
       baseAmount = packagePrice.price;
     } else if (rate) {
-      // Use hourly rate
-      baseAmount = rate.amountInr * durationHours;
+      // Use hourly rate for minimum 12 hours (12+ hours)
+      baseAmount = rate.amountInr * effectiveHours;
     }
     totalAmount = baseAmount;
   }
@@ -165,21 +209,66 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
           </div>
 
           {pricingMode === "hourly" ? (
-            <div className="flex flex-col gap-2">
-              <label htmlFor="duration" className="text-sm font-semibold text-ink">
-                {t("durationHours")}
-              </label>
-              <input
-                id="duration"
-                type="number"
-                min="1"
-                max="24"
-                value={durationHours}
-                onChange={(e) => setDurationHours(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-full rounded-control border border-line bg-canvas px-4 py-3 text-ink focus:border-accent focus:outline-none"
-              />
-              <p className="text-xs text-ink-3">
-                {durationHours} {durationHours === 1 ? t("hourSingular") : t("hourPlural")}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="duration" className="text-sm font-semibold text-ink">
+                  {t("durationHours")}
+                </label>
+                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent-ink">
+                  {effectiveHours} {effectiveHours === 1 ? t("hourSingular") : t("hourPlural")}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {DURATION_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => applyDuration(preset)}
+                    className={`rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      effectiveHours === preset
+                        ? "border-accent bg-accent text-on-accent"
+                        : "border-line bg-canvas text-ink-2 hover:border-line-strong hover:text-ink"
+                    }`}
+                  >
+                    {t("presetHours", { hours: preset })}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => applyDuration(effectiveHours - 1)}
+                  disabled={effectiveHours <= MIN_CALCULATOR_HOURS}
+                  aria-label="Decrease hours"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-canvas text-lg font-bold text-ink transition-colors hover:border-line-strong hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  −
+                </button>
+                <input
+                  id="duration"
+                  type="number"
+                  min={MIN_CALCULATOR_HOURS}
+                  step={1}
+                  inputMode="numeric"
+                  value={durationInput}
+                  onChange={(e) => handleDurationInputChange(e.target.value)}
+                  onBlur={handleDurationBlur}
+                  className="w-full rounded-control border border-line bg-canvas px-4 py-2.5 text-center font-semibold text-ink focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => applyDuration(effectiveHours + 1)}
+                  aria-label="Increase hours"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line bg-canvas text-lg font-bold text-ink transition-colors hover:border-line-strong hover:bg-muted"
+                >
+                  +
+                </button>
+              </div>
+
+              <p className={`text-xs ${belowMinWarning ? "font-medium text-warning" : "text-ink-3"}`}>
+                {belowMinWarning ? t("durationMinError") : t("durationMinHint")}
               </p>
             </div>
           ) : (
@@ -225,7 +314,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   ? pricingMode === "12-hour" && packagePrice
                     ? t("packageCalculationValue")
                     : t("hourlyCalculationValue", {
-                        hours: durationHours,
+                        hours: effectiveHours,
                         rate: formatInr(rate?.amountInr || 0, locale),
                       })
                   : selectedCar

@@ -16,7 +16,7 @@ export function StickyHeaderContainer({ topStrip, children }: StickyHeaderContai
       </div>
 
       {/* Main navigation bar */}
-      <div className="container-site flex h-[4.25rem] sm:h-[4.5rem] items-center justify-between gap-1.5 sm:gap-4 px-2.5 sm:px-4">
+      <div className="mx-auto flex h-16 sm:h-[4.25rem] w-full max-w-[var(--container-site)] items-center justify-between gap-2 px-3 sm:px-6 lg:gap-3">
         {children}
       </div>
     </header>

@@ -33,7 +33,7 @@ export function NavLinks({
   const items = vertical ? mobileNavigation : headerNavigation;
 
   return (
-    <ul className={cn(vertical ? "flex flex-col" : "flex items-center gap-1 xl:gap-1.5")}>
+    <ul className={cn(vertical ? "flex flex-col" : "flex items-center gap-0.5 xl:gap-1")}>
       {items.map((item) => {
         const active = isActivePath(pathname, item.href);
         return (
@@ -46,10 +46,10 @@ export function NavLinks({
                 "relative inline-flex items-center whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus",
                 vertical
                   ? "min-h-12 w-full border-b border-line/70 font-display text-lg font-semibold text-ink hover:text-accent-ink py-3"
-                  : "min-h-10 rounded-control px-2.5 py-1.5 text-[0.875rem] xl:text-[0.9375rem] text-ink-2 hover:text-ink hover:bg-muted/50",
+                  : "min-h-9 rounded-control px-2 xl:px-2.5 py-1.5 text-[0.8125rem] xl:text-[0.875rem] text-ink-2 hover:text-ink hover:bg-muted/50",
                 active &&
                   !vertical &&
-                  "text-ink font-semibold after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-accent after:rounded-full",
+                  "text-ink font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-accent after:rounded-full",
                 active && vertical && "text-accent-ink font-bold",
               )}
             >

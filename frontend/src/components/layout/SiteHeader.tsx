@@ -44,19 +44,22 @@ export async function SiteHeader() {
       {/* Left: Brand Logo */}
       <Link
         href="/"
-        className="rounded-control shrink-0 py-1 focus-visible:outline-2 focus-visible:outline-focus"
+        className="rounded-control min-w-0 shrink-0 py-1 focus-visible:outline-2 focus-visible:outline-focus"
         aria-label={tc("homeLink")}
       >
         <Wordmark tagline={tc("brandTagline")} />
       </Link>
 
       {/* Center: Primary Navigation (Desktop) */}
-      <nav aria-label={t("primary")} className="hidden lg:flex items-center justify-center">
+      <nav
+        aria-label={t("primary")}
+        className="hidden lg:flex min-w-0 flex-1 items-center justify-center px-1 xl:px-3"
+      >
         <NavLinks orientation="horizontal" />
       </nav>
 
       {/* Right: Controls & Single Primary CTA */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <div className="hidden sm:block">
           <LanguageSwitcher />
         </div>
