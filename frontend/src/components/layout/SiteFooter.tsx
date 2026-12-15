@@ -50,12 +50,17 @@ export async function SiteFooter() {
             </li>
             <li>
               <Link href="/calculator" className={linkClass}>
-                Calculator
+                {nav("calculator")}
               </Link>
             </li>
             <li>
               <Link href={ENQUIRY_PATH} className={linkClass}>
                 {t("enquire")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/support?tab=towing" className={linkClass}>
+                {t("towing")}
               </Link>
             </li>
           </ul>
@@ -80,6 +85,11 @@ export async function SiteFooter() {
             <li>
               <Link href="/contact" className={linkClass}>
                 {nav("contact")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/support" className={linkClass}>
+                {nav("support")}
               </Link>
             </li>
           </ul>

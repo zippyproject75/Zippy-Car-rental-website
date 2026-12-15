@@ -1095,4 +1095,122 @@ export function registerAdminRoutes(app: FastifyInstance) {
     if (!deleted) return reply.code(404).send({ error: "Coupon not found." });
     return reply.code(204).send();
   });
+
+  // ── Grievances, Feedback & Towing Assistance Management ──
+  app.get("/api/admin/grievances", async (request, reply) => {
+    if (!(await requireOwner(request, reply, "enquiries:read"))) return;
+    const rows = await getDatabase()`
+      SELECT id, reference_code AS "referenceCode", customer_name AS "customerName",
+        contact_phone AS "contactPhone", contact_email AS "contactEmail",
+        booking_reference AS "bookingReference", category, subject, description,
+        status, admin_notes AS "adminNotes",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM grievances
+      ORDER BY created_at DESC
+    `;
+    return reply.send({ grievances: rows });
+  });
+
+  app.patch("/api/admin/grievances/:id", async (request, reply) => {
+    const user = await requireOwner(request, reply, "enquiries:read");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const body = parsedBody(
+      request,
+      reply,
+      z
+        .object({
+          status: z.enum(["OPEN", "IN_REVIEW", "RESOLVED"]),
+          adminNotes: z.string().trim().max(2000).optional(),
+        })
+        .strict(),
+    );
+    if (!body) return;
+    const [updated] = await getDatabase()`
+      UPDATE grievances SET
+        status = ${body.status},
+        admin_notes = ${body.adminNotes ?? ""},
+        updated_at = now()
+      WHERE id = ${id}
+      RETURNING id, reference_code AS "referenceCode", customer_name AS "customerName",
+        contact_phone AS "contactPhone", contact_email AS "contactEmail",
+        booking_reference AS "bookingReference", category, subject, description,
+        status, admin_notes AS "adminNotes",
+        created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    if (!updated) return reply.code(404).send({ error: "Grievance not found." });
+    await recordAdminActivity({
+      actorUserId: user.id,
+      action: "grievance.updated",
+      subjectType: "grievance",
+      subjectId: id,
+      summary: { status: body.status },
+      requestMetadata: requestMetadata(request),
+    });
+    return reply.send({ grievance: updated });
+  });
+
+  app.get("/api/admin/feedback", async (request, reply) => {
+    if (!(await requireOwner(request, reply, "enquiries:read"))) return;
+    const rows = await getDatabase()`
+      SELECT id, customer_name AS "customerName", contact_phone AS "contactPhone",
+        vehicle_slug AS "vehicleSlug", rating, comment, is_published AS "isPublished",
+        created_at AS "createdAt"
+      FROM customer_feedback
+      ORDER BY created_at DESC
+    `;
+    return reply.send({ feedback: rows });
+  });
+
+  app.patch("/api/admin/feedback/:id", async (request, reply) => {
+    const user = await requireOwner(request, reply, "enquiries:read");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const body = parsedBody(request, reply, z.object({ isPublished: z.boolean() }).strict());
+    if (!body) return;
+    const [updated] = await getDatabase()`
+      UPDATE customer_feedback SET is_published = ${body.isPublished}
+      WHERE id = ${id}
+      RETURNING id, customer_name AS "customerName", contact_phone AS "contactPhone",
+        vehicle_slug AS "vehicleSlug", rating, comment, is_published AS "isPublished",
+        created_at AS "createdAt"
+    `;
+    if (!updated) return reply.code(404).send({ error: "Feedback entry not found." });
+    return reply.send({ feedback: updated });
+  });
+
+  app.get("/api/admin/towing", async (request, reply) => {
+    if (!(await requireOwner(request, reply, "enquiries:read"))) return;
+    const rows = await getDatabase()`
+      SELECT id, reference_code AS "referenceCode", service_type AS "serviceType",
+        vehicle_details AS "vehicleDetails", pickup_location AS "pickupLocation",
+        contact_phone AS "contactPhone", notes, status,
+        created_at AS "createdAt", updated_at AS "updatedAt"
+      FROM towing_requests
+      ORDER BY created_at DESC
+    `;
+    return reply.send({ towing: rows });
+  });
+
+  app.patch("/api/admin/towing/:id", async (request, reply) => {
+    const user = await requireOwner(request, reply, "enquiries:read");
+    if (!user) return;
+    const { id } = request.params as { id: string };
+    const body = parsedBody(
+      request,
+      reply,
+      z.object({ status: z.enum(["OPEN", "DISPATCHED", "RESOLVED"]) }).strict(),
+    );
+    if (!body) return;
+    const [updated] = await getDatabase()`
+      UPDATE towing_requests SET status = ${body.status}, updated_at = now()
+      WHERE id = ${id}
+      RETURNING id, reference_code AS "referenceCode", service_type AS "serviceType",
+        vehicle_details AS "vehicleDetails", pickup_location AS "pickupLocation",
+        contact_phone AS "contactPhone", notes, status,
+        created_at AS "createdAt", updated_at AS "updatedAt"
+    `;
+    if (!updated) return reply.code(404).send({ error: "Towing request not found." });
+    return reply.send({ towing: updated });
+  });
 }

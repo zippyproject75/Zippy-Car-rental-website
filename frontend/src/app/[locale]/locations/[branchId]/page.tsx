@@ -111,7 +111,7 @@ export default async function BranchPage({ params }: { params: BranchPageParams 
                   <Clock className="size-6 text-accent-ink" aria-hidden />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-display text-lg font-bold text-ink mb-2">Hours</h2>
+                  <h2 className="font-display text-lg font-bold text-ink mb-2">{t("Contact.hours")}</h2>
                   <p className="text-sm text-ink-2 leading-relaxed">{branch.hours.value[locale]}</p>
                 </div>
               </div>
@@ -123,7 +123,7 @@ export default async function BranchPage({ params }: { params: BranchPageParams 
                   <Phone className="size-6 text-accent-ink" aria-hidden />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="font-display text-lg font-bold text-ink mb-2">Phone</h2>
+                  <h2 className="font-display text-lg font-bold text-ink mb-2">{t("Contact.phone")}</h2>
                   <p className="text-sm text-ink-2 leading-relaxed">{branch.phone.value.display}</p>
                 </div>
               </div>

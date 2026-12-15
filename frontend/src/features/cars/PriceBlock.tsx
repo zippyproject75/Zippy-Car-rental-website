@@ -41,7 +41,7 @@ export function PriceLine({
       return (
         <p className={cn("text-[0.9375rem] text-ink-2", className)}>
           <span className="font-display text-lg font-bold tabular-nums text-ink">
-            {formatInr(Number(approvedPackage.amountInr), locale)} / 12-hour package
+            {formatInr(Number(approvedPackage.amountInr), locale)} / {t("Booking.package12Hour")}
           </span>
         </p>
       );
@@ -56,7 +56,7 @@ export function PriceLine({
   return (
     <p className={cn("text-[0.9375rem] text-ink-2", className)}>
       <span className="font-display text-lg font-bold tabular-nums text-ink">
-        {formatInr(rate.amountInr, locale)}/hour
+        {formatInr(rate.amountInr, locale)}/{t("Fleet.perHourSuffix")}
       </span>
     </p>
   );

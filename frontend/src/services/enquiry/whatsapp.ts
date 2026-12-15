@@ -11,29 +11,38 @@ export function buildEnquiryMessage(
   if (fields.packageName) {
     lines.push(`${labels.package}: ${fields.packageName}`);
   }
+  lines.push(`${labels.pickupLocation}: ${fields.pickupLocationName ?? "Not specified"}`);
+  if (fields.deliveryOptionLabel) {
+    lines.push(`${labels.deliveryOption ?? "Delivery Option"}: ${fields.deliveryOptionLabel}`);
+  }
+  const deliveryAddr = clean(fields.deliveryAddress ?? undefined);
+  if (deliveryAddr) {
+    lines.push(`${labels.deliveryAddress ?? "Delivery Address"}: ${deliveryAddr}`);
+  }
   lines.push(
-    `${labels.pickupLocation}: ${fields.pickupLocationName ?? "Not specified"}`,
-    `${labels.branch}: ${fields.branchName ?? labels.branchToConfirm}`,
     `${labels.pickup}: ${fields.pickup}`,
     `${labels.return}: ${fields.return}`,
     `${labels.duration}: ${fields.duration}`,
   );
   if (fields.estimate) lines.push(`${labels.estimate}: ${fields.estimate}`);
-  if (fields.freeKm) lines.push(`${labels.freeKm}: ${fields.freeKm}`);
   if (fields.couponCode) {
+    const couponLabel = labels.couponApplied ?? "Coupon Applied";
     lines.push(
       fields.couponDiscount
-        ? `Coupon Applied: ${fields.couponCode} (${fields.couponDiscount})`
-        : `Coupon Applied: ${fields.couponCode}`,
+        ? `${couponLabel}: ${fields.couponCode} (${fields.couponDiscount})`
+        : `${couponLabel}: ${fields.couponCode}`,
     );
   }
-  if (fields.securityDeposit) lines.push(`Security Deposit: ${fields.securityDeposit}`);
-  if (fields.paymentMethod) lines.push(`Payment Method: ${fields.paymentMethod}`);
+  if (fields.securityDeposit) {
+    lines.push(`${labels.securityDeposit ?? "Security Deposit"}: ${fields.securityDeposit}`);
+  }
+  if (fields.paymentMethod) {
+    lines.push(`${labels.paymentMethod ?? "Payment Method"}: ${fields.paymentMethod}`);
+  }
   const name = clean(fields.name);
   if (name) lines.push(`${labels.name}: ${name}`);
   const note = fields.note?.trim();
   if (note) lines.push(`${labels.note}: ${note}`);
-  lines.push("", labels.closing);
   return lines.join("\n");
 }
 

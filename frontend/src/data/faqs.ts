@@ -17,17 +17,17 @@ export const faqs: Faq[] = [
       en: {
         question: "How do I make a rental enquiry?",
         answer:
-          "Choose a car (or “Any available car”), a pickup branch, and your pickup and return dates and times, then select “Prepare my enquiry”. You can open WhatsApp with the message ready to send, or copy it.",
+          "Choose a car (or “Any available car”), a pickup location (or ₹200 one-side doorstep delivery), and your pickup and return dates and times, then select “Book Through WhatsApp” or “Confirm Booking”. You can open WhatsApp with the message ready to send, or copy it.",
       },
       hi: {
         question: "मैं किराये की पूछताछ कैसे करूँ?",
         answer:
-          "एक कार (या “कोई भी उपलब्ध कार”), पिकअप शाखा और पिकअप व वापसी की तारीख व समय चुनें, फिर “मेरी पूछताछ तैयार करें” चुनें। आप तैयार संदेश के साथ WhatsApp खोल सकते हैं या संदेश कॉपी कर सकते हैं।",
+          "एक कार (या “कोई भी उपलब्ध कार”), पिकअप स्थान (या ₹200 एक तरफ डोरस्टेप डिलीवरी), और पिकअप व वापसी की तारीख व समय चुनें, फिर “WhatsApp से बुक करें” चुनें। आप तैयार संदेश के साथ WhatsApp खोल सकते हैं या संदेश कॉपी कर सकते हैं।",
       },
       mr: {
         question: "भाड्याची चौकशी कशी करावी?",
         answer:
-          "एक कार (किंवा “कोणतीही उपलब्ध कार”), पिकअप शाखा आणि पिकअप व परतीची तारीख व वेळ निवडा, नंतर “माझी चौकशी तयार करा” निवडा. तुम्ही तयार संदेशासह WhatsApp उघडू शकता किंवा संदेश कॉपी करू शकता.",
+          "एक कार (किंवा “कोणतीही उपलब्ध कार”), पिकअप ठिकाण (किंवा ₹200 एका बाजूसाठी डोरस्टेप डिलिव्हरी) आणि पिकअप व परतीची तारीख व वेळ निवडा, नंतर “WhatsApp द्वारे बुक करा” निवडा. तुम्ही तयार संदेशासह WhatsApp उघडू शकता किंवा संदेश कॉपी करू शकता.",
       },
     },
   },

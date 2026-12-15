@@ -57,7 +57,7 @@ export default async function HomePage({ params }: LocaleParams) {
         <div className="container-site py-16 sm:py-20 lg:py-24">
           <SectionHeading
             id="fleet-title"
-            title="Our Fleet"
+            title={t("fleetHeadingTitle")}
             action={
               <ButtonLink href="/cars" variant="secondary">
                 {t("fleetAll")}

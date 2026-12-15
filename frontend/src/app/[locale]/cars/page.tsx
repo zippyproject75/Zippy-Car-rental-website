@@ -44,7 +44,7 @@ export default async function CarsPage({ params }: LocaleParams) {
       </PageIntro>
       <section className="container-site py-14 lg:py-20 bg-muted/40" aria-label={t("Fleet.title")}>
         <div className="flex items-center justify-between mb-8">
-          <h2 className="font-display text-3xl font-bold text-ink">Pick your next ride</h2>
+          <h2 className="font-display text-3xl font-bold text-ink">{t("Fleet.pickNextRide")}</h2>
         </div>
         <CarGrid cars={cars} headingLevel="h2" showFilters={true} />
       </section>

@@ -89,12 +89,16 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
       ? site.contacts.whatsapp.value.e164
       : null;
   const generateWhatsAppMessage = () => {
-    const price = packagePrice ? formatInr(packagePrice.price, locale) : "Price on request";
-    const kmAllowance =
-      packagePrice?.limitKm != null ? `${packagePrice.limitKm} km` : "To be confirmed";
-    const extraCharge = extraKmCharge == null ? "To be confirmed" : `₹${extraKmCharge}/km`;
-    const message = `Hello, I would like to enquire about renting ${car.displayName}. Package: ${selectedPackage}. Price: ${price}. Included kilometres: ${kmAllowance}. Additional kilometres: ${extraCharge}. Please share availability and booking details.`;
-    return encodeURIComponent(message);
+    const price = packagePrice ? formatInr(packagePrice.price, locale) : t("Common.priceOnRequest");
+    const extraCharge = extraKmCharge == null ? t("WhatsApp.branchToConfirm") : `₹${extraKmCharge}/km`;
+    const pkgLabel =
+      selectedPackage === "12-hour" ? t("Booking.package12Hour") : t("Booking.package24Hour");
+    const message = `${t("WhatsApp.greeting")}\n${t("WhatsApp.car")}: ${car.displayName}\n${t("WhatsApp.package")}: ${pkgLabel}\n${t("Booking.packagePrice")}: ${price}\n${t("Fleet.extraKmRate", { rate: extraKmCharge ?? "-" })}`;
+    return encodeURIComponent(
+      extraKmCharge == null
+        ? `${t("WhatsApp.greeting")}\n${t("WhatsApp.car")}: ${car.displayName}\n${t("WhatsApp.package")}: ${pkgLabel}\n${t("Booking.packagePrice")}: ${price} (${extraCharge})`
+        : message,
+    );
   };
 
   const whatsappUrl = whatsappNumber
@@ -154,12 +158,16 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
             <div className="min-w-0 flex-1">
               {packagePrice ? (
                 <p className="font-display text-xl font-bold text-ink truncate">
-                  {formatInr(packagePrice.price, locale)} / per day
+                  {formatInr(packagePrice.price, locale)} / {t("Fleet.perDaySuffix")}
                 </p>
               ) : (
                 <p className="text-base font-semibold text-ink-2">{t("Common.priceOnRequest")}</p>
               )}
-              <p className="text-xs text-ink-2">{selectedPackage} package</p>
+              <p className="text-xs text-ink-2">
+                {selectedPackage === "12-hour"
+                  ? t("Booking.package12Hour")
+                  : t("Booking.package24Hour")}
+              </p>
             </div>
             {/* Package Selector */}
             <div className="flex gap-1.5 flex-shrink-0">
@@ -194,18 +202,20 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
             <>
               {/* Hourly Rate */}
               {rate ? (
-                <p className="text-xs text-ink-2">{formatInr(rate.amountInr, locale)}/hour</p>
+                <p className="text-xs text-ink-2">
+                  {formatInr(rate.amountInr, locale)}/{t("Fleet.perHourSuffix")}
+                </p>
               ) : null}
 
               {/* Kilometre Allowance */}
               <div className="flex items-center gap-2 text-xs text-ink-2 flex-wrap">
                 {packagePrice.limitKm != null ? (
-                  <span>{packagePrice.limitKm} km included</span>
+                  <span>{t("Fleet.kmIncluded", { km: packagePrice.limitKm })}</span>
                 ) : null}
                 {extraKmCharge != null ? (
                   <>
                     <span className="text-ink-3">•</span>
-                    <span>₹{extraKmCharge}/km extra</span>
+                    <span>{t("Fleet.extraKmRate", { rate: extraKmCharge })}</span>
                   </>
                 ) : null}
               </div>
@@ -229,7 +239,7 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
                 aria-hidden="true"
               />
               <span className="leading-none tracking-wider uppercase select-none font-black text-[10px] sm:text-[11px]">
-                {car.isAvailable ? "AVAILABLE" : "NOT AVAILABLE"}
+                {car.isAvailable ? t("Fleet.availableBadge") : t("Fleet.notAvailableBadge")}
               </span>
             </span>
           </div>
@@ -240,10 +250,10 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
           <ButtonLink
             href={{ pathname: "/book", query: { car: car.slug } }}
             size="sm"
-            aria-label={`Book ${fullName}`}
+            aria-label={t("Fleet.enquireFor", { car: fullName })}
             className="flex-1 justify-center text-xs sm:text-sm font-semibold min-h-[2.75rem]"
           >
-            Book Now
+            {t("Fleet.bookNow")}
           </ButtonLink>
           {whatsappNumber && (
             <a

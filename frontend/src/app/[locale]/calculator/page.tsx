@@ -11,12 +11,13 @@ import { resolveLocale, type LocaleParams } from "@/lib/page";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "Meta" });
+  const t = await getTranslations({ locale, namespace: "Calculator" });
   return buildMetadata({
     locale,
     path: "/calculator",
-    title: "Fare Calculator",
-    description: "Calculate your car rental fare with our transparent pricing calculator",
+    title: t("pageTitle"),
+    description: t("pageDescription"),
+    absoluteTitle: true,
   });
 }
 
@@ -26,15 +27,15 @@ export default async function CalculatorPage({ params }: LocaleParams) {
   const t = await getTranslations();
   const crumbs = [
     { name: t("Common.home"), url: absoluteUrl(localizedPath(locale, "/")) },
-    { name: "Fare Calculator", url: absoluteUrl(localizedPath(locale, "/calculator")) },
+    { name: t("Calculator.pageIntroTitle"), url: absoluteUrl(localizedPath(locale, "/calculator")) },
   ];
 
   return (
     <>
       <PageIntro
-        crumbs={[{ label: t("Common.home"), href: "/" }, { label: "Fare Calculator" }]}
-        title="Know Your Fare Before You Book"
-        intro="Get an instant estimate for your car rental. Select your vehicle and duration to see the complete fare breakdown."
+        crumbs={[{ label: t("Common.home"), href: "/" }, { label: t("Calculator.pageIntroTitle") }]}
+        title={t("Calculator.pageIntroTitle")}
+        intro={t("Calculator.pageIntroDesc")}
       />
       <section className="container-site py-12 lg:py-16">
         <FareCalculator catalog={cars} />

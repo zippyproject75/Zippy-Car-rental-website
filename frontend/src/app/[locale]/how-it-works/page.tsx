@@ -36,147 +36,102 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
   const locale = await resolveLocale(params);
   const tNav = await getTranslations({ locale, namespace: "Nav" });
   const tCommon = await getTranslations({ locale, namespace: "Common" });
+  const t = await getTranslations({ locale, namespace: "HowItWorksPage" });
 
   const STEPS = [
     {
       num: "01",
-      title: "Explore Our Fleet",
-      badge: "Step 1 · Vehicle Selection",
+      title: t("steps.1.title"),
+      badge: t("steps.1.badge"),
       icon: CarFront,
-      desc: "Browse our hand-picked Maruti Suzuki lineup tailored for Pune city commutes and Maharashtra road trips.",
-      points: [
-        "Select from stylish compact SUVs (Fronx, Brezza), premium hatchbacks (Baleno), or spacious 7-seater MPVs (Ertiga, XL6).",
-        "View detailed seating capacity, manual or automatic transmissions, and fuel options.",
-        "Transparent vehicle specifications with authentic photos of our actual fleet.",
-      ],
-      ctaText: "View Our Fleet",
+      desc: t("steps.1.desc"),
+      points: [t("steps.1.p1"), t("steps.1.p2"), t("steps.1.p3")],
+      ctaText: t("steps.1.cta"),
       ctaHref: "/cars",
     },
     {
       num: "02",
-      title: "Choose Your Pickup Details",
-      badge: "Step 2 · Location & Time",
+      title: t("steps.2.title"),
+      badge: t("steps.2.badge"),
       icon: MapPin,
-      desc: "Select convenient branch pickup or flexible doorstep delivery across major Pune neighborhoods.",
-      points: [
-        "Pick from our established Pune branches: Kondhwa, Gangadham, or Undri.",
-        "Doorstep delivery available across Pune Station, Viman Nagar, Hinjawadi, and Kothrud.",
-        "Choose your preferred pickup calendar date and exact morning or afternoon time slot.",
-      ],
+      desc: t("steps.2.desc"),
+      points: [t("steps.2.p1"), t("steps.2.p2"), t("steps.2.p3")],
       ctaText: null,
       ctaHref: null,
     },
     {
       num: "03",
-      title: "Select Your Return Details",
-      badge: "Step 3 · Rental Duration",
+      title: t("steps.3.title"),
+      badge: t("steps.3.badge"),
       icon: CalendarClock,
-      desc: "Plan your travel window with flexible return timing and automatic duration calculation.",
-      points: [
-        "Choose your scheduled return date and convenient drop-off time slot.",
-        "Review your calculated rental duration formatted clearly in India Standard Time (IST).",
-        "Transparent daily and hourly rate structures without hidden weekend surges.",
-      ],
+      desc: t("steps.3.desc"),
+      points: [t("steps.3.p1"), t("steps.3.p2"), t("steps.3.p3")],
       ctaText: null,
       ctaHref: null,
     },
     {
       num: "04",
-      title: "Submit Your Enquiry",
-      badge: "Step 4 · WhatsApp Preparation",
+      title: t("steps.4.title"),
+      badge: t("steps.4.badge"),
       icon: MessageCircle,
-      desc: "Prepare a clean, structured booking enquiry directly through our instant WhatsApp workflow.",
-      points: [
-        "Review your selected car, branch, and pickup/return dates on our fast booking form.",
-        "Sign in or create a customer account before submitting your enquiry. Your request remains an enquiry until Zippy confirms it.",
-        "No upfront credit card required to check availability and obtain an accurate quote.",
-      ],
-      ctaText: "Open Booking Form",
+      desc: t("steps.4.desc"),
+      points: [t("steps.4.p1"), t("steps.4.p2"), t("steps.4.p3")],
+      ctaText: t("steps.4.cta"),
       ctaHref: ENQUIRY_PATH,
     },
     {
       num: "05",
-      title: "Confirmation From Zippy",
-      badge: "Step 5 · Owner Review",
+      title: t("steps.5.title"),
+      badge: t("steps.5.badge"),
       icon: ShieldCheck,
-      desc: "Receive personal, direct owner confirmation with transparent terms and vehicle handover instructions.",
-      points: [
-        "Our team personally reviews your enquiry and confirms immediate car availability.",
-        "Clear pricing confirmation, refundable deposit details, and fuel guidelines sent directly to your chat.",
-        "Receive exact branch directions, contact coordinator details, and vehicle readiness status.",
-      ],
+      desc: t("steps.5.desc"),
+      points: [t("steps.5.p1"), t("steps.5.p2"), t("steps.5.p3")],
       ctaText: null,
       ctaHref: null,
     },
     {
       num: "06",
-      title: "Enjoy Your Journey",
-      badge: "Step 6 · Drive & Handover",
+      title: t("steps.6.title"),
+      badge: t("steps.6.badge"),
       icon: Sparkles,
-      desc: "Complete swift physical handover, receive your sanitized car, and drive Pune on your terms.",
-      points: [
-        "Present your original Indian Driving Licence and Aadhaar Card/Passport for quick physical verification.",
-        "Inspect your clean, well-maintained Maruti Suzuki car, record the odometer, and collect the keys.",
-        "Seamless Maharashtra highway transit supported by active FASTags on all vehicles.",
-        "Effortless vehicle return at your agreed schedule and prompt refundable deposit return.",
-      ],
+      desc: t("steps.6.desc"),
+      points: [t("steps.6.p1"), t("steps.6.p2"), t("steps.6.p3")],
       ctaText: null,
       ctaHref: null,
     },
   ];
 
   const HIGHLIGHTS = [
-    {
-      icon: CheckCircle2,
-      title: "No Middlemen",
-      desc: "Direct WhatsApp owner communication means zero broker commissions and guaranteed car allocation.",
-    },
-    {
-      icon: FileCheck,
-      title: "Simple Documentation",
-      desc: "Only valid Driving Licence (min 1 year) and Aadhaar/Passport required at pickup. No tedious paperwork.",
-    },
-    {
-      icon: Clock,
-      title: "Transparent Billing",
-      desc: "Fair daily and hourly rates with clear like-to-like fuel policy and swift security deposit refunds.",
-    },
-    {
-      icon: KeyRound,
-      title: "FASTag Highway Ready",
-      desc: "All vehicles are equipped with active FASTags for hassle-free Mumbai-Pune Expressway and outstation trips.",
-    },
+    { icon: CheckCircle2, title: t("highlights.1.title"), desc: t("highlights.1.desc") },
+    { icon: FileCheck, title: t("highlights.2.title"), desc: t("highlights.2.desc") },
+    { icon: Clock, title: t("highlights.3.title"), desc: t("highlights.3.desc") },
+    { icon: KeyRound, title: t("highlights.4.title"), desc: t("highlights.4.desc") },
   ];
 
   return (
     <>
-      {/* ── Page Hero ── */}
       <PageIntro
         crumbs={[{ label: tCommon("home"), href: "/" }, { label: tNav("howItWorks") }]}
-        title="Simple, transparent self-drive process."
-        intro="From selecting your preferred Maruti Suzuki vehicle to personal WhatsApp owner confirmation, here is our complete 5-step customer journey designed for effortless car rental in Pune."
+        title={t("heroTitle")}
+        intro={t("heroIntro")}
       />
 
-      {/* ── Rental Journey Flowchart ── */}
       <RentalJourneyFlowchart id="how-it-works-flowchart" />
 
-      {/* ── 6-Step Visual Timeline Section ── */}
       <section
-        aria-label="How Zippy Car Rental Works"
+        aria-label={tNav("howItWorks")}
         className="container-site py-16 sm:py-20 lg:py-24"
       >
         <div className="max-w-2xl">
-          <p className="eyebrow mb-3">STEP-BY-STEP CUSTOMER JOURNEY</p>
+          <p className="eyebrow mb-3">{t("timelineEyebrow")}</p>
           <h2 className="font-display text-3xl font-extrabold tracking-[-0.02em] text-ink sm:text-4xl">
-            From enquiry to the open road in six easy steps.
+            {t("timelineTitle")}
           </h2>
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-ink-2">
-            No complicated apps or opaque booking engines. Just straightforward owner-operated
-            self-drive service.
+            {t("timelineSubtitle")}
           </p>
         </div>
 
-        {/* 6 Step Cards Grid */}
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((step) => {
             const Icon = step.icon;
@@ -186,7 +141,6 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                 className="group relative flex flex-col justify-between rounded-2xl border border-line bg-raised p-6 sm:p-7 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-raised"
               >
                 <div>
-                  {/* Card Header: Step number + Icon */}
                   <div className="flex items-center justify-between border-b border-line/60 pb-5">
                     <span className="flex size-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-ink transition-colors group-hover:bg-accent group-hover:text-on-accent">
                       <Icon aria-hidden className="size-6" />
@@ -196,7 +150,6 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                     </span>
                   </div>
 
-                  {/* Badge & Title */}
                   <div className="mt-5">
                     <span className="inline-block text-[0.6875rem] font-bold uppercase tracking-wider text-accent-ink">
                       {step.badge}
@@ -207,7 +160,6 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                     <p className="mt-3 text-sm leading-relaxed text-ink-2">{step.desc}</p>
                   </div>
 
-                  {/* Bullet Points */}
                   <ul className="mt-5 space-y-2.5 border-t border-line/60 pt-5">
                     {step.points.map((pt, idx) => (
                       <li
@@ -221,7 +173,6 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                   </ul>
                 </div>
 
-                {/* Optional Action CTA */}
                 {step.ctaText && step.ctaHref ? (
                   <div className="mt-6 pt-4 border-t border-line/60">
                     <ButtonLink
@@ -240,16 +191,15 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
         </div>
       </section>
 
-      {/* ── Key Highlights / Policies ── */}
       <section
-        aria-label="Why rent with Zippy"
+        aria-label={t("commitmentsTitle")}
         className="border-t border-line bg-muted/30 py-16 sm:py-20"
       >
         <div className="container-site">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-3">OUR CORE COMMITMENTS</p>
+            <p className="eyebrow mb-3">{t("commitmentsEyebrow")}</p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
-              Reliable cars. Fair terms. Zero surprises.
+              {t("commitmentsTitle")}
             </h2>
           </div>
 
@@ -270,10 +220,8 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
         </div>
       </section>
 
-      {/* ── Final Action CTA ── */}
       <section aria-labelledby="how-cta-title" className="border-t border-line bg-canvas text-ink">
         <div className="container-site relative overflow-hidden py-20 lg:py-28">
-          {/* Decorative accent line */}
           <div
             aria-hidden
             className="absolute left-4 top-0 h-px w-20 bg-accent sm:left-6 lg:left-8"
@@ -281,29 +229,26 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
 
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="eyebrow mb-3">READY TO HIT THE ROAD?</p>
+              <p className="eyebrow mb-3">{t("ctaEyebrow")}</p>
               <h2
                 id="how-cta-title"
                 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl lg:text-5xl"
               >
-                Your next drive starts here.
+                {t("ctaTitle")}
               </h2>
-              <p className="mt-4 text-base sm:text-lg leading-relaxed text-ink-2">
-                Choose your preferred Maruti Suzuki vehicle, select your dates, and send us an
-                enquiry directly on WhatsApp.
-              </p>
+              <p className="mt-4 text-base sm:text-lg leading-relaxed text-ink-2">{t("ctaBody")}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
               <ButtonLink href={ENQUIRY_PATH} size="lg">
-                Plan My Rental
+                {t("ctaBook")}
                 <ArrowRight aria-hidden className="size-5" />
               </ButtonLink>
               <ButtonLink href="/cars" variant="secondary" size="lg">
-                Explore Fleet
+                {t("ctaCars")}
               </ButtonLink>
               <ButtonLink href="/contact" variant="quiet" size="lg">
-                Contact Us
+                {t("ctaContact")}
               </ButtonLink>
             </div>
           </div>

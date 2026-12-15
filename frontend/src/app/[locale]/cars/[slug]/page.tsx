@@ -152,7 +152,9 @@ export default async function CarPage({ params }: Params) {
 
             {/* About This Vehicle */}
             <section>
-              <h2 className="font-display text-xl font-bold text-ink mb-4">ABOUT THIS VEHICLE</h2>
+              <h2 className="font-display text-xl font-bold text-ink mb-4">
+                {t("Car.aboutVehicleUpper")}
+              </h2>
               <p className="text-ink-2 leading-relaxed">{intro}</p>
               {description ? (
                 <p className="text-ink-2 leading-relaxed mt-4">{description.value[locale]}</p>
@@ -163,7 +165,9 @@ export default async function CarPage({ params }: Params) {
           {/* Right Column: Booking Form */}
           <div className="flex flex-col gap-6 w-full max-w-full overflow-hidden">
             <div className="bg-raised border border-line rounded-card p-4 sm:p-6 shadow-raised w-full max-w-full overflow-hidden">
-              <h2 className="font-display text-2xl font-bold text-ink mb-6">BOOKING</h2>
+              <h2 className="font-display text-2xl font-bold text-ink mb-6">
+                {t("Car.bookingUpper")}
+              </h2>
 
               {/* Price */}
               <div className="mb-6">
@@ -176,8 +180,7 @@ export default async function CarPage({ params }: Params) {
                   role="alert"
                   className="rounded-control border border-danger/50 bg-danger-surface p-4 text-sm leading-6 text-ink"
                 >
-                  We could not verify your account right now. Please try again later to continue
-                  with this rental enquiry.
+                  {t("Car.sessionVerifyError")}
                 </p>
               ) : user?.role === "CUSTOMER" ? (
                 <BookingForm
@@ -189,9 +192,7 @@ export default async function CarPage({ params }: Params) {
               ) : (
                 <div className="rounded-control border border-line bg-muted/50 p-4 text-sm text-ink-2">
                   <p>
-                    {user
-                      ? "A customer account is required to submit a rental enquiry."
-                      : "Sign in or create a customer account to continue with this rental enquiry."}
+                    {user ? t("Car.customerAccountRequired") : t("Car.signInToContinue")}
                   </p>
                   {!user ? (
                     <div className="mt-4 flex flex-wrap gap-3">
@@ -199,13 +200,13 @@ export default async function CarPage({ params }: Params) {
                         href={{ pathname: "/login", query: { next: bookingReturnPath } }}
                         className="inline-flex min-h-10 items-center rounded-control bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
                       >
-                        Sign in
+                        {t("Car.signIn")}
                       </Link>
                       <Link
                         href={{ pathname: "/signup", query: { next: bookingReturnPath } }}
                         className="inline-flex min-h-10 items-center rounded-control border border-line px-4 text-sm font-semibold text-ink hover:bg-raised"
                       >
-                        Create an account
+                        {t("Car.createAccount")}
                       </Link>
                     </div>
                   ) : null}

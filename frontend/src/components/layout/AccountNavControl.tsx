@@ -92,7 +92,7 @@ export function AccountNavControl({
             className="flex min-h-11 items-center gap-2.5 rounded-control border border-line bg-raised px-3.5 py-2.5 text-sm font-semibold text-ink hover:bg-muted"
           >
             <LayoutDashboard aria-hidden className="size-4 text-accent-ink" />
-            <span>Admin Dashboard</span>
+            <span>{t("adminDashboard")}</span>
           </Link>
         </div>
       );
@@ -162,7 +162,7 @@ export function AccountNavControl({
         className="inline-flex h-10 items-center gap-2 rounded-control border border-line bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/70 whitespace-nowrap shrink-0"
       >
         <LayoutDashboard aria-hidden className="size-4 text-accent-ink" />
-        <span>Admin</span>
+        <span>{t("admin")}</span>
       </Link>
     );
   }

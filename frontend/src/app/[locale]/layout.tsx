@@ -27,30 +27,6 @@ const devanagari = Noto_Sans_Devanagari({
   preload: false,
 });
 
-/** Only these namespaces are needed by client components. */
-const CLIENT_NAMESPACES = [
-  "Booking",
-  "Pricing",
-  "Duration",
-  "WhatsApp",
-  "Maps",
-  "Nav",
-  "Theme",
-  "Language",
-  "Common",
-  "Fleet",
-  "Specs",
-  "Reviews",
-  "RentalGuidelines",
-  "RentalProcess",
-  "HeroNew",
-  "CinematicCta",
-  "TrustStrip",
-  "Home",
-  "PickupLocations",
-  "DoorstepDelivery",
-];
-
 export const dynamicParams = false;
 export const generateStaticParams = localeStaticParams;
 
@@ -87,9 +63,6 @@ export default async function LocaleLayout({
 }) {
   const locale = await resolveLocale(params);
   const messages = await getMessages();
-  const clientMessages = Object.fromEntries(
-    Object.entries(messages).filter(([key]) => CLIENT_NAMESPACES.includes(key)),
-  );
   const t = await getTranslations("Common");
 
   return (
@@ -100,7 +73,7 @@ export default async function LocaleLayout({
     >
       <body className="min-h-dvh w-full bg-canvas font-sans text-ink antialiased overflow-x-clip">
         <ThemeProvider>
-          <NextIntlClientProvider messages={clientMessages}>
+          <NextIntlClientProvider locale={locale} messages={messages}>
             <PageTransitionProvider>
               <PageTransitionOverlay />
               <a

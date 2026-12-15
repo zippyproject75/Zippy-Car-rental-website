@@ -82,7 +82,15 @@ export default async function LocationsPage({ params }: LocaleParams) {
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-ink mb-4">
             {tMeta("locationsTitle")}
           </h1>
-          <p className="text-lg text-ink-2 mb-12">{tMeta("locationsDescription")}</p>
+          <p className="text-lg text-ink-2 mb-8">{tMeta("locationsDescription")}</p>
+
+          <div className="mb-10 rounded-card border border-accent/40 bg-accent/10 p-5 sm:p-6">
+            <p className="eyebrow text-accent-ink mb-1">{t("DoorstepDelivery.eyebrow")}</p>
+            <h2 className="font-display text-xl font-bold text-ink">{t("DoorstepDelivery.title")}</h2>
+            <p className="mt-1.5 text-sm text-ink-2 leading-relaxed">
+              {t("DoorstepDelivery.beyond3kmIntro")}
+            </p>
+          </div>
 
           <div className="space-y-6">
             {PICKUP_LOCATIONS.map((location) => (

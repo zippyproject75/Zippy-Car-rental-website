@@ -91,12 +91,14 @@ export type BookingBranchOption = { id: BranchId; name: string; pending: boolean
 export type BookingPickupLocationOption = { id: string; name: string; googleMapsUrl: string };
 
 type PackageType = "12-hour" | "24-hour";
+type DeliveryModeType = "self-pickup" | "doorstep";
 type SecurityDepositType = "cash" | "bike";
 type PaymentMethodType = "cash" | "upi";
-type FieldKey = RequestField | "branchId" | "pickupLocationId" | "terms";
+type FieldKey = RequestField | "pickupLocationId" | "deliveryAddress" | "terms";
 type Errors = Partial<Record<FieldKey, string>>;
 
 const BOOKING_AMOUNT_INR = 1000;
+const DOORSTEP_DELIVERY_FEE_INR = 200;
 const UPI_ID = process.env.NEXT_PUBLIC_UPI_ID ?? "9921208410@ybl";
 const UPI_URL = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("Zippy Car Rental")}&am=${BOOKING_AMOUNT_INR}&cu=INR&tn=${encodeURIComponent("Zippy Car Booking")}`;
 
@@ -129,7 +131,7 @@ function getAuthCallbackUrl(nextPath: string): string {
 const SLOTS = timeSlots(bookingRules.slotMinutes);
 const FIELD_ORDER: FieldKey[] = [
   "pickupLocationId",
-  "branchId",
+  "deliveryAddress",
   "pickupDate",
   "pickupTime",
   "returnDate",
@@ -139,7 +141,6 @@ const FIELD_ORDER: FieldKey[] = [
 
 export function BookingForm({
   cars,
-  branches,
   contacts,
   pickupLocations,
   initialCarId = null,
@@ -162,13 +163,15 @@ export function BookingForm({
   const tDuration = useTranslations("Duration");
   const tWa = useTranslations("WhatsApp");
   const tc = useTranslations("Common");
+  const tSpecs = useTranslations("Specs");
   const locale = useLocale() as Locale;
 
+  const selfPickupLocations = pickupLocations.filter((l) => l.id !== "home-delivery");
+
   const [carId, setCarId] = useState<CarId | "any">(initialCarId ?? "any");
-  const [branchId, setBranchId] = useState<BranchId | "">(
-    branches.length === 1 ? branches[0]!.id : "",
-  );
+  const [deliveryMode, setDeliveryMode] = useState<DeliveryModeType>("self-pickup");
   const [pickupLocationId, setPickupLocationId] = useState<string>("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
   const [returnDate, setReturnDate] = useState("");
@@ -324,6 +327,12 @@ export function BookingForm({
   };
 
   // Calculate rental summary
+  const doorstepFeeInr = deliveryMode === "doorstep" ? DOORSTEP_DELIVERY_FEE_INR : 0;
+  const activePickupLocationName =
+    deliveryMode === "doorstep"
+      ? `${t("doorstepTitle")} (+${formatInr(DOORSTEP_DELIVERY_FEE_INR, locale)})`
+      : (selfPickupLocations.find((l) => l.id === pickupLocationId)?.name ?? null);
+
   const rentalSummary = (() => {
     const check = validateRequest(draft, new Date(), bookingRules);
     if (!check.ok) {
@@ -333,8 +342,8 @@ export function BookingForm({
           ? (cars.find((c) => c.id === selectedCar)?.label ?? null)
           : t("anyCar"),
         packageName: selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour"),
-        pickupLocationName: pickupLocations.find((l) => l.id === pickupLocationId)?.name ?? null,
-        branchName: branches.find((b) => b.id === branchId)?.name ?? null,
+        pickupLocationName: activePickupLocationName,
+        doorstepFeeInr,
         pickupDate: null,
         pickupTime: null,
         returnDate: null,
@@ -360,8 +369,8 @@ export function BookingForm({
         ? (cars.find((c) => c.id === selectedCar)?.label ?? null)
         : t("anyCar"),
       packageName: selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour"),
-      pickupLocationName: pickupLocations.find((l) => l.id === pickupLocationId)?.name ?? null,
-      branchName: branches.find((b) => b.id === branchId)?.name ?? null,
+      pickupLocationName: activePickupLocationName,
+      doorstepFeeInr,
       pickupDate: formatDateTime(check.pickupAt, locale),
       pickupTime: formatTimeKey(pickupTime, locale),
       returnDate: formatDateTime(check.returnAt, locale),
@@ -390,8 +399,13 @@ export function BookingForm({
         next[field] = errorText(code);
       }
     }
-    if (!pickupLocationId) next.pickupLocationId = t("errors.pickupLocationRequired");
-    if (!acceptedTerms) next.terms = "Please accept the Terms & Conditions to continue.";
+    if (deliveryMode === "self-pickup" && !pickupLocationId) {
+      next.pickupLocationId = t("errors.pickupLocationRequired");
+    }
+    if (deliveryMode === "doorstep" && !deliveryAddress.trim()) {
+      next.deliveryAddress = t("errors.deliveryAddressRequired");
+    }
+    if (!acceptedTerms) next.terms = t("errors.termsRequired");
     return next;
   }
 
@@ -400,13 +414,13 @@ export function BookingForm({
 
   function buildCheckoutLabels() {
     const depositLabel =
-      securityDeposit === "bike" ? "Bike (Deposit waived)" : "Cash Deposit";
+      securityDeposit === "bike" ? `${t("bikeDeposit")} (${t("cashDeposit")} waived)` : t("cashDeposit");
     const paymentLabel =
       paymentMethod === "upi"
         ? paidBookingAmount
-          ? `UPI (₹${BOOKING_AMOUNT_INR} booking amount marked as paid)`
-          : `UPI (₹${BOOKING_AMOUNT_INR} booking amount, remaining at pickup)`
-        : "Cash";
+          ? `${t("upi")} (${t("paidBookingDone", { amount: BOOKING_AMOUNT_INR })})`
+          : `${t("upi")} (${t("payBookingAmount", { amount: BOOKING_AMOUNT_INR })} · ${t("remainingAtPickup")})`
+        : t("cash");
     return { depositLabel, paymentLabel };
   }
 
@@ -487,8 +501,14 @@ export function BookingForm({
       getSelectedPricingConfig(),
     );
     const carLabel = cars.find((c) => c.id === selectedCar)?.label ?? null;
-    const branch = branches.find((b) => b.id === branchId);
-    const pickupLocation = pickupLocations.find((l) => l.id === pickupLocationId);
+    const pickupLocation =
+      deliveryMode === "doorstep"
+        ? t("doorstepTitle")
+        : (selfPickupLocations.find((l) => l.id === pickupLocationId)?.name ?? null);
+    const deliveryOptionLabel =
+      deliveryMode === "doorstep"
+        ? `${t("doorstepTitle")} (${t("doorstepDesc")})`
+        : `${t("selfPickupTitle")} (${t("selfPickupDesc")})`;
     const packageInfo = getPackageInfo(selectedPackage);
     const packageName = selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour");
     const baseNumeric =
@@ -497,25 +517,31 @@ export function BookingForm({
       appliedCoupon && baseNumeric !== null && baseNumeric > 0
         ? calculateDiscountPreview(baseNumeric, appliedCoupon.discountPercentage)
         : null;
-    const finalEstimateText = preview
-      ? formatInr(preview.finalAmount, locale)
-      : baseNumeric !== null
-        ? formatInr(baseNumeric, locale)
+    const totalNumeric =
+      baseNumeric !== null
+        ? (preview ? preview.finalAmount : baseNumeric) + doorstepFeeInr
+        : doorstepFeeInr > 0
+          ? doorstepFeeInr
+          : null;
+    const finalEstimateText =
+      totalNumeric !== null
+        ? baseNumeric === null && doorstepFeeInr > 0
+          ? `${tc("priceOnRequest")} + ${formatInr(doorstepFeeInr, locale)} ${t("doorstepFeeSummary")}`
+          : formatInr(totalNumeric, locale)
         : null;
-    const freeKm = packageInfo?.limitKm ?? null;
     const { depositLabel, paymentLabel } = buildCheckoutLabels();
 
     const prepared = enquiryService.prepare(
       {
         carName: carLabel,
-        branchName: branch?.name ?? null,
-        pickupLocationName: pickupLocation?.name ?? null,
+        pickupLocationName: pickupLocation,
+        deliveryOptionLabel,
+        deliveryAddress: deliveryMode === "doorstep" ? deliveryAddress : null,
         pickup: formatDateTime(check.pickupAt, locale),
         return: formatDateTime(check.returnAt, locale),
         duration: formatDuration(check.durationMinutes, tDuration),
         estimate: finalEstimateText,
         packageName,
-        freeKm: freeKm ? `${freeKm} km` : null,
         couponCode: appliedCoupon?.code,
         couponDiscount: appliedCoupon
           ? preview
@@ -529,18 +555,19 @@ export function BookingForm({
         greeting: tWa("greeting"),
         car: tWa("car"),
         anyCar: tWa("anyCar"),
-        branch: tWa("branch"),
-        branchToConfirm: tWa("branchToConfirm"),
         pickupLocation: tWa("pickupLocation"),
+        deliveryOption: tWa("deliveryOption"),
+        deliveryAddress: tWa("deliveryAddress"),
         pickup: tWa("pickup"),
         return: tWa("return"),
         duration: tWa("duration"),
         estimate: tWa("estimate"),
         name: tWa("name"),
         note: tWa("note"),
-        closing: tWa("closing"),
         package: tWa("package"),
-        freeKm: tWa("freeKm"),
+        couponApplied: tWa("couponApplied"),
+        securityDeposit: tWa("securityDeposit"),
+        paymentMethod: tWa("paymentMethod"),
       },
     );
 
@@ -565,12 +592,15 @@ export function BookingForm({
 
     if (!isSignedIn) {
       setEnquiryId(null);
-      setSubmitWarning(
-        "Your booking enquiry is ready below. Sign in with Google or create an account if you also want it saved to your account history.",
-      );
+      setSubmitWarning(t("guestEnquiryNotice"));
       setResult(prepared);
       return;
     }
+
+    const backendLocationSlug =
+      deliveryMode === "doorstep"
+        ? (pickupLocations.find((l) => l.id === "home-delivery")?.id ?? null)
+        : pickupLocationId || null;
 
     setSubmitting(true);
     try {
@@ -581,10 +611,13 @@ export function BookingForm({
         body: JSON.stringify({
           vehicleSlug: selectedCar,
           packageCode: selectedPackage,
-          pickupLocationSlug: pickupLocationId,
+          pickupLocationSlug: backendLocationSlug,
           pickupAt: check.pickupAt.toISOString(),
           returnAt: check.returnAt.toISOString(),
           customerNote: [
+            deliveryMode === "doorstep"
+              ? `Doorstep Delivery (₹${DOORSTEP_DELIVERY_FEE_INR} one side): ${deliveryAddress.trim()}`
+              : `Self Pickup: ${pickupLocationId}`,
             `Security Deposit: ${depositLabel}`,
             `Payment: ${paymentLabel}`,
             appliedCoupon
@@ -638,12 +671,12 @@ export function BookingForm({
 
   const fieldLabel: Record<FieldKey, string> = {
     pickupLocationId: t("pickupLocation"),
-    branchId: t("branch"),
+    deliveryAddress: t("deliveryAddress"),
     pickupDate: t("pickupDate"),
     pickupTime: t("pickupTime"),
     returnDate: t("returnDate"),
     returnTime: t("returnTime"),
-    terms: "Terms & Conditions",
+    terms: t("termsLink"),
   };
   const shownErrors = FIELD_ORDER.filter((f) => liveErrors[f]);
   const activePackageInfo = getPackageInfo(selectedPackage);
@@ -654,13 +687,27 @@ export function BookingForm({
     appliedCoupon && baseAmountInr !== null && baseAmountInr > 0
       ? calculateDiscountPreview(baseAmountInr, appliedCoupon.discountPercentage)
       : null;
-  const totalDisplayAmount = discountPreview
-    ? formatInr(discountPreview.finalAmount, locale)
+  const rentalAfterDiscount = discountPreview
+    ? discountPreview.finalAmount
     : baseAmountInr !== null
-      ? formatInr(baseAmountInr, locale)
+      ? baseAmountInr
+      : null;
+  const totalWithDelivery =
+    rentalAfterDiscount !== null
+      ? rentalAfterDiscount + doorstepFeeInr
+      : doorstepFeeInr > 0
+        ? doorstepFeeInr
+        : null;
+  const totalDisplayAmount =
+    totalWithDelivery !== null
+      ? rentalAfterDiscount === null && doorstepFeeInr > 0
+        ? `${tc("priceOnRequest")} + ${formatInr(doorstepFeeInr, locale)}`
+        : formatInr(totalWithDelivery, locale)
       : tc("priceOnRequest");
   const originalDisplayAmount =
-    discountPreview && baseAmountInr !== null ? formatInr(baseAmountInr, locale) : null;
+    discountPreview && baseAmountInr !== null
+      ? formatInr(baseAmountInr + doorstepFeeInr, locale)
+      : null;
 
   const sliderImages =
     selectedCarOption?.images && selectedCarOption.images.length > 0
@@ -701,13 +748,12 @@ export function BookingForm({
                 role="status"
                 className="mt-4 rounded-control border border-line bg-muted p-3 text-sm text-ink"
               >
-                Your enquiry has been recorded (reference {enquiryId}). This is not a confirmed
-                booking; Zippy will follow up to confirm availability.{" "}
+                {t("recordedEnquiryPrefix", { id: enquiryId })}{" "}
                 <Link
                   href="/account/bookings"
                   className="font-semibold text-accent-ink underline underline-offset-4 hover:text-ink"
                 >
-                  View in My Bookings
+                  {t("viewMyBookings")}
                 </Link>
               </p>
             ) : null}
@@ -746,11 +792,13 @@ export function BookingForm({
                           }`}
                           aria-hidden="true"
                         />
-                        {selectedCarOption.isAvailable ? "AVAILABLE NOW" : "NOT AVAILABLE"}
+                        {selectedCarOption.isAvailable
+                          ? t("availableNowBadge")
+                          : t("notAvailableBadge")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-accent-ink">
-                        ZIPPY FLEET
+                        {t("zippyFleetBadge")}
                       </span>
                     )}
                     <span className="text-xs font-semibold tracking-[0.12em] uppercase text-ink-3">
@@ -758,7 +806,7 @@ export function BookingForm({
                     </span>
                   </div>
                   <h2 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight uppercase text-ink">
-                    {selectedCarOption?.displayName ?? selectedCarOption?.label ?? "Choose Your Ride"}
+                    {selectedCarOption?.displayName ?? selectedCarOption?.label ?? t("chooseYourRide")}
                   </h2>
                 </div>
 
@@ -827,9 +875,7 @@ export function BookingForm({
                     {sliderImages.length > 0 ? (
                       <div className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-white backdrop-blur-sm border border-white/10">
                         <Images className="size-3.5 text-accent" aria-hidden />
-                        <span>
-                          {sliderImages.length} {sliderImages.length === 1 ? "PHOTO" : "PHOTOS"}
-                        </span>
+                        <span>{t("photoCount", { count: sliderImages.length })}</span>
                       </div>
                     ) : null}
                   </div>
@@ -840,35 +886,59 @@ export function BookingForm({
                   <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
                     <Users className="size-4 text-accent-ink mb-2" aria-hidden />
                     <p className="font-semibold text-sm text-ink truncate">
-                      {selectedCarOption?.specs?.seats ?? "5–7 Seats"}
+                      {selectedCarOption?.specs?.seats
+                        ? (() => {
+                            const n = parseInt(selectedCarOption.specs.seats, 10);
+                            return Number.isFinite(n)
+                              ? tSpecs("seatsValue", { count: n })
+                              : selectedCarOption.specs.seats;
+                          })()
+                        : tSpecs("seatsValue", { count: 5 })}
                     </p>
                     <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
-                      Capacity
+                      {t("capacityLabel")}
                     </p>
                   </div>
                   <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
                     <Gauge className="size-4 text-accent-ink mb-2" aria-hidden />
                     <p className="font-semibold text-sm text-ink truncate">
-                      {selectedCarOption?.specs?.transmission ?? "Manual"}
+                      {(() => {
+                        const raw = selectedCarOption?.specs?.transmission?.toLowerCase();
+                        if (raw === "manual" || raw === "automatic") {
+                          return tSpecs(`transmissions.${raw}` as "transmissions.manual");
+                        }
+                        return selectedCarOption?.specs?.transmission ?? tSpecs("transmissions.manual");
+                      })()}
                     </p>
                     <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
-                      Transmission
+                      {t("transmissionLabel")}
                     </p>
                   </div>
                   <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
                     <Fuel className="size-4 text-accent-ink mb-2" aria-hidden />
                     <p className="font-semibold text-sm text-ink truncate">
-                      {selectedCarOption?.specs?.fuel ?? "Petrol / CNG"}
+                      {(() => {
+                        const raw = selectedCarOption?.specs?.fuel?.toLowerCase();
+                        if (
+                          raw === "petrol" ||
+                          raw === "diesel" ||
+                          raw === "cng" ||
+                          raw === "petrol-cng"
+                        ) {
+                          return tSpecs(`fuels.${raw}` as "fuels.petrol");
+                        }
+                        return selectedCarOption?.specs?.fuel ?? tSpecs("fuels.petrol-cng");
+                      })()}
                     </p>
                     <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
-                      Fuel
+                      {t("fuelLabel")}
                     </p>
                   </div>
                   <div className="rounded-card border border-line bg-raised p-3.5 shadow-xs">
                     <ShieldCheck className="size-4 text-accent-ink mb-2" aria-hidden />
-                    <p className="font-semibold text-sm text-ink truncate">Insured</p>
+                    <p className="font-semibold text-sm text-ink truncate">{t("insuredValue")}</p>
                     <p className="mt-0.5 text-[10px] font-bold tracking-wider uppercase text-ink-3">
-                      Safety
+                      {t("safetyLabel")}
                     </p>
                   </div>
                 </div>
@@ -876,44 +946,75 @@ export function BookingForm({
                 {/* About This Vehicle Card */}
                 <div className="rounded-card border border-line bg-raised p-5 sm:p-6 shadow-xs space-y-4">
                   <p className="text-xs font-bold tracking-[0.12em] uppercase text-accent-ink">
-                    About This Vehicle
+                    {t("aboutThisVehicle")}
                   </p>
                   <p className="text-sm leading-relaxed text-ink-2">
-                    {selectedCarOption?.description ??
-                      "Well-maintained Maruti Suzuki fleet kept clean, sanitized, and ready for self-drive journeys across Pune and outstation routes."}
+                    {selectedCarOption?.description ?? t("defaultVehicleDesc")}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-line text-xs font-semibold tracking-wide uppercase text-ink">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
-                      <span>{selectedCarOption?.specs?.seats ?? "5–7 Seats"}</span>
+                      <span>
+                        {selectedCarOption?.specs?.seats
+                          ? (() => {
+                              const n = parseInt(selectedCarOption.specs.seats, 10);
+                              return Number.isFinite(n)
+                                ? tSpecs("seatsValue", { count: n })
+                                : selectedCarOption.specs.seats;
+                            })()
+                          : tSpecs("seatsValue", { count: 5 })}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
-                      <span>{selectedCarOption?.specs?.transmission ?? "Manual"}</span>
+                      <span>
+                        {(() => {
+                          const raw = selectedCarOption?.specs?.transmission?.toLowerCase();
+                          if (raw === "manual" || raw === "automatic") {
+                            return tSpecs(`transmissions.${raw}` as "transmissions.manual");
+                          }
+                          return (
+                            selectedCarOption?.specs?.transmission ?? tSpecs("transmissions.manual")
+                          );
+                        })()}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
-                      <span>{selectedCarOption?.specs?.fuel ?? "Petrol + CNG"}</span>
+                      <span>
+                        {(() => {
+                          const raw = selectedCarOption?.specs?.fuel?.toLowerCase();
+                          if (
+                            raw === "petrol" ||
+                            raw === "diesel" ||
+                            raw === "cng" ||
+                            raw === "petrol-cng"
+                          ) {
+                            return tSpecs(`fuels.${raw}` as "fuels.petrol");
+                          }
+                          return selectedCarOption?.specs?.fuel ?? tSpecs("fuels.petrol-cng");
+                        })()}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
                       <span>
                         {activePackageInfo?.limitKm != null
-                          ? `${activePackageInfo.limitKm} km included`
-                          : "Flexible km plans"}
+                          ? t("kmIncludedBadge", { km: activePackageInfo.limitKm })
+                          : t("flexibleKmBadge")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
                       <span>
                         {activePackageInfo?.extraKmChargeInr != null
-                          ? `Extra km ₹${activePackageInfo.extraKmChargeInr}/km`
-                          : "Transparent extra km rates"}
+                          ? t("extraKmBadge", { rate: activePackageInfo.extraKmChargeInr })
+                          : t("transparentKmBadge")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="size-4 text-accent-ink shrink-0" aria-hidden />
-                      <span>Fully insured &amp; sanitized</span>
+                      <span>{t("insuredSanitizedBadge")}</span>
                     </div>
                   </div>
                 </div>
@@ -935,14 +1036,14 @@ export function BookingForm({
               {showCarPreview ? (
                 <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
                   <p className="font-display text-lg font-extrabold tracking-wide uppercase text-ink">
-                    Booking
+                    {t("bookingHeader")}
                   </p>
                   <div className="text-right">
                     <p className="font-display text-xl sm:text-2xl font-extrabold text-accent-ink tabular-nums">
                       {baseAmountInr !== null ? formatInr(baseAmountInr, locale) : tc("priceOnRequest")}
                     </p>
                     <p className="text-[10px] font-bold tracking-[0.12em] uppercase text-ink-3">
-                      {selectedPackage === "12-hour" ? "12-Hour Package" : "24-Hour Package"}
+                      {selectedPackage === "12-hour" ? t("package12Hour") : t("package24Hour")}
                     </p>
                   </div>
                 </div>
@@ -983,11 +1084,9 @@ export function BookingForm({
                 className="rounded-card border border-line bg-muted/40 p-4 space-y-3"
               >
                 <div>
-                  <p className="text-sm font-semibold text-ink">
-                    Sign in to save your booking (optional)
-                  </p>
+                  <p className="text-sm font-semibold text-ink">{t("signInBannerTitle")}</p>
                   <p className="mt-0.5 text-xs text-ink-2 leading-relaxed">
-                    Book directly via WhatsApp, or sign in to save bookings to your account.
+                    {t("signInBannerDesc")}
                   </p>
                 </div>
                 <div className="grid gap-2">
@@ -1016,20 +1115,20 @@ export function BookingForm({
                         d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
                       />
                     </svg>
-                    <span>{authLoading ? "Connecting…" : "Continue with Google"}</span>
+                    <span>{authLoading ? t("connecting") : t("continueWithGoogle")}</span>
                   </button>
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href={`/signup?next=${encodeURIComponent(bookNextPath)}`}
                       className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-control bg-accent px-3 text-xs sm:text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
                     >
-                      Create Account
+                      {t("createAccount")}
                     </Link>
                     <Link
                       href={`/login?next=${encodeURIComponent(bookNextPath)}`}
                       className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-control border border-line bg-canvas px-3 text-xs sm:text-sm font-semibold text-ink hover:border-line-strong hover:bg-muted transition-colors"
                     >
-                      Sign in
+                      {t("signIn")}
                     </Link>
                   </div>
                 </div>
@@ -1041,7 +1140,7 @@ export function BookingForm({
               </div>
             ) : userEmail ? (
               <p className="text-xs text-ink-2">
-                Signed in as <span className="font-semibold text-ink">{userEmail}</span>
+                {t("signedInAs")} <span className="font-semibold text-ink">{userEmail}</span>
               </p>
             ) : null}
 
@@ -1072,34 +1171,100 @@ export function BookingForm({
                 </p>
               </div>
 
-              <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
-                <label
-                  htmlFor="booking-pickupLocationId"
-                  className="text-sm font-semibold text-ink"
+              {deliveryMode === "self-pickup" ? (
+                <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
+                  <label
+                    htmlFor="booking-pickupLocationId"
+                    className="text-sm font-semibold text-ink"
+                  >
+                    {t("pickupLocation")}
+                  </label>
+                  <select
+                    id="booking-pickupLocationId"
+                    value={pickupLocationId}
+                    onChange={(e) => setPickupLocationId(e.target.value)}
+                    aria-invalid={liveErrors.pickupLocationId ? true : undefined}
+                    aria-describedby={
+                      liveErrors.pickupLocationId ? "booking-pickupLocationId-error" : undefined
+                    }
+                    className={fieldControlClass(Boolean(liveErrors.pickupLocationId))}
+                  >
+                    <option value="">{t("pickupLocationPlaceholder")}</option>
+                    {selfPickupLocations.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.name}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError
+                    id="booking-pickupLocationId-error"
+                    message={liveErrors.pickupLocationId}
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
+                  <label
+                    htmlFor="booking-deliveryAddress"
+                    className="text-sm font-semibold text-ink"
+                  >
+                    {t("deliveryAddress")}
+                  </label>
+                  <input
+                    id="booking-deliveryAddress"
+                    type="text"
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder={t("deliveryAddressPlaceholder")}
+                    aria-invalid={liveErrors.deliveryAddress ? true : undefined}
+                    aria-describedby={
+                      liveErrors.deliveryAddress ? "booking-deliveryAddress-error" : undefined
+                    }
+                    className={fieldControlClass(Boolean(liveErrors.deliveryAddress))}
+                  />
+                  <FieldError
+                    id="booking-deliveryAddress-error"
+                    message={liveErrors.deliveryAddress}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Delivery / Pickup Mode Selector (Self Pickup ₹0 vs Doorstep Delivery ₹200 one side) */}
+            <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
+              <label className="text-sm font-semibold text-ink">{t("deliveryOptionLabel")}</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMode("self-pickup")}
+                  aria-pressed={deliveryMode === "self-pickup"}
+                  data-testid="delivery-self-pickup"
+                  className={cn(
+                    "flex flex-col items-start rounded-card border p-3.5 text-left transition-all",
+                    deliveryMode === "self-pickup"
+                      ? "border-accent bg-accent/10 shadow-xs"
+                      : "border-line bg-canvas hover:border-line-strong",
+                  )}
                 >
-                  {t("pickupLocation")}
-                </label>
-                <select
-                  id="booking-pickupLocationId"
-                  value={pickupLocationId}
-                  onChange={(e) => setPickupLocationId(e.target.value)}
-                  aria-invalid={liveErrors.pickupLocationId ? true : undefined}
-                  aria-describedby={
-                    liveErrors.pickupLocationId ? "booking-pickupLocationId-error" : undefined
-                  }
-                  className={fieldControlClass(Boolean(liveErrors.pickupLocationId))}
+                  <span className="text-sm font-bold text-ink">{t("selfPickupTitle")}</span>
+                  <span className="mt-0.5 text-xs text-ink-2">{t("selfPickupDesc")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeliveryMode("doorstep")}
+                  aria-pressed={deliveryMode === "doorstep"}
+                  data-testid="delivery-doorstep"
+                  className={cn(
+                    "flex flex-col items-start rounded-card border p-3.5 text-left transition-all",
+                    deliveryMode === "doorstep"
+                      ? "border-accent bg-accent/10 shadow-xs"
+                      : "border-line bg-canvas hover:border-line-strong",
+                  )}
                 >
-                  <option value="">{t("pickupLocationPlaceholder")}</option>
-                  {pickupLocations.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-                <FieldError
-                  id="booking-pickupLocationId-error"
-                  message={liveErrors.pickupLocationId}
-                />
+                  <span className="text-sm font-bold text-ink">{t("doorstepTitle")}</span>
+                  <span className="mt-0.5 text-xs font-semibold text-accent-ink">
+                    +{formatInr(DOORSTEP_DELIVERY_FEE_INR, locale)} · {t("doorstepDesc")}
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -1135,7 +1300,7 @@ export function BookingForm({
                   {t("package24Hour")}
                   {!has24HourPricing && (
                     <span className="ml-1.5 text-xs font-normal opacity-75 block sm:inline">
-                      — Coming soon
+                      — {t("comingSoon")}
                     </span>
                   )}
                 </button>
@@ -1143,39 +1308,6 @@ export function BookingForm({
               <p className="text-xs leading-relaxed text-ink-3">
                 {selectedPackage === "12-hour" ? t("package12HourHint") : t("package24HourHint")}
               </p>
-            </div>
-
-            <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
-              {branches.length ? (
-                <>
-                  <label htmlFor="booking-branchId" className="text-sm font-semibold text-ink">
-                    {t("branch")}
-                  </label>
-                  <select
-                    id="booking-branchId"
-                    value={branchId}
-                    onChange={(e) => setBranchId(e.target.value as BranchId)}
-                    aria-invalid={liveErrors.branchId ? true : undefined}
-                    aria-describedby={liveErrors.branchId ? "booking-branchId-error" : undefined}
-                    className={fieldControlClass(Boolean(liveErrors.branchId))}
-                  >
-                    <option value="">{t("branchPlaceholder")}</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.pending ? `${b.name} (${tc("pendingBadge")})` : b.name}
-                      </option>
-                    ))}
-                  </select>
-                  <FieldError id="booking-branchId-error" message={liveErrors.branchId} />
-                </>
-              ) : (
-                <>
-                  <span className="text-sm font-semibold text-ink">{t("branch")}</span>
-                  <p className="rounded-control border border-line bg-muted p-3.5 text-sm leading-relaxed text-ink-2">
-                    {t("branchesPendingNotice")}
-                  </p>
-                </>
-              )}
             </div>
 
             <fieldset className="grid gap-5 sm:grid-cols-2 w-full max-w-full overflow-hidden">
@@ -1302,14 +1434,14 @@ export function BookingForm({
                     </dd>
                   </div>
                 )}
-                {rentalSummary.branchName && (
+                {deliveryMode === "doorstep" && deliveryAddress.trim() ? (
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4">
-                    <dt className="text-ink-2 mb-1 sm:mb-0">{t("branch")}</dt>
+                    <dt className="text-ink-2 mb-1 sm:mb-0">{t("deliveryAddress")}</dt>
                     <dd className="font-medium text-ink sm:text-right break-words">
-                      {rentalSummary.branchName}
+                      {deliveryAddress.trim()}
                     </dd>
                   </div>
-                )}
+                ) : null}
                 {rentalSummary.pickupDate && (
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4">
                     <dt className="text-ink-2 mb-1 sm:mb-0">{t("pickupDate")}</dt>
@@ -1387,7 +1519,7 @@ export function BookingForm({
                   className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3"
                 >
                   <Tag className="size-3.5 text-accent-ink" aria-hidden />
-                  <span>Coupon Code</span>
+                  <span>{t("couponCodeLabel")}</span>
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -1401,7 +1533,7 @@ export function BookingForm({
                         handleApplyCoupon();
                       }
                     }}
-                    placeholder="Enter coupon code"
+                    placeholder={t("couponPlaceholder")}
                     className="min-h-11 flex-1 rounded-control border border-line bg-raised px-3.5 text-sm font-semibold uppercase tracking-wider text-ink placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-3 focus:border-accent focus:outline-none"
                   />
                   {appliedCoupon ? (
@@ -1412,7 +1544,7 @@ export function BookingForm({
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-raised px-3.5 text-xs font-bold uppercase tracking-wide text-ink hover:bg-muted transition-colors"
                     >
                       <X className="size-3.5" aria-hidden />
-                      <span>Remove</span>
+                      <span>{t("remove")}</span>
                     </button>
                   ) : (
                     <button
@@ -1421,7 +1553,7 @@ export function BookingForm({
                       data-testid="coupon-apply"
                       className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent px-4 text-xs sm:text-sm font-bold uppercase tracking-wide text-on-accent hover:bg-accent-hover transition-colors"
                     >
-                      Apply
+                      {t("apply")}
                     </button>
                   )}
                 </div>
@@ -1441,10 +1573,21 @@ export function BookingForm({
 
               {/* Total Amount */}
               <div className="space-y-2 rounded-control border border-line bg-muted/40 px-4 py-3.5">
+                {doorstepFeeInr > 0 ? (
+                  <div className="flex items-center justify-between text-xs font-medium text-ink-2">
+                    <span>{t("doorstepFeeSummary")}</span>
+                    <span className="tabular-nums font-semibold text-ink">
+                      +{formatInr(doorstepFeeInr, locale)}
+                    </span>
+                  </div>
+                ) : null}
                 {discountPreview ? (
                   <div className="flex items-center justify-between text-xs font-medium text-success">
                     <span>
-                      Coupon Discount ({appliedCoupon?.code} · {discountPreview.discountPercentage}% OFF)
+                      {t("couponDiscountLine", {
+                        code: appliedCoupon?.code ?? "",
+                        percent: discountPreview.discountPercentage,
+                      })}
                     </span>
                     <span className="tabular-nums">
                       -{formatInr(discountPreview.discountAmount, locale)}
@@ -1453,7 +1596,7 @@ export function BookingForm({
                 ) : null}
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-xs font-bold tracking-[0.1em] uppercase text-accent-ink">
-                    Total Amount
+                    {t("totalAmount")}
                   </span>
                   <div className="flex items-baseline gap-2">
                     {originalDisplayAmount ? (
@@ -1474,7 +1617,7 @@ export function BookingForm({
               {/* Security Deposit */}
               <div className="space-y-2">
                 <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3">
-                  Security Deposit
+                  {t("securityDeposit")}
                 </p>
                 <div className="grid grid-cols-2 gap-2 rounded-control border border-line bg-muted/40 p-1">
                   <button
@@ -1488,7 +1631,7 @@ export function BookingForm({
                         : "text-ink-2 hover:text-ink",
                     )}
                   >
-                    Cash Deposit
+                    {t("cashDeposit")}
                   </button>
                   <button
                     type="button"
@@ -1501,20 +1644,18 @@ export function BookingForm({
                         : "text-ink-2 hover:text-ink",
                     )}
                   >
-                    Bike
+                    {t("bikeDeposit")}
                   </button>
                 </div>
                 {securityDeposit === "bike" ? (
-                  <p className="text-xs font-medium text-accent-ink">
-                    Deposit amount waived. You will provide a bike as security instead.
-                  </p>
+                  <p className="text-xs font-medium text-accent-ink">{t("bikeDepositNote")}</p>
                 ) : null}
               </div>
 
               {/* Payment Method */}
               <div className="space-y-2.5">
                 <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-ink-3">
-                  Payment Method
+                  {t("paymentMethod")}
                 </p>
                 <div className="grid grid-cols-2 gap-2 rounded-control border border-line bg-muted/40 p-1">
                   <button
@@ -1528,7 +1669,7 @@ export function BookingForm({
                         : "text-ink-2 hover:text-ink",
                     )}
                   >
-                    Cash
+                    {t("cash")}
                   </button>
                   <button
                     type="button"
@@ -1541,7 +1682,7 @@ export function BookingForm({
                         : "text-ink-2 hover:text-ink",
                     )}
                   >
-                    UPI
+                    {t("upi")}
                   </button>
                 </div>
 
@@ -1552,10 +1693,10 @@ export function BookingForm({
                   >
                     <div>
                       <p className="text-sm font-bold text-accent-ink">
-                        Pay ₹{BOOKING_AMOUNT_INR} as booking amount
+                        {t("payBookingAmount", { amount: BOOKING_AMOUNT_INR })}
                       </p>
                       <p className="mt-0.5 text-[11px] font-semibold tracking-wider uppercase text-ink-3">
-                        Remaining at pickup
+                        {t("remainingAtPickup")}
                       </p>
                     </div>
 
@@ -1564,7 +1705,7 @@ export function BookingForm({
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={upiQrDataUrl}
-                          alt={`UPI QR code to pay ₹${BOOKING_AMOUNT_INR} booking amount`}
+                          alt={t("payBookingAmount", { amount: BOOKING_AMOUNT_INR })}
                           width={160}
                           height={160}
                           className="size-40"
@@ -1577,7 +1718,7 @@ export function BookingForm({
                         href={UPI_URL}
                         className="inline-flex min-h-11 w-full items-center justify-center rounded-control bg-accent px-4 text-xs sm:text-sm font-bold tracking-wide uppercase text-on-accent hover:bg-accent-hover transition-colors"
                       >
-                        Pay with UPI
+                        {t("payWithUpi")}
                       </a>
                       <button
                         type="button"
@@ -1592,8 +1733,8 @@ export function BookingForm({
                       >
                         {paidBookingAmount ? <Check aria-hidden className="size-4" /> : null}
                         {paidBookingAmount
-                          ? `I've paid ₹${BOOKING_AMOUNT_INR} ✓`
-                          : `I've paid ₹${BOOKING_AMOUNT_INR}`}
+                          ? t("paidBookingDone", { amount: BOOKING_AMOUNT_INR })
+                          : t("paidBookingConfirm", { amount: BOOKING_AMOUNT_INR })}
                       </button>
                     </div>
                   </div>
@@ -1612,13 +1753,13 @@ export function BookingForm({
                     className="mt-0.5 size-4 shrink-0 rounded border-line-strong accent-accent"
                   />
                   <span>
-                    Accept{" "}
+                    {t("acceptTermsPrefix")}{" "}
                     <Link
                       href="/terms-and-conditions"
                       target="_blank"
                       className="text-accent-ink underline underline-offset-2 hover:text-ink"
                     >
-                      Terms &amp; Conditions
+                      {t("termsLink")}
                     </Link>
                   </span>
                 </label>
@@ -1634,7 +1775,7 @@ export function BookingForm({
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-control bg-[#25D366] px-5 text-sm font-bold tracking-wider uppercase text-white shadow-sm transition-all hover:bg-[#20bd5a] active:scale-[0.99]"
                 >
                   <WhatsAppIcon className="size-5 shrink-0" />
-                  <span>Book Through WhatsApp</span>
+                  <span>{t("bookThroughWhatsApp")}</span>
                 </button>
 
                 <button
@@ -1644,7 +1785,7 @@ export function BookingForm({
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent px-5 text-sm font-bold tracking-wider uppercase text-on-accent shadow-sm transition-all hover:bg-accent-hover active:scale-[0.99] disabled:opacity-60"
                   data-testid="booking-submit"
                 >
-                  <span>{submitting ? "Confirming…" : "Confirm Booking"}</span>
+                  <span>{submitting ? t("confirming") : t("submit")}</span>
                   <ArrowRight aria-hidden className="size-4" />
                 </button>
               </div>
@@ -1657,10 +1798,10 @@ export function BookingForm({
               </div>
               <div>
                 <p className="text-xs font-bold tracking-wider uppercase text-ink">
-                  Secure Booking
+                  {t("secureBookingTitle")}
                 </p>
                 <p className="text-[11px] font-medium tracking-wide uppercase text-ink-3">
-                  Your ride is fully insured and sanitized.
+                  {t("secureBookingDesc")}
                 </p>
               </div>
             </div>

@@ -14,12 +14,13 @@ export const headerNavigation = [
   { key: "locations", href: "/locations" },
   { key: "faq", href: "/faq" },
   { key: "contact", href: "/contact" },
+  { key: "support", href: "/support" },
 ] as const;
 
 export type HeaderNavKey = (typeof headerNavigation)[number]["key"];
 
 /**
- * Mobile drawer navigation. Includes the 6 primary destinations plus secondary About link.
+ * Mobile drawer navigation. Includes the primary destinations plus secondary About link.
  */
 export const mobileNavigation = [
   { key: "cars", href: "/cars" },
@@ -28,6 +29,7 @@ export const mobileNavigation = [
   { key: "locations", href: "/locations" },
   { key: "faq", href: "/faq" },
   { key: "contact", href: "/contact" },
+  { key: "support", href: "/support" },
   { key: "about", href: "/about" },
 ] as const;
 

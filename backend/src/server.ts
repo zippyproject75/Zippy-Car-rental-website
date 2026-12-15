@@ -25,7 +25,30 @@ const enquirySchema = z.object({
   pickupAt: z.string().datetime(),
   returnAt: z.string().datetime(),
   customerName: z.string().trim().max(100).optional(),
-  customerNote: z.string().trim().max(300).optional(),
+  customerNote: z.string().trim().max(500).optional(),
+}).strict();
+const grievanceSchema = z.object({
+  customerName: z.string().trim().min(2).max(100),
+  contactPhone: z.string().trim().min(7).max(20),
+  contactEmail: z.string().trim().email().max(254).optional().or(z.literal("")),
+  bookingReference: z.string().trim().max(100).optional().or(z.literal("")),
+  category: z.string().trim().min(2).max(80),
+  subject: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(10).max(2000),
+}).strict();
+const feedbackSchema = z.object({
+  customerName: z.string().trim().min(2).max(100),
+  contactPhone: z.string().trim().max(20).optional().or(z.literal("")),
+  vehicleSlug: z.string().trim().max(100).optional().or(z.literal("")),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(5).max(1200),
+}).strict();
+const towingSchema = z.object({
+  serviceType: z.string().trim().min(2).max(100),
+  vehicleDetails: z.string().trim().min(2).max(160),
+  pickupLocation: z.string().trim().min(3).max(240),
+  contactPhone: z.string().trim().min(7).max(20),
+  notes: z.string().trim().max(1000).optional().or(z.literal("")),
 }).strict();
 const customerRegistrationSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -307,6 +330,138 @@ export function createServer(): FastifyInstance {
         createdAt: new Date(coupon.createdAt).toISOString(),
         updatedAt: new Date(coupon.updatedAt).toISOString(),
       },
+    });
+  });
+
+  app.post("/api/public/grievances", async (request, reply) => {
+    const body = requiredBody(request, reply, grievanceSchema);
+    if (!body) return;
+    const meta = requestMetadata(request);
+    const limited = await enforceRateLimits("public-grievance", "", meta.clientAddress, [
+      { scope: "grievance-ip", limit: 10, windowSeconds: 900 },
+    ]);
+    if (!limited.allowed) {
+      return reply
+        .header("Retry-After", String(limited.retryAfterSeconds ?? 900))
+        .code(429)
+        .send({ error: "Too many submissions. Please wait a few minutes before trying again." });
+    }
+    const referenceCode = `ZPY-GRV-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+    const [created] = await getDatabase()`
+      INSERT INTO grievances (
+        reference_code, customer_name, contact_phone, contact_email,
+        booking_reference, category, subject, description
+      ) VALUES (
+        ${referenceCode},
+        ${body.customerName},
+        ${body.contactPhone},
+        ${body.contactEmail || null},
+        ${body.bookingReference || null},
+        ${body.category},
+        ${body.subject},
+        ${body.description}
+      )
+      RETURNING id, reference_code AS "referenceCode", status, created_at AS "createdAt"
+    `;
+    return reply.code(201).send({
+      grievance: created
+        ? {
+            ...created,
+            createdAt: new Date(created.createdAt).toISOString(),
+          }
+        : null,
+    });
+  });
+
+  app.get("/api/public/feedback", async (_request, reply) => {
+    const items = await getDatabase()`
+      SELECT id, customer_name AS "customerName", vehicle_slug AS "vehicleSlug",
+        rating, comment, created_at AS "createdAt"
+      FROM customer_feedback
+      WHERE is_published = true
+      ORDER BY created_at DESC
+      LIMIT 20
+    `;
+    return reply.send({
+      feedback: items.map((item) => ({
+        ...item,
+        rating: Number(item.rating),
+        createdAt: new Date(item.createdAt).toISOString(),
+      })),
+    });
+  });
+
+  app.post("/api/public/feedback", async (request, reply) => {
+    const body = requiredBody(request, reply, feedbackSchema);
+    if (!body) return;
+    const meta = requestMetadata(request);
+    const limited = await enforceRateLimits("public-feedback", "", meta.clientAddress, [
+      { scope: "feedback-ip", limit: 10, windowSeconds: 900 },
+    ]);
+    if (!limited.allowed) {
+      return reply
+        .header("Retry-After", String(limited.retryAfterSeconds ?? 900))
+        .code(429)
+        .send({ error: "Too many feedback submissions. Please try again shortly." });
+    }
+    const [created] = await getDatabase()`
+      INSERT INTO customer_feedback (
+        customer_name, contact_phone, vehicle_slug, rating, comment
+      ) VALUES (
+        ${body.customerName},
+        ${body.contactPhone || null},
+        ${body.vehicleSlug || null},
+        ${body.rating},
+        ${body.comment}
+      )
+      RETURNING id, customer_name AS "customerName", vehicle_slug AS "vehicleSlug",
+        rating, comment, created_at AS "createdAt"
+    `;
+    return reply.code(201).send({
+      feedback: created
+        ? {
+            ...created,
+            rating: Number(created.rating),
+            createdAt: new Date(created.createdAt).toISOString(),
+          }
+        : null,
+    });
+  });
+
+  app.post("/api/public/towing", async (request, reply) => {
+    const body = requiredBody(request, reply, towingSchema);
+    if (!body) return;
+    const meta = requestMetadata(request);
+    const limited = await enforceRateLimits("public-towing", "", meta.clientAddress, [
+      { scope: "towing-ip", limit: 10, windowSeconds: 900 },
+    ]);
+    if (!limited.allowed) {
+      return reply
+        .header("Retry-After", String(limited.retryAfterSeconds ?? 900))
+        .code(429)
+        .send({ error: "Too many towing requests. Please call our helpline directly." });
+    }
+    const referenceCode = `ZPY-TOW-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+    const [created] = await getDatabase()`
+      INSERT INTO towing_requests (
+        reference_code, service_type, vehicle_details, pickup_location, contact_phone, notes
+      ) VALUES (
+        ${referenceCode},
+        ${body.serviceType},
+        ${body.vehicleDetails},
+        ${body.pickupLocation},
+        ${body.contactPhone},
+        ${body.notes || ""}
+      )
+      RETURNING id, reference_code AS "referenceCode", status, created_at AS "createdAt"
+    `;
+    return reply.code(201).send({
+      towing: created
+        ? {
+            ...created,
+            createdAt: new Date(created.createdAt).toISOString(),
+          }
+        : null,
     });
   });
 
