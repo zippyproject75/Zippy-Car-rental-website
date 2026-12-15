@@ -15,7 +15,8 @@
     "opensInNewTab": "(opens in a new tab)",
     "close": "Close",
     "breadcrumb": "Breadcrumb",
-    "home": "Home"
+    "home": "Home",
+    "locationPune": "पुणे"
   },
   "Meta": {
     "homeTitle": "पुणे में सेल्फ-ड्राइव कार किराया | Zippy Car Rental",
@@ -44,7 +45,9 @@
     "branchDescription": "{branch}, पुणे {postalCode} पर सेल्फ-ड्राइव कार पिकअप। Zippy Car Rental से Fronx, Brezza, Baleno, Ertiga या XL6 के लिए पूछताछ करें।",
     "calculatorTitle": "पुणे कार किराया कैलकुलेटर",
     "calculatorDescription": "Zippy Car Rental के साथ पुणे में सेल्फ-ड्राइव कार किराये की अनुमानित लागत देखें। वाहन और अवधि चुनकर तुरंत किराया विवरण प्राप्त करें।",
-    "getDirections": "दिशा प्राप्त करें"
+    "getDirections": "दिशा प्राप्त करें",
+    "supportTitle": "सहायता केंद्र",
+    "supportDescription": "अपने किराये में मदद प्राप्त करें। शिकायत, प्रतिक्रिया या टोइंग सहायता का अनुरोध करें।"
   },
   "Nav": {
     "home": "होम",
@@ -67,7 +70,171 @@
     "myProfile": "मेरी प्रोफ़ाइल",
     "myBookings": "मेरी बुकिंग",
     "signIn": "साइन इन",
-    "logout": "लॉग आउट"
+    "logout": "लॉग आउट",
+    "adminDashboard": "एडमिन डैशबोर्ड",
+    "admin": "एडमिन",
+    "support": "सहायता"
+  },
+  "CinematicCta": {
+    "eyebrow": "सवार के लिए तैयार?",
+    "titleLead": "अपना सेल्फ-ड्राइव",
+    "titleAccent": "कार किराया आज ही बुक करें",
+    "description": "हमारी अच्छी तरह से बनाए रखे गए मारुति सुजुकी कारों में से चुनें। लचीले किराया विकल्प, पारदर्शी मूल्य निर्धारण, और डोरस्टेप डिलीवरी उपलब्ध।",
+    "bookNow": "बुक करें",
+    "searchCars": "कार खोजें",
+    "disclaimer": "वेबसाइट पूछताछ केवल अनुरोध हैं। Zippy अंतिम मूल्य और उपलब्धता की पुष्टि करता है।"
+  },
+  "SearchBar": {
+    "loadingCalendar": "कैलेंडर लोड हो रहा है...",
+    "selectDateTitle": "तारीख चुनें",
+    "nextMonth": "अगला महीना",
+    "previousMonth": "पिछला महीना",
+    "today": "आज",
+    "selectedDay": "चयनित",
+    "chooseLocationErr": "कृपया स्थान चुनें",
+    "required": "यह आवश्यक है",
+    "pickupInPast": "पिकअप भूतकाल में नहीं हो सकता",
+    "pickupTooSoon": "पिकअप बहुत जल्द है",
+    "returnNotAfterPickup": "रिटर्न पिकअप के बाद होना चाहिए",
+    "durationTooShort": "अवधि बहुत कम है",
+    "invalidValue": "अमान्य मान",
+    "locations": {
+      "undri": "उंड्री शाखा",
+      "doorstep-delivery": "डोरस्टेप डिलीवरी"
+    },
+    "sectionLabel": "स्थान चुनें",
+    "chooseLocation": "पिकअप स्थान चुनें",
+    "selected": "चयनित",
+    "pickupDateTime": "पिकअप तारीख और समय",
+    "time": "समय",
+    "dropDateTime": "ड्रॉप-ऑफ तारीख और समय",
+    "findCars": "उपलब्ध कारें खोजें",
+    "chooseDate": "तारीख चुनें",
+    "pickupLocation": "पिकअप स्थान"
+  },
+  "Support": {
+    "title": "सहायता केंद्र",
+    "intro": "अपने किराये में मदद प्राप्त करें। शिकायत, प्रतिक्रिया या टोइंग सहायता का अनुरोध करें।",
+    "tabs": {
+      "grievance": "शिकायत",
+      "feedback": "प्रतिक्रिया",
+      "towing": "टोइंग सेवा"
+    },
+    "grievance": {
+      "heading": "शिकायत दर्ज करें",
+      "subtitle": "हम आपकी चिंताओं को गंभीर लेते हैं। कृपया नीचे विवरण प्रदान करें।",
+      "successTitle": "शिकायत दर्ज हो गया",
+      "successBody": "आपकी शिकायत दर्ज कर ली गई है। हम 24-48 घंटों के भीतर समीक्षा कर और जवाब देंगे।",
+      "submitAnother": "दूसरी शिकायत दर्ज करें",
+      "validationError": "कृपया सभी आवश्यक फ़ील्ड भरें।",
+      "name": "आपका नाम",
+      "namePlaceholder": "अपना पूरा नाम दर्ज करें",
+      "phone": "फोन नंबर",
+      "phonePlaceholder": "अपना फोन नंबर दर्ज करें",
+      "email": "ईमेल पता",
+      "emailPlaceholder": "अपना ईमेल पता दर्ज करें",
+      "bookingRef": "बुकिंग संदर्भ (वैकल्पिक)",
+      "bookingRefPlaceholder": "लागू हो तो बुकिंग संदर्भ दर्ज करें",
+      "category": "श्रेणी",
+      "categories": {
+        "vehicle": "वाहन स्थिति",
+        "billing": "बिलिंग समस्या",
+        "pickupDelivery": "पिकअप/डिलीवरी समस्या",
+        "staff": "कर्मचारी व्यवहार",
+        "safety": "सुरक्षा चिंता",
+        "other": "अन्य"
+      },
+      "subject": "विषय",
+      "subjectPlaceholder": "अपनी शिकायत का संक्षिप्त विवरण",
+      "description": "विवरण",
+      "descriptionPlaceholder": "कृपया अपनी शिकायत के बारे में विस्तृत जानकारी प्रदान करें",
+      "submitting": "जमा कर रहा है...",
+      "submit": "शिकायत दर्ज करें"
+    },
+    "feedback": {
+      "heading": "अपनी प्रतिक्रिया साझा करें",
+      "subtitle": "हमारी सेवा को बेहतर बनाने में आपकी मूल्यवान प्रतिक्रिया साझा करें।",
+      "successTitle": "धन्यवाद!",
+      "successBody": "आपकी प्रतिक्रिया जमा हो गई है। हम आपके इनपुट की सराहना करते हैं।",
+      "rating": "आपका अनुभव कैसा रहा?",
+      "ratingStars": "अपना अनुभव रेट करें",
+      "name": "आपका नाम",
+      "namePlaceholder": "अपना पूरा नाम दर्ज करें",
+      "phone": "फोन नंबर",
+      "phonePlaceholder": "अपना फोन नंबर दर्ज करें",
+      "vehicle": "वाहन (वैकल्पिक)",
+      "vehicleAny": "कोई भी वाहन",
+      "comment": "आपकी टिप्पणियां",
+      "commentPlaceholder": "अपना अनुभव हमारे साथ साझा करें",
+      "submitting": "जमा कर रहा है...",
+      "submit": "प्रतिक्रिया जमा करें",
+      "recentTitle": "हाल की प्रतिक्रिया",
+      "emptyRecent": "कोई हाल की प्रतिक्रिया उपलब्ध नहीं।",
+      "validationError": "कृपया सभी आवश्यक फ़ील्ड भरें।"
+    },
+    "towing": {
+      "heading": "टोइंग सहायता",
+      "subtitle": "अपने किराये वाहन के लिए आपातकालीन टोइंग का अनुरोध करें।",
+      "callHelpline": "आपातकालीन हेल्पलाइन कॉल करें",
+      "savedConfirmation": "आपका अनुरोध सहेज लिया गया है। तत्काल सहायता के लिए WhatsApp भेजें।",
+      "validationError": "कृपया सभी आवश्यक फ़ील्ड भरें।",
+      "serviceType": "सेवा प्रकार",
+      "services": {
+        "towing": "वाहन टोइंग",
+        "breakdown": "ब्रेकडाउन सहायता",
+        "flatTyre": "फ्लैट टायर",
+        "battery": "बैटरी जंप स्टार्ट",
+        "accident": "दुर्घटना पुनर्प्राप्त",
+        "keysLocked": "कुंजी अंदर बंद"
+      },
+      "vehicleDetails": "वाहन विवरण",
+      "vehicleDetailsPlaceholder": "वाहन विवरण दर्ज करें (जैसे MH-12-AB-1234)",
+      "contactPhone": "संपर्क फोन",
+      "contactPhonePlaceholder": "आपका फोन नंबर",
+      "pickupLocation": "पिकअप स्थान",
+      "pickupLocationPlaceholder": "वर्तमान स्थान दर्ज करें",
+      "notes": "अतिरिक्त नोट्स",
+      "notesPlaceholder": "कोई अतिरिक्त जानकारी",
+      "previewLabel": "WhatsApp संदेश पूर्वालोकन",
+      "waGreeting": "हैलो Zippy Car Rental, मुझे आपातकालीन सहायता चाहिए।",
+      "waService": "सेवा आवश्यक:",
+      "waVehicle": "वाहन:",
+      "waLocation": "स्थान:",
+      "waPhone": "संपर्क:",
+      "waNotes": "नोट्स:",
+      "saving": "सहेज रहा है...",
+      "sendWhatsApp": "WhatsApp भेजें",
+      "copied": "कॉपी हो गया!",
+      "copyMessage": "संदेश कॉपी करें"
+    }
+  },
+  "HowItWorksPage": {
+    "flowchartEyebrow": "आपकी किराया यात्रा",
+    "flowchartTitleLead": "आपके बेहतरी सवार के लिए",
+    "flowchartTitleAccent": "सरल चरण",
+    "flowchartSubtitle": "वाहन चुनने से चलाने तक, हम इसे आसान बनाते हैं।",
+    "flowchartSteps": {
+      "1": {
+        "title": "अपना वाहन चुनें",
+        "desc": "हमारी फ्लीट से ब्राउज़ करें और अपनी यात्रा के लिए सही कार चुनें।"
+      },
+      "2": {
+        "title": "तारीख और स्थान चुनें",
+        "desc": "अपने लिए काम करने वाली तारीख और समय चुनें।"
+      },
+      "3": {
+        "title": "WhatsApp पर पूछताछ भेजें",
+        "desc": "WhatsApp आपकी तैयार पूछताछ के साथ खुलता है। Zippy उपलब्धता की पुष्टि करता है।"
+      },
+      "4": {
+        "title": "पुष्टि करें और भुगतान करें",
+        "desc": "Zippy अंतिम मूल्य और उपलब्धता की पुष्टि करता है। सुरक्ष रूप से भुगताना पूरा करें।"
+      },
+      "5": {
+        "title": "पिकअप करें और चलाएं",
+        "desc": "शाखा से कार लें या घरपोच डिलीवरी प्राप्त करें। अपनी सवार आनंद का आनंद करें।"
+      }
+    }
   },
   "Theme": {
     "toDark": "Switch to dark theme",
@@ -87,7 +254,123 @@
     "primaryCta": "Start an enquiry",
     "secondaryCta": "View the fleet",
     "mediaCaption": "Fleet photography coming soon",
-    "fleetIndex": "The fleet"
+    "fleetIndex": "The fleet",
+    "slides": {
+      "1": {
+        "badge": "Pune Brezza",
+        "headlinePrefix": "Explore Pune with",
+        "headlineHighlight": "Maruti Brezza",
+        "headlineSuffix": "Self-Drive",
+        "description": "Discover the city at your own pace with our compact SUV. Perfect for urban adventures and weekend getaways.",
+        "f1": "Compact SUV",
+        "f2": "5 Seats",
+        "f3": "Manual Transmission",
+        "f4": "Petrol Engine",
+        "primaryCta": "Book Now",
+        "secondaryCta": "View Fleet",
+        "vehicleName": "Maruti Brezza",
+        "vehicleSpec": "Compact SUV · 5 Seats · Manual",
+        "vehicleTagline": "Perfect for city drives",
+        "vehicleRate": "₹999/day"
+      },
+      "2": {
+        "badge": "Family Ertiga",
+        "headlinePrefix": "Family trips made easy with",
+        "headlineHighlight": "Maruti Ertiga",
+        "headlineSuffix": "MPV",
+        "description": "Spacious 7-seater MPV for family outings. Comfortable journeys with ample luggage space.",
+        "f1": "7 Seater MPV",
+        "f2": "Spacious",
+        "f3": "Petrol Engine",
+        "f4": "Manual Transmission",
+        "primaryCta": "Book Now",
+        "secondaryCta": "View Fleet",
+        "vehicleName": "Maruti Ertiga",
+        "vehicleSpec": "7-Seater MPV · Spacious · Manual",
+        "vehicleTagline": "Perfect for families",
+        "vehicleRate": "₹1299/day"
+      },
+      "3": {
+        "badge": "Flexible Baleno",
+        "headlinePrefix": "Flexible rentals with",
+        "headlineHighlight": "Maruti Baleno",
+        "headlineSuffix": "Premium Hatchback",
+        "description": "Premium hatchback for city commutes and weekend trips. Fuel-efficient and feature-packed.",
+        "f1": "Premium Hatchback",
+        "f2": "5 Seats",
+        "f3": "Automatic Option",
+        "f4": "Petrol Engine",
+        "primaryCta": "View Fleet",
+        "secondaryCta": "Book Now",
+        "vehicleName": "Maruti Baleno",
+        "vehicleSpec": "Premium Hatchback · 5 Seats · Auto",
+        "vehicleTagline": "City companion",
+        "vehicleRate": "₹899/day"
+      },
+      "4": {
+        "badge": "Doorstep Fronx",
+        "headlinePrefix": "Delivered to your doorstep",
+        "headlineHighlight": "Maruti Fronx",
+        "headlineSuffix": "Compact SUV",
+        "description": "Free doorstep delivery within 3km. Compact SUV with modern design and excellent mileage.",
+        "f1": "Compact SUV",
+        "f2": "5 Seats",
+        "f3": "Turbo Petrol",
+        "f4": "Manual/Auto",
+        "primaryCta": "Book Now",
+        "secondaryCta": "How It Works",
+        "vehicleName": "Maruti Fronx",
+        "vehicleSpec": "Compact SUV · Turbo · 5 Seats",
+        "vehicleTagline": "Modern design",
+        "vehicleRate": "₹1099/day"
+      },
+      "5": {
+        "badge": "Fleet XL6",
+        "headlinePrefix": "Premium MPV experience",
+        "headlineHighlight": "Maruti XL6",
+        "headlineSuffix": "Premium MPV",
+        "description": "Premium 6-seater MPV with captain seats. Luxury comfort for special occasions.",
+        "f1": "6 Seater Premium",
+        "f2": "Captain Seats",
+        "f3": "Petrol Engine",
+        "f4": "Automatic",
+        "primaryCta": "View Fleet",
+        "secondaryCta": "Book Now",
+        "vehicleName": "Maruti XL6",
+        "vehicleSpec": "6-Seater Premium · Captain Seats · Auto",
+        "vehicleTagline": "Premium comfort",
+        "vehicleRate": "₹1499/day"
+      },
+      "6": {
+        "badge": "Weekend Creta",
+        "headlinePrefix": "Weekend adventures with",
+        "headlineHighlight": "Hyundai Creta",
+        "headlineSuffix": "Compact SUV",
+        "description": "Coming soon: Expand your options with more vehicles for every journey.",
+        "f1": "Compact SUV",
+        "f2": "5 Seats",
+        "f3": "Automatic",
+        "f4": "Diesel/Petrol",
+        "primaryCta": "Book Now",
+        "secondaryCta": "View Fleet",
+        "vehicleName": "Hyundai Creta",
+        "vehicleSpec": "Compact SUV · 5 Seats · Auto",
+        "vehicleTagline": "Coming Soon",
+        "vehicleRate": "Price on Request"
+      }
+    },
+    "customBadge": "Custom Slide",
+    "customHeadlineLead": "Your Custom",
+    "customHeadlineHighlight": "Headline Here",
+    "customHeadlineSuffix": "Message",
+    "bookYourRide": "Book Your Ride",
+    "exploreFleet": "Explore Fleet",
+    "verifiedFleet": "Verified Fleet",
+    "startingLabel": "Starting from",
+    "rentThisVehicle": "Rent this vehicle",
+    "carFallbackWord": "car",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide"
   },
   "Home": {
     "facts": {
@@ -103,8 +386,10 @@
     "fleetTitle": "पाँच कारें। हर एक अलग वाहन।",
     "fleetIntro": "Zippy Car Rental द्वारा पुष्टि होते ही विनिर्देश, फ़ोटो और दरें दिखाई देंगी।",
     "fleetAll": "सभी कारें देखें",
-    "howEyebrow": "03 — यह कैसे काम करता है",
+    "fleetHeadingTitle": "अपनी कार चुनें",
+    "howEyebrow": "यह कैसे काम करता है",
     "howTitle": "पूछताछ, व्यक्तिगत रूप से पुष्ट",
+    "stepLabel": "चरण",
     "steps": {
       "1": {
         "title": "अपना वाहन और पैकेज चुनें",
@@ -133,6 +418,7 @@
     "ctaBody": "एक मिनट से भी कम समय में अपनी पूछताछ तैयार करें। Zippy विवरण की पुष्टि करता है।",
     "ctaPrimary": "पूछताछ शुरू करें",
     "ctaSecondary": "Zippy से संपर्क करें",
+    "ctaEyebrow": "अपनी यात्रा शुरू करें",
     "packageSelector": "पैकेज चुनें",
     "package12Hour": "12-घंटे पैकेज",
     "package24Hour": "24-घंटे पैकेज",
@@ -149,7 +435,15 @@
     "viewDetailsFor": "{car} का विवरण देखें",
     "enquire": "पूछताछ",
     "enquireFor": "{car} के बारे में पूछताछ करें",
-    "countLabel": "{count} कारें"
+    "countLabel": "{count} कारें",
+    "pickNextRide": "अपनी अगली सवारी चुनें",
+    "perHourSuffix": "/घंटा",
+    "filterGroupAria": "श्रेणी से कार फ़िल्टर करें",
+    "filterAll": "सभी कारें",
+    "filterSuv": "एसयूवी",
+    "filterHatchback": "हैचबैक",
+    "filterMpv": "एमपीवी",
+    "emptyCategory": "इस श्रेणी में कोई कार उपलब्ध नहीं"
   },
   "Car": {
     "breadcrumbCars": "कारें",
@@ -280,9 +574,34 @@
     "edit": "अनुरोध संपादित करें",
     "otherWays": "Zippy तक पहुंचने के अन्य तरीके",
     "call": "{number} पर कॉल करें",
-    "email": "{email} को ईमेल करें",
+    "emailContact": "{email} को ईमेल करें",
     "noOtherContacts": "फोन और ईमेल विवरण यहां पुष्टि होने के बाद दिखाई देंगे।",
-    "afterOpen": "यदि WhatsApp नहीं खुला, तो संदेश कॉपी करें और इसे स्वयं भेजें, या Zippy तक पहुंचने का कोई अन्य तरीका उपयोग करें।"
+    "afterOpen": "यदि WhatsApp नहीं खुला, तो संदेश कॉपी करें और इसे स्वयं भेजें, या Zippy तक पहुंचने का कोई अन्य तरीका उपयोग करें।",
+    "title": "बुकिंग",
+    "subtitle": "अपनी बुकिंग विवरण और भुगतान जानकारी दर्ज करें।",
+    "personalDetails": "व्यक्तिगत विवरण",
+    "fullName": "पूरा नाम",
+    "fullNamePlaceholder": "अपना पूरा नाम दर्ज करें",
+    "phone": "फोन नंबर",
+    "phonePlaceholder": "अपना फोन नंबर दर्ज करें",
+    "email": "ईमेल",
+    "emailPlaceholder": "अपना ईमेल दर्ज करें",
+    "licenseNumber": "ड्राइविंग लाइसेंस नंबर",
+    "licenseNumberPlaceholder": "अपना ड्राइविंग लाइसेंस नंबर दर्ज करें",
+    "paymentMethod": "भुगतान विधि",
+    "paymentMethods": {
+      "cash": "नकद",
+      "upi": "UPI",
+      "card": "कार्ड",
+      "netBanking": "नेट बैंकिंग"
+    },
+    "deposit": "सुरक्षा जमा",
+    "depositInfo": "एक वापसी योग्य सुरक्षा जमा पिकअप पर एकत्र की जाती है और वाहन वापसी पर वापस की जाती है।",
+    "terms": "नियम और शर्तें",
+    "agreeTerms": "मैं नियम और शर्तों से सहमत हूं",
+    "submitBooking": "बुकिंग जमा करें",
+    "submitting": "जमा कर रहा है...",
+    "cash": "नकद"
   },
   "Duration": {
     "days": "{count, plural, one {# दिन} other {# दिन}}",
@@ -512,7 +831,28 @@
   "Calculator": {
     "breadcrumb": "किराया कैलकुलेटर",
     "title": "बुक करने से पहले अपना किराया जानें",
-    "intro": "पुणे में सेल्फ-ड्राइव कार किराये के लिए तुरंत अनुमान प्राप्त करें। पूरा विवरण देखने के लिए वाहन और अवधि चुनें।"
+    "intro": "पुणे में सेल्फ-ड्राइव कार किराये के लिए तुरंत अनुमान प्राप्त करें। पूरा विवरण देखने के लिए वाहन और अवधि चुनें।",
+    "selectVehicle": "वाहन चुनें",
+    "perHour": "प्रति घंटा",
+    "usageConfig": "उपयोग कॉन्फ़िगरेशन",
+    "hourlyRate": "प्रति घंटा दर",
+    "package12Hour": "12-घंटे पैकेज",
+    "durationHours": "अवधि (घंटे)",
+    "hourSingular": "घंटा",
+    "hourPlural": "घंटे",
+    "fixed12HrDesc": "12 घंटे के लिए निश्चित दर",
+    "packagePriceLabel": "पैकेज मूल्य",
+    "selectVehicleForPackage": "पैकेज मूल्य के लिए वाहन चुनें",
+    "priceIndicationTitle": "मूल्य संकेत",
+    "basedOnCar": "चयनित कार के आधार पर",
+    "selectVehicleAbove": "मूल्य देखने के लिए ऊपर वाहन चुनें",
+    "fareCalculation": "किराया गणना",
+    "baseCalculation": "आधार गणना",
+    "packageCalculationValue": "पैकेज: {hours}घं × {rate}",
+    "hourlyCalculationValue": "घंटेवार: {hours}घं × {rate}",
+    "subtotal": "उप-योग",
+    "disclaimer": "अंतिम मूल्य Zippy द्वारा WhatsApp पर पुष्टि किया जाएगा",
+    "proceedToBooking": "बुकिंग पर जाएं"
   },
   "Consent": {
     "bannerLabel": "एनालिटिक्स कुकी प्राथमिकता",
