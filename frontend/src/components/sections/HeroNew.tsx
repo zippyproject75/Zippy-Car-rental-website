@@ -3,6 +3,7 @@
 import { ArrowRight, Car, CheckCircle2, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useHomepageSlider } from "@/services/slider/useHomepageSlider";
@@ -33,182 +34,74 @@ interface HeroSlide {
   ariaLabel: string;
 }
 
-const defaultSlides: HeroSlide[] = [
+const SLIDE_ASSETS = [
   {
     id: "pune-brezza",
-    badge: "Self-Drive Pune",
-    headlinePrefix: "Pune's Trusted",
-    headlineHighlight: "Self-Drive",
-    headlineSuffix: "Car Rental",
-    description:
-      "Drive your way with complete freedom, comfort, and zero hidden charges. Choose from sanitized hatchbacks, sedans, and compact SUVs across Pune.",
-    features: [
-      "Wide Fleet Options",
-      "100% Sanitized & Inspected",
-      "24/7 Roadside Assistance",
-      "Zero Security Deposit Option",
-    ],
-    primaryCta: "Book Your Ride",
+    key: "1",
     primaryHref: "/book",
-    secondaryCta: "Explore Fleet",
     secondaryHref: "/cars",
     bgImage: "/images/hero/bg-pune-twilight.webp",
     bgFallback: "/images/hero/bg-pune-twilight.jpg",
-    vehicleName: "Maruti Suzuki Brezza",
-    vehicleSpec: "Compact SUV · 5 Seater",
-    vehicleTagline: "High ground clearance, easy Pune city & highway handling",
-    vehicleRate: "₹1,499 / day",
     vehicleImage: "/images/cars/breeza_side_view.webp",
     vehicleFallback: "/images/cars/breeza_side_view.png",
     vehicleHref: "/book?car=brezza",
-    ariaLabel: "Book Pune's trusted self-drive car rental with Maruti Brezza",
   },
   {
     id: "family-ertiga",
-    badge: "Family & Group Getaways",
-    headlinePrefix: "Family Trips &",
-    headlineHighlight: "Group Travel",
-    headlineSuffix: "Made Easy",
-    description:
-      "Spacious, ultra-comfortable 7-seater vehicles designed for memorable family adventures with generous luggage capacity and dual AC cooling.",
-    features: [
-      "7-Seater Spacious Cabin",
-      "Extra Luggage Capacity",
-      "Dual AC Zone Cooling",
-      "Child & Elder Friendly",
-    ],
-    primaryCta: "Plan a Family Drive",
+    key: "2",
     primaryHref: "/book?car=ertiga-1",
-    secondaryCta: "View 7-Seaters",
     secondaryHref: "/cars",
     bgImage: "/images/hero/bg-western-ghats.webp",
     bgFallback: "/images/hero/bg-western-ghats.jpg",
-    vehicleName: "Maruti Suzuki Ertiga",
-    vehicleSpec: "7-Seater MPV · Petrol / CNG",
-    vehicleTagline: "The family favourite with rear AC and massive luggage space",
-    vehicleRate: "₹1,899 / day",
     vehicleImage: "/images/cars/ertiga_side_view.webp",
     vehicleFallback: "/images/cars/ertiga_side_view.png",
     vehicleHref: "/book?car=ertiga-1",
-    ariaLabel: "Plan family trips with spacious 7-seater Maruti Suzuki Ertiga",
   },
   {
     id: "flexible-baleno",
-    badge: "Flexible Rental Packages",
-    headlinePrefix: "Flexible Rental",
-    headlineHighlight: "Packages for",
-    headlineSuffix: "Every Plan",
-    description:
-      "Tailored duration options that fit your schedule and budget — unbeatable value on daily getaways, weekly commutes, or monthly subscriptions.",
-    features: [
-      "Daily Rental (1–7 Days)",
-      "Weekly Rental (7–30 Days)",
-      "Monthly Subscription (30+ Days)",
-      "Save Up to 40% on Long Term",
-    ],
-    primaryCta: "Explore Rental Plans",
+    key: "3",
     primaryHref: "/cars",
-    secondaryCta: "Get Instant Quote",
     secondaryHref: "/book",
     bgImage: "/images/hero/bg-night-highway.webp",
     bgFallback: "/images/hero/bg-night-highway.jpg",
-    vehicleName: "Maruti Suzuki Baleno",
-    vehicleSpec: "Premium Hatchback · 22 km/l",
-    vehicleTagline: "Fuel-efficient premium hatchback ideal for daily & monthly rentals",
-    vehicleRate: "₹1,199 / day",
     vehicleImage: "/images/cars/baleno_side_view.webp",
     vehicleFallback: "/images/cars/baleno_side_view.png",
     vehicleHref: "/book?car=baleno",
-    ariaLabel: "Explore flexible rental plans with fuel-efficient Maruti Baleno",
   },
   {
     id: "doorstep-fronx",
-    badge: "Doorstep Convenience",
-    headlinePrefix: "Car Delivered Right",
-    headlineHighlight: "at Your Doorstep",
-    headlineSuffix: "in Pune",
-    description:
-      "Skip the rental counter. We deliver freshly sanitized, fully inspected self-drive cars right to your home, office, or Pune Airport on schedule.",
-    features: [
-      "Doorstep Drop & Pickup",
-      "Pune Airport Express Delivery",
-      "Quick 2-Minute Digital Handover",
-      "Sanitized & Tank Full Ready",
-    ],
-    primaryCta: "Request Car Delivery",
+    key: "4",
     primaryHref: "/book",
-    secondaryCta: "How Delivery Works",
     secondaryHref: "/how-it-works",
     bgImage: "/images/hero/bg-modern-driveway.webp",
     bgFallback: "/images/hero/bg-modern-driveway.jpg",
-    vehicleName: "Maruti Suzuki Fronx",
-    vehicleSpec: "Turbo Crossover · Automatic",
-    vehicleTagline: "Sporty modern styling with effortless automatic city driving",
-    vehicleRate: "₹1,599 / day",
     vehicleImage: "/images/cars/fronx_side_view.webp",
     vehicleFallback: "/images/cars/fronx_side_view.png",
     vehicleHref: "/book?car=fronx",
-    ariaLabel: "Request doorstep car delivery in Pune with Maruti Fronx",
   },
   {
     id: "fleet-xl6",
-    badge: "Verified Self-Drive Fleet",
-    headlinePrefix: "Explore Our",
-    headlineHighlight: "Diverse Fleet",
-    headlineSuffix: "of Quality Cars",
-    description:
-      "From agile hatchbacks for Pune city streets to rugged SUVs for Western Ghats adventures — 100% verified, insured, and maintained to perfection.",
-    features: [
-      "Hatchbacks · Sedans · SUVs · MPVs",
-      "Manual & Automatic Options",
-      "Comprehensive Commercial Insurance",
-      "All India Tourist Permit Included",
-    ],
-    primaryCta: "View Complete Fleet",
+    key: "5",
     primaryHref: "/cars",
-    secondaryCta: "Book Instantly",
     secondaryHref: "/book",
     bgImage: "/images/hero/bg-showroom-stage.webp",
     bgFallback: "/images/hero/bg-showroom-stage.jpg",
-    vehicleName: "Maruti Suzuki XL6",
-    vehicleSpec: "Premium 6-Seater · Captain Seats",
-    vehicleTagline: "Luxury individual captain seats with Smart Hybrid performance",
-    vehicleRate: "₹2,199 / day",
     vehicleImage: "/images/cars/XL6_side_view.webp",
     vehicleFallback: "/images/cars/XL6_side_view.png",
     vehicleHref: "/book?car=xl6",
-    ariaLabel: "Browse the complete fleet of verified self-drive cars including XL6",
   },
   {
     id: "weekend-creta",
-    badge: "Road Trips & Holidays",
-    headlinePrefix: "Unforgettable",
-    headlineHighlight: "Weekend Getaways",
-    headlineSuffix: "from Pune",
-    description:
-      "Escape the city rush. Hit the road to Lonavala, Mahabaleshwar, Alibaug, Mulshi, and Lavasa in premium comfort with unlimited kilometers available.",
-    features: [
-      "Lonavala & Khandala (65 km)",
-      "Mahabaleshwar & Panchgani (120 km)",
-      "Mulshi & Tamhini Ghat (45 km)",
-      "Alibaug Coastal Drives (140 km)",
-    ],
-    primaryCta: "Plan Your Weekend Drive",
+    key: "6",
     primaryHref: "/book",
-    secondaryCta: "Browse Road-Trip Cars",
     secondaryHref: "/cars",
     bgImage: "/images/hero/bg-mountain-sunset.webp",
     bgFallback: "/images/hero/bg-mountain-sunset.jpg",
-    vehicleName: "Western Ghats Road-Trip SUV",
-    vehicleSpec: "High Ground Clearance · Highway Ready",
-    vehicleTagline: "Built for mountain twisties, ghats, and long highway touring",
-    vehicleRate: "Unlimited Kms Option",
     vehicleImage: "/images/hero/creta-highway-sunset.webp",
     vehicleFallback: "/images/hero/creta-highway-sunset.jpg",
     vehicleHref: "/book",
-    ariaLabel: "Plan your weekend getaways from Pune with our highway-ready SUVs",
   },
-];
+] as const;
 
 const AUTOPLAY_INTERVAL = 5000;
 
@@ -220,11 +113,39 @@ export interface HeroNewProps {
 }
 
 export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
+  const t = useTranslations("Hero");
   const prefersReducedMotion = useReducedMotion();
   const isPreviewMode = previewSlides !== undefined;
   const { customSlides: storedCustomSlides } = useHomepageSlider(!isPreviewMode, initialSlides);
   const activeCustomSlides = previewSlides ?? storedCustomSlides;
   const usingCustomSlides = activeCustomSlides.length > 0;
+
+  const defaultSlides: HeroSlide[] = SLIDE_ASSETS.map((asset) => {
+    const sk = `slides.${asset.key}` as const;
+    return {
+      id: asset.id,
+      badge: t(`${sk}.badge`),
+      headlinePrefix: t(`${sk}.headlinePrefix`),
+      headlineHighlight: t(`${sk}.headlineHighlight`),
+      headlineSuffix: t(`${sk}.headlineSuffix`),
+      description: t(`${sk}.description`),
+      features: [t(`${sk}.f1`), t(`${sk}.f2`), t(`${sk}.f3`), t(`${sk}.f4`)],
+      primaryCta: t(`${sk}.primaryCta`),
+      primaryHref: asset.primaryHref,
+      secondaryCta: t(`${sk}.secondaryCta`),
+      secondaryHref: asset.secondaryHref,
+      bgImage: asset.bgImage,
+      bgFallback: asset.bgFallback,
+      vehicleName: t(`${sk}.vehicleName`),
+      vehicleSpec: t(`${sk}.vehicleSpec`),
+      vehicleTagline: t(`${sk}.vehicleTagline`),
+      vehicleRate: t(`${sk}.vehicleRate`),
+      vehicleImage: asset.vehicleImage,
+      vehicleFallback: asset.vehicleFallback,
+      vehicleHref: asset.vehicleHref,
+      ariaLabel: `${t(`${sk}.headlinePrefix`)} ${t(`${sk}.headlineHighlight`)} ${t(`${sk}.headlineSuffix`)}`,
+    };
+  });
 
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -384,29 +305,29 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 border border-white/20 backdrop-blur-md mb-3 shadow-sm">
                       <Sparkles className="size-3.5 text-[#d4b373]" />
                       <span className="text-[0.72rem] sm:text-xs font-bold tracking-[0.2em] uppercase text-[#d4b373]">
-                        Self-Drive Pune
+                        {t("customBadge")}
                       </span>
                     </div>
                     <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.12] drop-shadow-md">
-                      Pune&apos;s Trusted{" "}
+                      {t("customHeadlineLead")}{" "}
                       <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d4b373] via-amber-200 to-[#d4b373]">
-                        Self-Drive
+                        {t("customHeadlineHighlight")}
                       </span>{" "}
-                      Car Rental
+                      {t("customHeadlineSuffix")}
                     </h1>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <Link
                         href="/book"
                         className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-red-700 text-white font-bold text-sm sm:text-base shadow-xl shadow-red-700/35 hover:from-red-500 hover:to-red-600 transition-all duration-300"
                       >
-                        <span>Book Your Ride</span>
+                        <span>{t("bookYourRide")}</span>
                         <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform duration-200" />
                       </Link>
                       <Link
                         href="/cars"
                         className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-black/50 hover:bg-black/70 border border-white/25 hover:border-[#d4b373] text-white hover:text-[#d4b373] font-semibold text-sm sm:text-base backdrop-blur-md transition-all duration-300"
                       >
-                        <span>Explore Fleet</span>
+                        <span>{t("exploreFleet")}</span>
                       </Link>
                     </div>
                   </div>
@@ -512,7 +433,7 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/20 border border-accent/40 text-accent font-bold text-xs uppercase tracking-wider">
                             <Sparkles className="size-3.5" />
-                            <span>Zippy Verified Fleet</span>
+                            <span>{t("verifiedFleet")}</span>
                           </div>
                           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">
                             <Car className="size-3.5 text-[#d4b373]" />
@@ -545,7 +466,7 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
 
                           <div className="text-right shrink-0">
                             <p className="text-[0.68rem] uppercase font-bold tracking-wider text-[#d4b373]">
-                              Starting
+                              {t("startingLabel")}
                             </p>
                             <p className="text-sm sm:text-base font-black text-white">
                               {activeSlide.vehicleRate}
@@ -559,7 +480,12 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
                             href={activeSlide.vehicleHref}
                             className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white/10 hover:bg-accent text-white font-bold text-xs uppercase tracking-wider transition-colors duration-200"
                           >
-                            <span>Rent This {activeSlide.vehicleName.split(" ")[2] || "Car"}</span>
+                            <span>
+                              {t("rentThisVehicle", {
+                                vehicle:
+                                  activeSlide.vehicleName.split(" ")[2] || t("carFallbackWord"),
+                              })}
+                            </span>
                             <ArrowRight className="size-3.5" />
                           </Link>
                         </div>
@@ -576,7 +502,7 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
               <button
                 type="button"
                 onClick={prevSlide}
-                aria-label="Previous slide"
+                aria-label={t("previousSlide")}
                 className="hidden sm:inline-flex absolute left-4 top-1/2 -translate-y-1/2 z-30 size-11 items-center justify-center rounded-full bg-black/45 border border-white/20 text-white backdrop-blur-md hover:bg-black/70 hover:border-[#d4b373] hover:text-[#d4b373] transition-colors cursor-pointer"
               >
                 <ChevronLeft aria-hidden className="size-5" />
@@ -584,7 +510,7 @@ export function HeroNew({ previewSlides, initialSlides }: HeroNewProps = {}) {
               <button
                 type="button"
                 onClick={nextSlide}
-                aria-label="Next slide"
+                aria-label={t("nextSlide")}
                 className="hidden sm:inline-flex absolute right-4 top-1/2 -translate-y-1/2 z-30 size-11 items-center justify-center rounded-full bg-black/45 border border-white/20 text-white backdrop-blur-md hover:bg-black/70 hover:border-[#d4b373] hover:text-[#d4b373] transition-colors cursor-pointer"
               >
                 <ChevronRight aria-hidden className="size-5" />

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   Activity as ActivityIcon,
+  AlertTriangle,
   CarFront,
   FileText,
   Images,
@@ -17,6 +18,7 @@ import { Link } from "@/i18n/navigation";
 import { LogoutButton } from "@/features/auth/LogoutButton";
 import { CouponManagementPanel } from "@/features/admin/coupons/CouponManagementPanel";
 import { HomepageSliderPanel } from "@/features/admin/slider/HomepageSliderPanel";
+import { SupportManagementPanel } from "@/features/admin/support/SupportManagementPanel";
 
 type Panel =
   | "overview"
@@ -26,6 +28,7 @@ type Panel =
   | "policies"
   | "slider"
   | "coupons"
+  | "support"
   | "activity";
 type Overview = {
   fleet?: { total?: number; available?: number; unavailable?: number };
@@ -120,6 +123,7 @@ const panels: { id: Panel; label: string; icon: LucideIcon }[] = [
   { id: "policies", label: "Policies", icon: FileText },
   { id: "slider", label: "Homepage Slider", icon: Images },
   { id: "coupons", label: "Coupon Codes", icon: Ticket },
+  { id: "support", label: "Grievances & Feedback", icon: AlertTriangle },
   { id: "activity", label: "Activity log", icon: ActivityIcon },
 ];
 
@@ -1181,6 +1185,8 @@ export function AdminConsole({
           {panel === "slider" ? <HomepageSliderPanel onDirtyChange={setSliderDirty} /> : null}
 
           {panel === "coupons" ? <CouponManagementPanel /> : null}
+
+          {panel === "support" ? <SupportManagementPanel /> : null}
 
           {panel === "activity" ? (
             <section className="divide-y divide-line rounded-card border border-line bg-raised px-5 shadow-raised sm:px-7">

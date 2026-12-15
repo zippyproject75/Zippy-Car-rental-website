@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { displayRate } from "@/lib/pricing";
 import { pricingConfig, packagePricing } from "@/data/pricing";
 import { formatInr } from "@/lib/formatting";
@@ -14,6 +14,8 @@ type PricingMode = "hourly" | "12-hour";
 
 export function FareCalculator({ catalog }: { catalog: Car[] }) {
   const locale = useLocale() as Locale;
+  const t = useTranslations("Calculator");
+  const tc = useTranslations("Common");
   const cars = catalog;
   const [selectedCarId, setSelectedCarId] = useState<CarId | null>(null);
   const [pricingMode, setPricingMode] = useState<PricingMode>("hourly");
@@ -60,7 +62,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
       {/* Left: Car Selection */}
       <div className="space-y-6">
         <div>
-          <h2 className="eyebrow mb-3">SELECT YOUR ASSET</h2>
+          <h2 className="eyebrow mb-3">{t("selectVehicle")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {cars.map((car) => {
               const managedCarHourly = car.rentalPricing?.find(
@@ -105,10 +107,10 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                     {carRate ? (
                       <p className="text-sm text-ink-2">
                         {formatInr(carRate.amountInr, locale)}{" "}
-                        <span className="text-xs">/hour</span>
+                        <span className="text-xs">{t("perHour")}</span>
                       </p>
                     ) : (
-                      <p className="text-sm text-ink-3">Price on request</p>
+                      <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
                     )}
                   </div>
                   {isSelected && (
@@ -134,7 +136,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
 
         {/* Pricing Mode & Duration Input */}
         <div className="rounded-lg border border-line bg-raised p-6">
-          <h3 className="eyebrow mb-4">USAGE CONFIGURATION</h3>
+          <h3 className="eyebrow mb-4">{t("usageConfig")}</h3>
 
           {/* Pricing Mode Toggle */}
           <div className="flex gap-2 mb-4">
@@ -147,7 +149,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   : "bg-muted text-ink-2 hover:text-ink"
               }`}
             >
-              Hourly Rate
+              {t("hourlyRate")}
             </button>
             <button
               type="button"
@@ -158,14 +160,14 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   : "bg-muted text-ink-2 hover:text-ink"
               }`}
             >
-              12-Hour Package
+              {t("package12Hour")}
             </button>
           </div>
 
           {pricingMode === "hourly" ? (
             <div className="flex flex-col gap-2">
               <label htmlFor="duration" className="text-sm font-semibold text-ink">
-                DURATION (HOURS)
+                {t("durationHours")}
               </label>
               <input
                 id="duration"
@@ -177,19 +179,19 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                 className="w-full rounded-control border border-line bg-canvas px-4 py-3 text-ink focus:border-accent focus:outline-none"
               />
               <p className="text-xs text-ink-3">
-                {durationHours} {durationHours === 1 ? "HOUR" : "HOURS"}
+                {durationHours} {durationHours === 1 ? t("hourSingular") : t("hourPlural")}
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-ink">12-HOUR PACKAGE</p>
-              <p className="text-xs text-ink-3">Fixed price for 12 hours of rental</p>
+              <p className="text-sm font-semibold text-ink">{t("package12Hour")}</p>
+              <p className="text-xs text-ink-3">{t("fixed12HrDesc")}</p>
               {selectedCar && packagePrice ? (
                 <p className="text-sm text-ink-2 mt-2">
-                  Package price: {formatInr(packagePrice.price, locale)}
+                  {t("packagePriceLabel", { price: formatInr(packagePrice.price, locale) })}
                 </p>
               ) : (
-                <p className="text-sm text-ink-3 mt-2">Select a vehicle to see package price</p>
+                <p className="text-sm text-ink-3 mt-2">{t("selectVehicleForPackage")}</p>
               )}
             </div>
           )}
@@ -199,40 +201,43 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
       {/* Right: Fare Breakdown (Dark Theme) */}
       <div className="bg-muted border border-line rounded-2xl p-6 space-y-6 dark:bg-sunken dark:border-line-strong">
         <div>
-          <h2 className="eyebrow mb-2 text-accent-ink">PUBLISHED PRICE INDICATION</h2>
+          <h2 className="eyebrow mb-2 text-accent-ink">{t("priceIndicationTitle")}</h2>
           {selectedCar ? (
             <p className="text-sm text-ink-2 mb-2 dark:text-ink-3">
-              BASED ON {selectedCar.displayName.toUpperCase()}
+              {t("basedOnCar", { car: selectedCar.displayName })}
             </p>
           ) : (
-            <p className="text-sm text-ink-2 mb-2 dark:text-ink-3">SELECT A VEHICLE ABOVE</p>
+            <p className="text-sm text-ink-2 mb-2 dark:text-ink-3">{t("selectVehicleAbove")}</p>
           )}
           <p className="font-display text-4xl font-bold text-ink dark:text-ink">
-            {hasEstimate ? formatInr(totalAmount, locale) : selectedCar ? "Price on request" : "—"}
+            {hasEstimate ? formatInr(totalAmount, locale) : selectedCar ? tc("priceOnRequest") : "—"}
           </p>
         </div>
 
         <div className="space-y-4 border-t border-line pt-4 dark:border-line-strong">
-          <h3 className="eyebrow text-accent-ink">FARE CALCULATION</h3>
+          <h3 className="eyebrow text-accent-ink">{t("fareCalculation")}</h3>
 
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-ink-2 dark:text-ink-3">BASE CALCULATION</span>
+              <span className="text-ink-2 dark:text-ink-3">{t("baseCalculation")}</span>
               <span className="text-ink font-medium dark:text-ink">
                 {hasEstimate
                   ? pricingMode === "12-hour" && packagePrice
-                    ? `12-hour package`
-                    : `${durationHours} HOURS × ${formatInr(rate?.amountInr || 0, locale)}/hour`
+                    ? t("packageCalculationValue")
+                    : t("hourlyCalculationValue", {
+                        hours: durationHours,
+                        rate: formatInr(rate?.amountInr || 0, locale),
+                      })
                   : selectedCar
-                    ? "Price on request"
+                    ? tc("priceOnRequest")
                     : "-"}
               </span>
             </div>
 
             <div className="flex justify-between text-sm">
-              <span className="text-ink-2 dark:text-ink-3">SUBTOTAL</span>
+              <span className="text-ink-2 dark:text-ink-3">{t("subtotal")}</span>
               <span className="text-ink font-medium dark:text-ink">
-                {selectedCar ? formatInr(baseAmount, locale) : "₹0"}
+                {selectedCar ? formatInr(baseAmount, locale) : formatInr(0, locale)}
               </span>
             </div>
           </div>
@@ -240,15 +245,14 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
 
         <div className="border-t border-line pt-4 dark:border-line-strong">
           <p className="text-xs text-ink-3 leading-relaxed mb-4 dark:text-ink-3">
-            This indication uses the published hourly or package price only. Taxes, availability,
-            and any additional charges are confirmed by Zippy before a booking is accepted.
+            {t("disclaimer")}
           </p>
 
           <Link
             href={selectedCar ? `/book?car=${selectedCar.slug}` : "/book"}
             className="block w-full rounded-lg bg-accent px-6 py-4 text-center font-display font-bold text-on-accent hover:bg-accent-hover transition-colors"
           >
-            INITIATE BOOKING PROTOCOL
+            {t("proceedToBooking")}
           </Link>
         </div>
       </div>

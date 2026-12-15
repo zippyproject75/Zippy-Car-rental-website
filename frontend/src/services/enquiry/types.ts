@@ -5,8 +5,9 @@
  */
 export type EnquiryMessageFields = {
   carName: string | null;
-  branchName: string | null;
   pickupLocationName: string | null;
+  deliveryOptionLabel?: string | null;
+  deliveryAddress?: string | null;
   pickup: string;
   return: string;
   duration: string;
@@ -14,8 +15,6 @@ export type EnquiryMessageFields = {
   estimate: string | null;
   /** Rental package name (e.g., "12-Hour Package") */
   packageName?: string;
-  /** Free kilometres included in the package (e.g., "180 km") */
-  freeKm?: string | null;
   couponCode?: string;
   couponDiscount?: string;
   securityDeposit?: string;
@@ -28,18 +27,19 @@ export type EnquiryMessageLabels = {
   greeting: string;
   car: string;
   anyCar: string;
-  branch: string;
-  branchToConfirm: string;
   pickupLocation: string;
+  deliveryOption?: string;
+  deliveryAddress?: string;
   pickup: string;
   return: string;
   duration: string;
   estimate: string;
   package: string;
-  freeKm: string;
+  couponApplied?: string;
+  securityDeposit?: string;
+  paymentMethod?: string;
   name: string;
   note: string;
-  closing: string;
 };
 
 export type EnquiryResult =

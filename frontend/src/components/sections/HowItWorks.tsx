@@ -37,7 +37,7 @@ export async function HowItWorks({ withHeading = true }: { withHeading?: boolean
                   <s.Icon aria-hidden className="size-5 text-accent-ink" />
                 </div>
                 <span className="font-display text-xs font-bold tabular-nums text-accent-ink opacity-70">
-                  Step 0{s.n}
+                  {t("stepLabel", { number: s.n })}
                 </span>
               </div>
               {/* Accent bar */}

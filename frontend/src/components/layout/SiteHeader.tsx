@@ -23,7 +23,7 @@ export async function SiteHeader() {
       <div className="flex items-center gap-3">
         <span className="inline-flex items-center gap-1">
           <MapPin aria-hidden className="size-3 text-accent-ink" />
-          <span>Pune, Maharashtra</span>
+          <span>{tc("locationPune")}</span>
         </span>
         <span aria-hidden className="text-line-strong"></span>
       </div>

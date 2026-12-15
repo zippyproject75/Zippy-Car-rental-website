@@ -1,6 +1,7 @@
 "use client";
 
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 
 interface StepItem {
   stepNumber: string;
@@ -157,40 +158,6 @@ function ShieldCheckIcon() {
   );
 }
 
-// ── 2. The 5 Preserved Steps ──
-const JOURNEY_STEPS: StepItem[] = [
-  {
-    stepNumber: "01",
-    title: "Choose Your Car",
-    description: "Select your vehicle.",
-    icon: CarFrontIcon,
-  },
-  {
-    stepNumber: "02",
-    title: "Choose Package",
-    description: "12hr or 24hr rental.",
-    icon: CalendarClockIcon,
-  },
-  {
-    stepNumber: "03",
-    title: "Pickup Location",
-    description: "Choose pickup point.",
-    icon: MapPinIcon,
-  },
-  {
-    stepNumber: "04",
-    title: "Send Enquiry",
-    description: "Submit via WhatsApp.",
-    icon: WhatsAppIcon,
-  },
-  {
-    stepNumber: "05",
-    title: "Confirm Rental",
-    description: "Owner confirms.",
-    icon: ShieldCheckIcon,
-  },
-];
-
 export function RentalJourneyFlowchart({
   id = "how-it-works-flowchart",
   embedded = false,
@@ -199,6 +166,40 @@ export function RentalJourneyFlowchart({
   embedded?: boolean;
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const t = useTranslations("HowItWorksPage");
+
+  const JOURNEY_STEPS: StepItem[] = [
+    {
+      stepNumber: "01",
+      title: t("flowchartSteps.1.title"),
+      description: t("flowchartSteps.1.desc"),
+      icon: CarFrontIcon,
+    },
+    {
+      stepNumber: "02",
+      title: t("flowchartSteps.2.title"),
+      description: t("flowchartSteps.2.desc"),
+      icon: CalendarClockIcon,
+    },
+    {
+      stepNumber: "03",
+      title: t("flowchartSteps.3.title"),
+      description: t("flowchartSteps.3.desc"),
+      icon: MapPinIcon,
+    },
+    {
+      stepNumber: "04",
+      title: t("flowchartSteps.4.title"),
+      description: t("flowchartSteps.4.desc"),
+      icon: WhatsAppIcon,
+    },
+    {
+      stepNumber: "05",
+      title: t("flowchartSteps.5.title"),
+      description: t("flowchartSteps.5.desc"),
+      icon: ShieldCheckIcon,
+    },
+  ];
 
   return (
     <section
@@ -219,7 +220,7 @@ export function RentalJourneyFlowchart({
             {/* Eyebrow Label */}
             <div className="flex flex-col items-center justify-center mb-3">
               <span className="text-xs sm:text-[0.8125rem] font-bold tracking-[0.22em] text-[#d4b373] uppercase">
-                YOUR JOURNEY
+                {t("flowchartEyebrow")}
               </span>
               <div className="w-10 h-0.5 bg-[#d4b373] mt-2 rounded-full" />
             </div>
@@ -229,16 +230,15 @@ export function RentalJourneyFlowchart({
               id="journey-title"
               className="font-display text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight"
             >
-              Your Journey to a{" "}
+              {t("flowchartTitleLead")}{" "}
               <span className="italic font-serif text-[#e5c57e] drop-shadow-[0_2px_14px_rgba(229,197,126,0.35)]">
-                Perfect Rental
+                {t("flowchartTitleAccent")}
               </span>
             </h2>
 
             {/* Subtitle */}
             <p className="mt-4 text-sm sm:text-base md:text-lg text-white/70 max-w-2xl mx-auto leading-relaxed font-normal">
-              From choosing your car to confirming your rental, everything is simple and
-              straightforward.
+              {t("flowchartSubtitle")}
             </p>
           </div>
 

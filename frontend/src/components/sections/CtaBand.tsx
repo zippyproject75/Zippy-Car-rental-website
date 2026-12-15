@@ -22,7 +22,7 @@ export async function CtaBand() {
 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow mb-4">Get started</p>
+            <p className="eyebrow mb-4">{t("ctaEyebrow")}</p>
             <h2
               id="cta-title"
               className="font-display text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl"

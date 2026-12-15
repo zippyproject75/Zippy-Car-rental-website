@@ -1,16 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Car } from "@/types/car";
 import { CarCard } from "./CarCard";
 
 type FilterId = "all" | "compact-suv" | "hatchback" | "mpv";
 
-const FILTERS: { id: FilterId; label: string }[] = [
-  { id: "all", label: "All Cars" },
-  { id: "compact-suv", label: "SUVs" },
-  { id: "hatchback", label: "Hatchback" },
-  { id: "mpv", label: "MPVs" },
+const FILTERS: { id: FilterId; key: "filterAll" | "filterSuv" | "filterHatchback" | "filterMpv" }[] = [
+  { id: "all", key: "filterAll" },
+  { id: "compact-suv", key: "filterSuv" },
+  { id: "hatchback", key: "filterHatchback" },
+  { id: "mpv", key: "filterMpv" },
 ];
 
 export function CarGrid({
@@ -22,6 +23,7 @@ export function CarGrid({
   headingLevel?: "h2" | "h3";
   showFilters?: boolean;
 }) {
+  const t = useTranslations("Fleet");
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
 
   const filtered =
@@ -45,7 +47,7 @@ export function CarGrid({
         <div
           className="mb-8 flex flex-wrap items-center gap-2"
           role="group"
-          aria-label="Filter cars by vehicle category"
+          aria-label={t("filterGroupAria")}
         >
           {FILTERS.map((f) => {
             const count = getCount(f.id);
@@ -63,7 +65,7 @@ export function CarGrid({
                     : "border border-line bg-raised text-ink-2 hover:border-line-strong hover:bg-muted hover:text-ink hover:scale-[1.02]"
                 }`}
               >
-                <span>{f.label}</span>
+                <span>{t(f.key)}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.2 text-[0.6875rem] font-bold ${
                     active ? "bg-black/20 text-on-accent" : "bg-muted text-ink-3"
@@ -92,9 +94,7 @@ export function CarGrid({
 
       {filtered.length === 0 && (
         <div className="flex min-h-48 items-center justify-center rounded-2xl border border-line bg-muted/30 text-center p-8">
-          <p className="text-sm font-medium text-ink-3">
-            No vehicles currently available in this category.
-          </p>
+          <p className="text-sm font-medium text-ink-3">{t("emptyCategory")}</p>
         </div>
       )}
     </div>

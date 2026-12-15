@@ -43,13 +43,13 @@ export function NavLinks({
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
-                "relative inline-flex items-center font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus",
+                "relative inline-flex items-center whitespace-nowrap font-medium transition-colors focus-visible:outline-2 focus-visible:outline-focus",
                 vertical
                   ? "min-h-12 w-full border-b border-line/70 font-display text-lg font-semibold text-ink hover:text-accent-ink py-3"
-                  : "min-h-10 rounded-control px-3 py-1.5 text-[0.9375rem] text-ink-2 hover:text-ink hover:bg-muted/50",
+                  : "min-h-10 rounded-control px-2.5 py-1.5 text-[0.875rem] xl:text-[0.9375rem] text-ink-2 hover:text-ink hover:bg-muted/50",
                 active &&
                   !vertical &&
-                  "text-ink font-semibold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent after:rounded-full",
+                  "text-ink font-semibold after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-accent after:rounded-full",
                 active && vertical && "text-accent-ink font-bold",
               )}
             >
