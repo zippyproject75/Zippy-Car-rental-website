@@ -11,6 +11,7 @@ import type { ResolvedHomepageSlide } from "@/types/homepage-slider";
 import type { Car } from "@/types/car";
 import { formatInr } from "@/lib/formatting";
 import { useLocale } from "next-intl";
+import { getPublicSpecs } from "@/features/cars/specs";
 
 interface HeroSlide {
   id: string;
@@ -153,6 +154,29 @@ function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): st
   return tc("priceOnRequest");
 }
 
+/**
+ * Get the vehicle spec string from car data (transmission, seats, fuel).
+ * Falls back to translation text if car data is unavailable.
+ */
+function getVehicleSpec(car: Car | undefined, t: any, slideKey: string): string {
+  if (!car) {
+    // For slides without a car (like slide 6), return empty string
+    return "";
+  }
+
+  const specs = getPublicSpecs(car, true); // Show confirmed specs in development
+  const transmission = specs.find((s) => s.key === "transmission");
+  const seats = specs.find((s) => s.key === "seats");
+  const fuel = specs.find((s) => s.key === "fuel");
+
+  const parts: string[] = [];
+  if (seats?.value) parts.push(`${seats.value} Seats`);
+  if (transmission?.value) parts.push(transmission.value as string);
+  if (fuel?.value) parts.push(fuel.value as string);
+
+  return parts.length > 0 ? parts.join(" · ") : "";
+}
+
 export interface HeroNewProps {
   /** Optional slides passed by Admin Live Preview so preview shares the exact homepage slider. */
   previewSlides?: ResolvedHomepageSlide[];
@@ -202,7 +226,7 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
       bgImage: asset.bgImage,
       bgFallback: asset.bgFallback,
       vehicleName: t(`${sk}.vehicleName`),
-      vehicleSpec: t(`${sk}.vehicleSpec`),
+      vehicleSpec: getVehicleSpec(car, t, asset.key),
       vehicleTagline: t(`${sk}.vehicleTagline`),
       vehicleRate: getDailyRate(car, t, tc, locale),
       vehicleImage: asset.vehicleImage,

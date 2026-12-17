@@ -21,7 +21,6 @@ export default function NotFound() {
               className="flex min-h-12 items-center justify-between rounded-control border border-line px-4 text-[0.9375rem] font-medium text-ink hover:border-line-strong hover:bg-muted"
             >
               {car.displayName}
-              {car.unitNumber ? ` — ${t("Common.vehicleUnit", { unit: car.unitNumber })}` : ""}
               <ArrowRight aria-hidden className="size-4 text-ink-3" />
             </Link>
           </li>

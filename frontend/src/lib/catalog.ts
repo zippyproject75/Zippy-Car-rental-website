@@ -82,15 +82,12 @@ function mapPublicVehicle(vehicle: PublicCatalogVehicle, sortOrder: number): Car
           value: null,
           note: "Owner-approved vehicle description not yet supplied.",
         };
-  const unitNumber = vehicle.unitIdentifier?.match(/\d+/)?.[0];
-
   return {
     id: vehicle.slug,
     slug: vehicle.slug,
     make: vehicle.make,
     model: vehicle.model,
     displayName: vehicle.displayName,
-    unitNumber: unitNumber === "1" ? 1 : unitNumber === "2" ? 2 : undefined,
     unitIdentifier: vehicle.unitIdentifier,
     description,
     distinguishingDetails: fallback?.distinguishingDetails ?? {

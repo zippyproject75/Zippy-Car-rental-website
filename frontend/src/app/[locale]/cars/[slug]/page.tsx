@@ -78,9 +78,7 @@ export default async function CarPage({ params }: Params) {
   const user = "user" in userResult ? userResult.user : null;
   const bookingProps = await getBookingFormProps(locale, catalog);
   const bookingReturnPath = localizedPath(locale, `/book?car=${encodeURIComponent(car.slug)}`);
-  const unit =
-    car.unitIdentifier ??
-    (car.unitNumber ? t("Common.vehicleUnit", { unit: car.unitNumber }) : null);
+  const unit = car.unitIdentifier;
   const specs = getPublicSpecs(car, env.showPendingContent);
   const description = visibleFact(car.description, env.showPendingContent);
   const branches = getPublishedBranches(env.showPendingContent);

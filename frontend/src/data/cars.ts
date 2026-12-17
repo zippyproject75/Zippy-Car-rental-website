@@ -203,7 +203,6 @@ export const cars: readonly Car[] = [
     make: "Maruti Suzuki",
     model: "Ertiga",
     displayName: "Maruti Suzuki Ertiga",
-    unitNumber: 1,
     description: pendingDescription(),
     distinguishingDetails: pending("Owner to confirm what distinguishes Ertiga Vehicle 1"),
     specs: {
@@ -253,9 +252,9 @@ export const cars: readonly Car[] = [
     indexable: true,
     sortOrder: 4,
     rentalPricing: [
-      { packageCode: "hourly", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
-      { packageCode: "12-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
-      { packageCode: "24-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "hourly", pricingStatus: "APPROVED", amountInr: 167, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "APPROVED", amountInr: 2000, includedKm: 180, extraKmChargeInr: 10 },
+      { packageCode: "24-hour", pricingStatus: "PRICE_ON_REQUEST", amountInr: null, includedKm: null, extraKmChargeInr: null },
     ],
   },
   {
@@ -264,12 +263,11 @@ export const cars: readonly Car[] = [
     make: "Maruti Suzuki",
     model: "XL6",
     displayName: "Maruti Suzuki XL6",
-    unitNumber: 2,
     description: pendingDescription(),
     distinguishingDetails: pending("Owner to confirm what distinguishes XL6 Vehicle 2"),
     specs: {
       bodyType: confirmed("mpv"),
-      seats: confirmed(7),
+      seats: confirmed(6),
       transmission: confirmed("manual"),
       fuel: confirmed("petrol-cng"),
       modelYear: pending("Model year to be confirmed by the owner"),
@@ -314,9 +312,9 @@ export const cars: readonly Car[] = [
     indexable: true,
     sortOrder: 5,
     rentalPricing: [
-      { packageCode: "hourly", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
-      { packageCode: "12-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
-      { packageCode: "24-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "hourly", pricingStatus: "APPROVED", amountInr: 208, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "APPROVED", amountInr: 2500, includedKm: 180, extraKmChargeInr: 10 },
+      { packageCode: "24-hour", pricingStatus: "PRICE_ON_REQUEST", amountInr: null, includedKm: null, extraKmChargeInr: null },
     ],
   },
 ] as const;

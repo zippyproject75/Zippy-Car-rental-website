@@ -256,8 +256,8 @@ INSERT INTO vehicles (
   ('fronx', 'Maruti Suzuki', 'Fronx', 'Maruti Suzuki Fronx', NULL, 'petrol-cng', 'manual', 5, 'compact-suv', false, true, false, 1),
   ('brezza', 'Maruti Suzuki', 'Brezza', 'Maruti Suzuki Brezza', NULL, 'diesel', 'manual', 5, 'compact-suv', false, true, false, 2),
   ('baleno', 'Maruti Suzuki', 'Baleno', 'Maruti Suzuki Baleno', NULL, 'petrol-cng', 'manual', 5, 'hatchback', false, true, false, 3),
-  ('ertiga-1', 'Maruti Suzuki', 'Ertiga', 'Maruti Suzuki Ertiga', 'Unit 1', NULL, NULL, NULL, 'mpv', false, true, false, 4),
-  ('xl6', 'Maruti Suzuki', 'XL6', 'Maruti Suzuki XL6', NULL, NULL, NULL, NULL, 'mpv', false, true, false, 5);
+  ('ertiga-1', 'Maruti Suzuki', 'Ertiga', 'Maruti Suzuki Ertiga', NULL, 'petrol-cng', 'manual', 7, 'mpv', false, true, false, 4),
+  ('xl6', 'Maruti Suzuki', 'XL6', 'Maruti Suzuki XL6', NULL, 'petrol-cng', 'manual', 6, 'mpv', false, true, false, 5);
 
 INSERT INTO vehicle_photos (vehicle_id, storage_path, alt_text, display_order, is_primary)
 SELECT vehicles.id, photo.path, vehicles.display_name, photo.position, photo.is_primary
@@ -280,27 +280,23 @@ JOIN (VALUES
 
 INSERT INTO vehicle_pricing (vehicle_id, package_code, pricing_status, amount_inr, included_km)
 SELECT id, 'hourly',
-       CASE slug WHEN 'fronx' THEN 'APPROVED' WHEN 'brezza' THEN 'APPROVED' WHEN 'baleno' THEN 'APPROVED' ELSE 'PENDING' END,
-       CASE slug WHEN 'fronx' THEN 166 WHEN 'brezza' THEN 166 WHEN 'baleno' THEN 141 ELSE NULL END,
+       CASE slug WHEN 'fronx' THEN 'APPROVED' WHEN 'brezza' THEN 'APPROVED' WHEN 'baleno' THEN 'APPROVED' WHEN 'ertiga-1' THEN 'APPROVED' WHEN 'xl6' THEN 'APPROVED' END,
+       CASE slug WHEN 'fronx' THEN 166 WHEN 'brezza' THEN 166 WHEN 'baleno' THEN 141 WHEN 'ertiga-1' THEN 167 WHEN 'xl6' THEN 208 END,
        NULL
 FROM vehicles;
 INSERT INTO vehicle_pricing (
   vehicle_id, package_code, pricing_status, amount_inr, included_km, extra_km_charge_inr
 )
 SELECT id, '12-hour',
-       CASE slug WHEN 'fronx' THEN 'APPROVED' WHEN 'brezza' THEN 'APPROVED' WHEN 'baleno' THEN 'APPROVED' ELSE 'PENDING' END,
-       CASE slug WHEN 'fronx' THEN 2000 WHEN 'brezza' THEN 2000 WHEN 'baleno' THEN 1700 ELSE NULL END,
-       CASE WHEN slug IN ('fronx', 'brezza', 'baleno') THEN 180 ELSE NULL END,
-       CASE WHEN slug IN ('fronx', 'brezza', 'baleno') THEN 10 ELSE NULL END
+       CASE slug WHEN 'fronx' THEN 'APPROVED' WHEN 'brezza' THEN 'APPROVED' WHEN 'baleno' THEN 'APPROVED' WHEN 'ertiga-1' THEN 'APPROVED' WHEN 'xl6' THEN 'APPROVED' END,
+       CASE slug WHEN 'fronx' THEN 2000 WHEN 'brezza' THEN 2000 WHEN 'baleno' THEN 1700 WHEN 'ertiga-1' THEN 2000 WHEN 'xl6' THEN 2500 END,
+       CASE WHEN slug IN ('fronx', 'brezza', 'baleno', 'ertiga-1', 'xl6') THEN 180 ELSE NULL END,
+       CASE WHEN slug IN ('fronx', 'brezza', 'baleno', 'ertiga-1', 'xl6') THEN 10 ELSE NULL END
 FROM vehicles;
 INSERT INTO vehicle_pricing (vehicle_id, package_code, pricing_status, amount_inr)
 SELECT id, '24-hour', 'PRICE_ON_REQUEST', NULL
 FROM vehicles
-WHERE slug IN ('fronx', 'brezza', 'baleno');
-INSERT INTO vehicle_pricing (vehicle_id, package_code, pricing_status, amount_inr)
-SELECT id, '24-hour', 'PENDING', NULL
-FROM vehicles
-WHERE slug IN ('ertiga-1', 'xl6');
+WHERE slug IN ('fronx', 'brezza', 'baleno', 'ertiga-1', 'xl6');
 
 INSERT INTO pickup_locations (slug, name_en, name_hi, name_mr, address, locality, postal_code)
 VALUES

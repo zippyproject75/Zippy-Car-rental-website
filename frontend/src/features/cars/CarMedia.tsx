@@ -33,11 +33,7 @@ export function CarMedia({
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const photo = car.images.primary;
-  const unit = car.unitIdentifier
-    ? car.unitIdentifier
-    : car.unitNumber
-      ? t("Common.vehicleUnit", { unit: car.unitNumber })
-      : null;
+  const unit = car.unitIdentifier;
 
   // Get all images (primary + gallery)
   const allImages = [photo, ...(car.images.gallery || [])];

@@ -46,7 +46,6 @@ async function HeroMedia() {
               </span>
               <span className="truncate text-ink font-medium">
                 {car.model}
-                {car.unitNumber ? ` · ${car.unitNumber}` : ""}
               </span>
             </li>
           ))}

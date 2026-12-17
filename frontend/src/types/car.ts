@@ -25,7 +25,6 @@ export type Car = {
   /** Full approved display name, e.g. "Maruti Suzuki Fronx". */
   displayName: string;
   /** Only set for the two separate MPV units (Ertiga and XL6). */
-  unitNumber?: 1 | 2;
   unitIdentifier?: string | null;
   /** Owner-approved vehicle-specific description. Pending until supplied. */
   description: Fact<Localized<string>>;

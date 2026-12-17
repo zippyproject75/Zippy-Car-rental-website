@@ -38,8 +38,7 @@ type PackageType = "12-hour" | "24-hour";
 const EXCESS_KM_RATE = 10;
 
 export function carLabel(car: Car, unitText: (unit: number) => string): string {
-  const unit = car.unitIdentifier ?? (car.unitNumber ? unitText(car.unitNumber) : null);
-  return unit ? `${car.displayName} — ${unit}` : car.displayName;
+  return car.displayName;
 }
 
 export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?: "h2" | "h3" }) {
@@ -125,7 +124,6 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
               className="hover:text-accent-ink transition-colors focus-visible:outline-2 focus-visible:outline-focus rounded-xs"
             >
               {car.displayName}
-              {car.unitNumber ? ` (${t("Common.vehicleUnit", { unit: car.unitNumber })})` : ""}
             </Link>
           </Heading>
         </div>
