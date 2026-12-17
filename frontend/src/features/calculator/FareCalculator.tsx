@@ -148,7 +148,13 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   </div>
                   <div className="flex-1 text-left">
                     <p className="font-display font-bold text-ink">{car.displayName}</p>
-                    <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
+                    {carRate ? (
+                      <p className="text-sm text-ink-2">
+                        {formatInr(carRate.amountInr, locale)} / hr
+                      </p>
+                    ) : (
+                      <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
+                    )}
                   </div>
                   {isSelected && (
                     <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-accent flex items-center justify-center">
