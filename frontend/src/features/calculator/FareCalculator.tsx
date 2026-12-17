@@ -150,8 +150,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                     <p className="font-display font-bold text-ink">{car.displayName}</p>
                     {carRate ? (
                       <p className="text-sm text-ink-2">
-                        {formatInr(carRate.amountInr, locale)}{" "}
-                        <span className="text-xs">{t("perHour")}</span>
+                        {formatInr(carRate.amountInr, locale)}
                       </p>
                     ) : (
                       <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>

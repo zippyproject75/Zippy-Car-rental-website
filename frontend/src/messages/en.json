@@ -753,7 +753,7 @@
     "fareCalculation": "Fare Calculation",
     "baseCalculation": "Base Calculation",
     "packageCalculationValue": "12-hour package",
-    "hourlyCalculationValue": "{hours} hrs × {rate}/hr",
+    "hourlyCalculationValue": "{hours} hrs × {rate}",
     "subtotal": "Subtotal",
     "disclaimer": "This indication uses published rates for 12+ hour rentals. Doorstep delivery (₹200 one side), availability, and final charges are confirmed by Zippy on WhatsApp.",
     "proceedToBooking": "Proceed to Booking"
