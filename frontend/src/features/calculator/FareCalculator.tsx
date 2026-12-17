@@ -67,23 +67,21 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
 
   const selectedCar = cars.find((c) => c.id === selectedCarId);
   const managedHourly = selectedCar?.rentalPricing?.find((item) => item.packageCode === "hourly");
-  const rate = selectedCar?.rentalPricing
-    ? managedHourly?.pricingStatus === "APPROVED" && managedHourly.amountInr !== null
+  const rate =
+    managedHourly?.pricingStatus === "APPROVED" && managedHourly.amountInr !== null
       ? { amountInr: Number(managedHourly.amountInr) }
-      : null
-    : selectedCar
-      ? displayRate(pricingConfig[selectedCar.id])
-      : null;
+      : selectedCar
+        ? displayRate(pricingConfig[selectedCar.id])
+        : null;
   const managedPackage = selectedCar?.rentalPricing?.find((item) => item.packageCode === "12-hour");
   const legacyPackage =
     selectedCar && Object.hasOwn(packagePricing["12-hour"], selectedCar.id)
       ? packagePricing["12-hour"][selectedCar.id as keyof (typeof packagePricing)["12-hour"]]
       : null;
-  const packagePrice = selectedCar?.rentalPricing
-    ? managedPackage?.pricingStatus === "APPROVED" && managedPackage.amountInr !== null
+  const packagePrice =
+    managedPackage?.pricingStatus === "APPROVED" && managedPackage.amountInr !== null
       ? { price: Number(managedPackage.amountInr), limitKm: managedPackage.includedKm }
-      : null
-    : legacyPackage;
+      : legacyPackage;
 
   // Calculate fare
   let baseAmount = 0;
@@ -112,12 +110,11 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
               const managedCarHourly = car.rentalPricing?.find(
                 (item) => item.packageCode === "hourly",
               );
-              const carRate = car.rentalPricing
-                ? managedCarHourly?.pricingStatus === "APPROVED" &&
-                  managedCarHourly.amountInr !== null
+              const carRate =
+                managedCarHourly?.pricingStatus === "APPROVED" &&
+                managedCarHourly.amountInr !== null
                   ? { amountInr: Number(managedCarHourly.amountInr) }
-                  : null
-                : displayRate(pricingConfig[car.id]);
+                  : displayRate(pricingConfig[car.id]);
               const managedCarPackage = car.rentalPricing?.find(
                 (item) => item.packageCode === "12-hour",
               );
@@ -148,13 +145,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   </div>
                   <div className="flex-1 text-left">
                     <p className="font-display font-bold text-ink">{car.displayName}</p>
-                    {carRate ? (
-                      <p className="text-sm text-ink-2">
-                        {formatInr(carRate.amountInr, locale)} / hr
-                      </p>
-                    ) : (
-                      <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
-                    )}
+                    <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
                   </div>
                   {isSelected && (
                     <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-accent flex items-center justify-center">
