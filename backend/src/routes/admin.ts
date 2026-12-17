@@ -49,6 +49,10 @@ const pricingSchema = z
       (value.pricingStatus === "APPROVED" && value.amountInr !== null) ||
       (value.pricingStatus !== "APPROVED" && value.amountInr === null),
     "Approved pricing requires a price; pending and on-request pricing must not contain one.",
+  )
+  .refine(
+    (value) => value.pricingStatus !== "APPROVED" || (value.amountInr !== null && value.amountInr > 0),
+    "Approved pricing must be greater than zero.",
   );
 
 const locationSchema = z.object({

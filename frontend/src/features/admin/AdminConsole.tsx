@@ -312,6 +312,20 @@ export function AdminConsole({
     const included = String(form.get("includedKm") ?? "");
     const extra = String(form.get("extraKmChargeInr") ?? "");
     const status = String(form.get("pricingStatus"));
+
+    // Client-side validation
+    if (status === "APPROVED") {
+      if (amount === "" || isNaN(Number(amount))) {
+        setNotice("Approved pricing requires a valid price.");
+        return;
+      }
+      const priceValue = Number(amount);
+      if (priceValue <= 0) {
+        setNotice("Approved pricing must be greater than zero.");
+        return;
+      }
+    }
+
     await perform(async () => {
       await requestJson(`/api/admin/vehicles/${selectedVehicleId}/pricing`, {
         method: "PUT",
@@ -803,7 +817,8 @@ export function AdminConsole({
                                   name="amountInr"
                                   className={inputClass}
                                   type="number"
-                                  min="0"
+                                  min="1"
+                                  step="1"
                                   defaultValue={current?.amountInr ?? ""}
                                 />
                               </label>

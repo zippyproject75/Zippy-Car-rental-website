@@ -9,6 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { useHomepageSlider } from "@/services/slider/useHomepageSlider";
 import type { ResolvedHomepageSlide } from "@/types/homepage-slider";
 import type { Car } from "@/types/car";
+import { formatInr } from "@/lib/formatting";
+import { useLocale } from "next-intl";
 
 interface HeroSlide {
   id: string;
@@ -108,9 +110,10 @@ const AUTOPLAY_INTERVAL = 5000;
 
 /**
  * Get the daily rate string for a car from its rentalPricing data.
- * Falls back to translation-based static rate if pricing is pending.
+ * Returns the actual database price for approved pricing, or "Price on Request" otherwise.
+ * No hardcoded fallback prices - this ensures single source of truth from the database.
  */
-function getDailyRate(car: Car | undefined, t: any, tc: any): string {
+function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): string {
   const perDaySuffix = tc("perDay");
 
   if (!car?.rentalPricing || car.rentalPricing.length === 0) {
@@ -123,7 +126,7 @@ function getDailyRate(car: Car | undefined, t: any, tc: any): string {
   );
 
   if (approved12h?.amountInr !== null && approved12h?.amountInr !== undefined) {
-    return `₹${approved12h.amountInr}${perDaySuffix}`;
+    return `${formatInr(approved12h.amountInr, locale as any)}${perDaySuffix}`;
   }
 
   // Fallback to hourly pricing - calculate daily rate (24 hours)
@@ -134,10 +137,10 @@ function getDailyRate(car: Car | undefined, t: any, tc: any): string {
   if (approvedHourly?.amountInr !== null && approvedHourly?.amountInr !== undefined) {
     const hourlyRate = approvedHourly.amountInr;
     const dailyRate = hourlyRate * 24;
-    return `₹${dailyRate}${perDaySuffix}`;
+    return `${formatInr(dailyRate, locale as any)}${perDaySuffix}`;
   }
 
-  // If pricing is pending or on request, use the appropriate text
+  // If pricing is pending or on request, show "Price on Request"
   const pendingOrRequest = car.rentalPricing.find(
     (p) => p.pricingStatus === "PENDING" || p.pricingStatus === "PRICE_ON_REQUEST",
   );
@@ -146,19 +149,7 @@ function getDailyRate(car: Car | undefined, t: any, tc: any): string {
     return tc("priceOnRequest");
   }
 
-  // Fallback to translation-based static rate for pending/unavailable pricing
-  const slideKeyMap: Record<string, string> = {
-    fronx: "4",
-    brezza: "1",
-    baleno: "3",
-    "ertiga-1": "2",
-    xl6: "5",
-  };
-  const slideKey = slideKeyMap[car.id];
-  if (slideKey) {
-    return t(`Hero.slides.${slideKey}.vehicleRate`);
-  }
-
+  // No approved pricing available - show "Price on Request"
   return tc("priceOnRequest");
 }
 
@@ -174,6 +165,7 @@ export interface HeroNewProps {
 export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {}) {
   const t = useTranslations("Hero");
   const tc = useTranslations("Common");
+  const locale = useLocale();
   const prefersReducedMotion = useReducedMotion();
   const isPreviewMode = previewSlides !== undefined;
   const { customSlides: storedCustomSlides } = useHomepageSlider(!isPreviewMode, initialSlides);
@@ -212,7 +204,7 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
       vehicleName: t(`${sk}.vehicleName`),
       vehicleSpec: t(`${sk}.vehicleSpec`),
       vehicleTagline: t(`${sk}.vehicleTagline`),
-      vehicleRate: getDailyRate(car, t, tc),
+      vehicleRate: getDailyRate(car, t, tc, locale),
       vehicleImage: asset.vehicleImage,
       vehicleFallback: asset.vehicleFallback,
       vehicleHref: asset.vehicleHref,

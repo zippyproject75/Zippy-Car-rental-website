@@ -71,6 +71,11 @@ export const cars: readonly Car[] = [
     faqTags: ["enquiry"],
     indexable: true,
     sortOrder: 1,
+    rentalPricing: [
+      { packageCode: "hourly", pricingStatus: "APPROVED", amountInr: 166, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "APPROVED", amountInr: 2000, includedKm: 180, extraKmChargeInr: 10 },
+      { packageCode: "24-hour", pricingStatus: "PRICE_ON_REQUEST", amountInr: null, includedKm: null, extraKmChargeInr: null },
+    ],
   },
   {
     id: "brezza",
@@ -126,6 +131,11 @@ export const cars: readonly Car[] = [
     faqTags: ["enquiry"],
     indexable: true,
     sortOrder: 2,
+    rentalPricing: [
+      { packageCode: "hourly", pricingStatus: "APPROVED", amountInr: 166, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "APPROVED", amountInr: 2000, includedKm: 180, extraKmChargeInr: 10 },
+      { packageCode: "24-hour", pricingStatus: "PRICE_ON_REQUEST", amountInr: null, includedKm: null, extraKmChargeInr: null },
+    ],
   },
   {
     id: "baleno",
@@ -181,6 +191,11 @@ export const cars: readonly Car[] = [
     faqTags: ["enquiry"],
     indexable: true,
     sortOrder: 3,
+    rentalPricing: [
+      { packageCode: "hourly", pricingStatus: "APPROVED", amountInr: 141, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "APPROVED", amountInr: 1700, includedKm: 180, extraKmChargeInr: 10 },
+      { packageCode: "24-hour", pricingStatus: "PRICE_ON_REQUEST", amountInr: null, includedKm: null, extraKmChargeInr: null },
+    ],
   },
   {
     id: "ertiga-1",
@@ -237,6 +252,11 @@ export const cars: readonly Car[] = [
     faqTags: ["enquiry", "ertiga"],
     indexable: true,
     sortOrder: 4,
+    rentalPricing: [
+      { packageCode: "hourly", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "24-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+    ],
   },
   {
     id: "xl6",
@@ -293,5 +313,10 @@ export const cars: readonly Car[] = [
     faqTags: ["enquiry", "xl6"],
     indexable: true,
     sortOrder: 5,
+    rentalPricing: [
+      { packageCode: "hourly", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "12-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+      { packageCode: "24-hour", pricingStatus: "PENDING", amountInr: null, includedKm: null, extraKmChargeInr: null },
+    ],
   },
 ] as const;
