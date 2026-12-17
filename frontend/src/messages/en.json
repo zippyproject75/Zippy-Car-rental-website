@@ -16,7 +16,8 @@
     "close": "Close",
     "breadcrumb": "Breadcrumb",
     "home": "Home",
-    "locationPune": "Pune"
+    "locationPune": "Pune",
+    "perDay": "/day"
   },
   "Meta": {
     "homeTitle": "Self-Drive Car Rental in Pune | Zippy Car Rental",

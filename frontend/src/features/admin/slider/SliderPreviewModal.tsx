@@ -1,10 +1,11 @@
 "use client";
 
 import { Eye, X } from "lucide-react";
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { HeroNew } from "@/components/sections/HeroNew";
 import { buttonClass } from "@/components/ui/button";
 import { getActiveOrderedSlides } from "@/lib/homepage-slider";
+import { getPublicCars } from "@/lib/catalog";
 import type { ResolvedHomepageSlide, SliderDraftSlide } from "@/types/homepage-slider";
 
 export function SliderPreviewModal({
@@ -17,6 +18,12 @@ export function SliderPreviewModal({
   onClose: () => void;
 }) {
   const titleId = useId();
+  const [cars, setCars] = useState<readonly import("@/types/car").Car[]>([]);
+
+  useEffect(() => {
+    // Fetch cars data for dynamic pricing in slider preview
+    getPublicCars().then(setCars).catch(console.error);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -85,7 +92,7 @@ export function SliderPreviewModal({
 
         {/* Renders the exact homepage HeroNew component with active slides */}
         <div className="bg-[#0d0e12]">
-          <HeroNew previewSlides={activePreviewSlides} />
+          <HeroNew previewSlides={activePreviewSlides} cars={cars} />
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@ export default async function HomePage({ params }: LocaleParams) {
   return (
     <>
       {/* ── SECTION 1: HERO — WHAT YOU OFFER AND WHERE ── */}
-      <HeroNew initialSlides={initialSlides} />
+      <HeroNew initialSlides={initialSlides} cars={cars} />
 
       {/* ── SEARCH BAR (Replace benefits strip) ── */}
       <RentalSearchBar />
