@@ -118,7 +118,7 @@ type Activity = {
 
 const panels: { id: Panel; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "vehicles", label: "Vehicles", icon: CarFront },
+  { id: "vehicles", label: "Vehicles & pricing", icon: CarFront },
   { id: "locations", label: "Pickup locations", icon: MapPin },
   { id: "enquiries", label: "Enquiries", icon: MessageSquareText },
   { id: "policies", label: "Policies", icon: FileText },
@@ -196,6 +196,7 @@ export function AdminConsole({
   const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState("");
   const [vehicleDraft, setVehicleDraft] = useState<Partial<Vehicle>>({});
+  const [pricingPackage, setPricingPackage] = useState<"12-hour" | "24-hour" | "hourly">("12-hour");
   const [newVehicle, setNewVehicle] = useState(false);
   const [newLocation, setNewLocation] = useState(false);
   const [selectedPolicyId, setSelectedPolicyId] = useState("");
@@ -316,6 +317,44 @@ export function AdminConsole({
       }
       await loadPanel("vehicles");
     }, "Vehicle archived.");
+  }
+
+  async function savePricing(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedVehicleId) return;
+    const form = new FormData(event.currentTarget);
+    const amount = String(form.get("amountInr") ?? "");
+    const included = String(form.get("includedKm") ?? "");
+    const extra = String(form.get("extraKmChargeInr") ?? "");
+    const status = String(form.get("pricingStatus"));
+
+    // Client-side validation
+    if (status === "APPROVED") {
+      if (amount === "" || isNaN(Number(amount))) {
+        setNotice("Approved pricing requires a valid price.");
+        return;
+      }
+      const priceValue = Number(amount);
+      if (priceValue <= 0) {
+        setNotice("Approved pricing must be greater than zero.");
+        return;
+      }
+    }
+
+    await perform(async () => {
+      await requestJson(`/api/admin/vehicles/${selectedVehicleId}/pricing`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageCode: String(form.get("packageCode")),
+          pricingStatus: status,
+          amountInr: status === "APPROVED" && amount !== "" ? Number(amount) : null,
+          includedKm: included ? Number(included) : null,
+          extraKmChargeInr: extra ? Number(extra) : null,
+        }),
+      });
+      await loadPanel("vehicles");
+    }, "Pricing updated and recorded in the audit history.");
   }
 
   async function uploadPhoto(event: FormEvent<HTMLFormElement>) {
@@ -711,6 +750,117 @@ export function AdminConsole({
 
                   {!newVehicle && selectedVehicle ? (
                     <>
+                      <form
+                        key={`${selectedVehicle.id}-${pricingPackage}-${selectedVehicle.updatedAt}`}
+                        className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2"
+                        onSubmit={(event) => void savePricing(event)}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                          <h3 className="font-semibold text-ink">Package pricing</h3>
+                          <div
+                            className="flex flex-wrap gap-1.5"
+                            role="group"
+                            aria-label="Select pricing package"
+                          >
+                            {(["12-hour", "24-hour", "hourly"] as const).map((pkg) => {
+                              const existing = selectedVehicle.pricing.find(
+                                (item) => item.packageCode === pkg,
+                              );
+                              const active = pricingPackage === pkg;
+                              return (
+                                <button
+                                  key={pkg}
+                                  type="button"
+                                  onClick={() => setPricingPackage(pkg)}
+                                  aria-pressed={active}
+                                  className={`min-h-9 rounded-control border px-3 py-1 text-xs font-semibold transition-colors ${
+                                    active
+                                      ? "border-accent bg-accent text-on-accent"
+                                      : "border-line bg-canvas text-ink-2 hover:bg-muted"
+                                  }`}
+                                >
+                                  {pkg}
+                                  {existing?.pricingStatus === "APPROVED" &&
+                                  existing.amountInr !== null
+                                    ? ` (₹${existing.amountInr})`
+                                    : ""}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        {(() => {
+                          const current = selectedVehicle.pricing.find(
+                            (item) => item.packageCode === pricingPackage,
+                          );
+                          return (
+                            <>
+                              <label className={labelClass}>
+                                Package
+                                <select
+                                  name="packageCode"
+                                  className={inputClass}
+                                  value={pricingPackage}
+                                  onChange={(event) =>
+                                    setPricingPackage(
+                                      event.target.value as "12-hour" | "24-hour" | "hourly",
+                                    )
+                                  }
+                                >
+                                  <option value="12-hour">12-hour</option>
+                                  <option value="24-hour">24-hour</option>
+                                  <option value="hourly">hourly</option>
+                                </select>
+                              </label>
+                              <label className={labelClass}>
+                                Status
+                                <select
+                                  name="pricingStatus"
+                                  className={inputClass}
+                                  defaultValue={current?.pricingStatus ?? "PENDING"}
+                                >
+                                  <option value="APPROVED">Approved price</option>
+                                  <option value="PENDING">Pending confirmation</option>
+                                  <option value="PRICE_ON_REQUEST">Price on request</option>
+                                </select>
+                              </label>
+                              <label className={labelClass}>
+                                Price (INR)
+                                <input
+                                  name="amountInr"
+                                  className={inputClass}
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  defaultValue={current?.amountInr ?? ""}
+                                />
+                              </label>
+                              <label className={labelClass}>
+                                Included kilometres
+                                <input
+                                  name="includedKm"
+                                  className={inputClass}
+                                  type="number"
+                                  defaultValue={current?.includedKm ?? ""}
+                                />
+                              </label>
+                              <label className={labelClass}>
+                                Extra km charge (INR)
+                                <input
+                                  name="extraKmChargeInr"
+                                  className={inputClass}
+                                  type="number"
+                                  defaultValue={current?.extraKmChargeInr ?? ""}
+                                />
+                              </label>
+                              <button className={buttonClass} type="submit" disabled={busy}>
+                                Save {pricingPackage} pricing
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </form>
+
                       <div className="border-t border-line pt-5">
                         <h3 className="font-semibold text-ink">Vehicle photographs</h3>
                         <form
