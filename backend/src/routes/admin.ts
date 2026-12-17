@@ -625,6 +625,7 @@ export function registerAdminRoutes(app: FastifyInstance) {
         e.pickup_location_snapshot AS "pickupLocation", e.pickup_at AS "pickupAt",
         e.return_at AS "returnAt",
         COALESCE(NULLIF(e.customer_name, ''), cp.display_name) AS "customerName",
+        cp.phone AS "customerPhone",
         e.customer_note AS "customerNote", e.status, e.internal_notes AS "internalNotes",
         e.price_snapshot AS "priceSnapshot", e.created_at AS "createdAt", e.updated_at AS "updatedAt"
       FROM enquiries e
