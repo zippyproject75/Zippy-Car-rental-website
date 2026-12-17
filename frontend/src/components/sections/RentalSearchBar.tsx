@@ -27,7 +27,7 @@ import type { RequestField, RequestErrorCode } from "@/types/booking";
 function CalendarLoading() {
   const t = useTranslations("SearchBar");
   return (
-    <p className="grid h-72 place-items-center text-sm text-white/50">
+    <p className="grid h-72 place-items-center text-sm text-ink-3">
       {t("loadingCalendar")}
     </p>
   );
@@ -99,9 +99,9 @@ function DateButton({
         id={id}
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center text-left text-sm sm:text-[0.9375rem] font-medium text-white/90 hover:text-white transition-colors focus:outline-none truncate"
+        className="w-full flex items-center text-left text-sm sm:text-[0.9375rem] font-medium text-ink hover:text-ink-2 transition-colors focus:outline-none truncate"
       >
-        <span className={cn("truncate tabular-nums", display ? "text-white" : "text-white/80")}>
+        <span className={cn("truncate tabular-nums", display ? "text-ink" : "text-ink-2")}>
           {display ?? t("chooseDate")}
         </span>
       </button>
@@ -115,15 +115,15 @@ function DateButton({
         onClick={(e) => {
           if (e.target === e.currentTarget) setOpen(false);
         }}
-        className="m-auto w-full max-w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#1a1a1d] p-0 text-white shadow-2xl max-sm:mb-0 max-sm:max-w-full max-sm:rounded-b-none"
+        className="m-auto w-full max-w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-muted p-0 text-ink shadow-2xl max-sm:mb-0 max-sm:max-w-full max-sm:rounded-b-none"
       >
         <div className="p-5">
           <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 className="font-bold text-base text-white">{t("selectDateTitle")}</h2>
+            <h2 className="font-bold text-base text-ink">{t("selectDateTitle")}</h2>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex size-9 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+              className="inline-flex size-9 items-center justify-center rounded-lg hover:bg-sunken transition-colors"
             >
               <X aria-hidden className="size-4" />
               <span className="sr-only">{tc("close")}</span>
@@ -155,7 +155,7 @@ function DateButton({
 
 function FieldErr({ msg }: { msg?: string }) {
   if (!msg) return null;
-  return <p className="text-red-400 text-xs mt-1.5">{msg}</p>;
+  return <p className="text-danger text-xs mt-1.5">{msg}</p>;
 }
 
 const LOCATION_KEYS = [
@@ -272,20 +272,20 @@ export function RentalSearchBar() {
   return (
     <section
       aria-label={t("sectionLabel")}
-      className="relative z-20 bg-[#0b0b0d] py-4 sm:py-5 border-y border-white/5"
+      className="relative z-20 bg-sunken py-4 sm:py-5 border-y border-line"
     >
       <div className="container-site">
-        <div className="bg-[#121215] border border-white/10 rounded-2xl p-3 sm:p-4 shadow-2xl">
+        <div className="bg-raised border border-line rounded-2xl p-3 sm:p-4 shadow-2xl dark:shadow-raised">
           <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1.1fr_1.1fr_auto] gap-2.5 sm:gap-3 items-stretch">
             {/* ── FIELD 1: PICKUP LOCATION ── */}
             <div
               className={cn(
-                "relative flex flex-col justify-between rounded-xl bg-[#1c1c21] border transition-all p-3 min-h-[4.5rem]",
-                locationErr ? "border-red-500/60" : "border-white/10 hover:border-white/20",
+                "relative flex flex-col justify-between rounded-xl bg-muted border transition-all p-3 min-h-[4.5rem]",
+                locationErr ? "border-danger" : "border-line hover:border-line-strong",
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-[#d4b373]">
-                <MapPin aria-hidden className="size-3.5 shrink-0 text-[#d4b373]" />
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-accent-ink dark:text-accent">
+                <MapPin aria-hidden className="size-3.5 shrink-0 text-accent-ink dark:text-accent" />
                 <span>{t("pickupLocation")}</span>
               </div>
               <div ref={dropRef} className="relative mt-1">
@@ -299,7 +299,7 @@ export function RentalSearchBar() {
                   <span
                     className={cn(
                       "text-sm sm:text-[0.9375rem] font-medium truncate",
-                      selectedLocationLabel ? "text-white font-semibold" : "text-white/80",
+                      selectedLocationLabel ? "text-ink font-semibold" : "text-ink-2",
                     )}
                   >
                     {selectedLocationLabel ?? t("chooseLocation")}
@@ -307,7 +307,7 @@ export function RentalSearchBar() {
                   <ChevronDown
                     aria-hidden
                     className={cn(
-                      "size-4 shrink-0 text-white/50 transition-transform",
+                      "size-4 shrink-0 text-ink-3 transition-transform",
                       dropOpen && "rotate-180",
                     )}
                   />
@@ -316,7 +316,7 @@ export function RentalSearchBar() {
                 {dropOpen && (
                   <ul
                     role="listbox"
-                    className="absolute left-0 right-0 top-full mt-2.5 z-50 bg-[#1c1c21] border border-white/15 rounded-xl shadow-2xl overflow-hidden py-1"
+                    className="absolute left-0 right-0 top-full mt-2.5 z-50 bg-muted border border-line rounded-xl shadow-2xl overflow-hidden py-1"
                   >
                     {locationOptions.map((item) => (
                       <li
@@ -326,8 +326,8 @@ export function RentalSearchBar() {
                         className={cn(
                           "px-4 py-2.5 text-sm cursor-pointer transition-colors flex items-center justify-between gap-2",
                           item.id === locationId
-                            ? "bg-[#d4b373]/15 text-[#d4b373] font-semibold"
-                            : "text-white hover:bg-white/10",
+                            ? "bg-accent/15 text-accent font-semibold"
+                            : "text-ink hover:bg-sunken",
                         )}
                         onClick={() => {
                           setLocationId(item.id);
@@ -337,7 +337,7 @@ export function RentalSearchBar() {
                       >
                         <span className="truncate">{item.label}</span>
                         {item.id === locationId && (
-                          <span className="text-xs text-[#d4b373] shrink-0">{t("selected")}</span>
+                          <span className="text-xs text-accent shrink-0">{t("selected")}</span>
                         )}
                       </li>
                     ))}
@@ -350,14 +350,14 @@ export function RentalSearchBar() {
             {/* ── FIELD 2: PICKUP DATE & TIME ── */}
             <div
               className={cn(
-                "flex flex-col justify-between rounded-xl bg-[#1c1c21] border transition-all p-3 min-h-[4.5rem]",
+                "flex flex-col justify-between rounded-xl bg-muted border transition-all p-3 min-h-[4.5rem]",
                 pickupDateErr || pickupTimeErr
-                  ? "border-red-500/60"
-                  : "border-white/10 hover:border-white/20",
+                  ? "border-danger"
+                  : "border-line hover:border-line-strong",
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-[#d4b373]">
-                <CalendarDays aria-hidden className="size-3.5 shrink-0 text-[#d4b373]" />
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-accent-ink dark:text-accent">
+                <CalendarDays aria-hidden className="size-3.5 shrink-0 text-accent-ink dark:text-accent" />
                 <span>{t("pickupDateTime")}</span>
               </div>
               <div className="mt-1 flex items-center justify-between gap-2">
@@ -372,7 +372,7 @@ export function RentalSearchBar() {
                     setPickupDateErr(undefined);
                   }}
                 />
-                <span className="text-white/20 select-none" aria-hidden>
+                <span className="text-ink-3/30 select-none" aria-hidden>
                   |
                 </span>
                 <div className="relative shrink-0 flex items-center">
@@ -382,21 +382,21 @@ export function RentalSearchBar() {
                       setPickupTime(e.target.value);
                       setPickupTimeErr(undefined);
                     }}
-                    className="bg-transparent text-sm sm:text-[0.9375rem] font-medium text-white/90 focus:outline-none cursor-pointer pr-4 appearance-none"
+                    className="bg-transparent text-sm sm:text-[0.9375rem] font-medium text-ink focus:outline-none cursor-pointer pr-4 appearance-none"
                     aria-label={t("pickupDateTime")}
                   >
-                    <option value="" disabled className="bg-[#1c1c21] text-white/60">
+                    <option value="" disabled className="bg-muted text-ink-3">
                       {t("time")}
                     </option>
                     {slots.map((s) => (
-                      <option key={s} value={s} className="bg-[#1c1c21] text-white">
+                      <option key={s} value={s} className="bg-muted text-ink">
                         {s}
                       </option>
                     ))}
                   </select>
                   <Clock
                     aria-hidden
-                    className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 size-3.5 text-white/40"
+                    className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 size-3.5 text-ink-3"
                   />
                 </div>
               </div>
@@ -406,14 +406,14 @@ export function RentalSearchBar() {
             {/* ── FIELD 3: DROP DATE & TIME ── */}
             <div
               className={cn(
-                "flex flex-col justify-between rounded-xl bg-[#1c1c21] border transition-all p-3 min-h-[4.5rem]",
+                "flex flex-col justify-between rounded-xl bg-muted border transition-all p-3 min-h-[4.5rem]",
                 returnDateErr || returnTimeErr
-                  ? "border-red-500/60"
-                  : "border-white/10 hover:border-white/20",
+                  ? "border-danger"
+                  : "border-line hover:border-line-strong",
               )}
             >
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-[#d4b373]">
-                <CalendarDays aria-hidden className="size-3.5 shrink-0 text-[#d4b373]" />
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold tracking-[0.1em] uppercase text-accent-ink dark:text-accent">
+                <CalendarDays aria-hidden className="size-3.5 shrink-0 text-accent-ink dark:text-accent" />
                 <span>{t("dropDateTime")}</span>
               </div>
               <div className="mt-1 flex items-center justify-between gap-2">
@@ -428,7 +428,7 @@ export function RentalSearchBar() {
                     setReturnDateErr(undefined);
                   }}
                 />
-                <span className="text-white/20 select-none" aria-hidden>
+                <span className="text-ink-3/30 select-none" aria-hidden>
                   |
                 </span>
                 <div className="relative shrink-0 flex items-center">
@@ -438,21 +438,21 @@ export function RentalSearchBar() {
                       setReturnTime(e.target.value);
                       setReturnTimeErr(undefined);
                     }}
-                    className="bg-transparent text-sm sm:text-[0.9375rem] font-medium text-white/90 focus:outline-none cursor-pointer pr-4 appearance-none"
+                    className="bg-transparent text-sm sm:text-[0.9375rem] font-medium text-ink focus:outline-none cursor-pointer pr-4 appearance-none"
                     aria-label={t("dropDateTime")}
                   >
-                    <option value="" disabled className="bg-[#1c1c21] text-white/60">
+                    <option value="" disabled className="bg-muted text-ink-3">
                       {t("time")}
                     </option>
                     {slots.map((s) => (
-                      <option key={s} value={s} className="bg-[#1c1c21] text-white">
+                      <option key={s} value={s} className="bg-muted text-ink">
                         {s}
                       </option>
                     ))}
                   </select>
                   <Clock
                     aria-hidden
-                    className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 size-3.5 text-white/40"
+                    className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 size-3.5 text-ink-3"
                   />
                 </div>
               </div>
@@ -463,7 +463,7 @@ export function RentalSearchBar() {
             <button
               type="button"
               onClick={handleFindCars}
-              className="w-full lg:w-auto h-full min-h-[4.5rem] flex items-center justify-center gap-2 px-6 sm:px-8 py-3 bg-[#d4b373] hover:bg-[#c5a260] active:scale-[0.98] text-[#14120d] font-bold text-sm sm:text-base rounded-xl transition-all shadow-md shrink-0 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#d4b373]/60"
+              className="w-full lg:w-auto h-full min-h-[4.5rem] flex items-center justify-center gap-2 px-6 sm:px-8 py-3 bg-accent hover:bg-accent-hover active:scale-[0.98] text-on-accent font-bold text-sm sm:text-base rounded-xl transition-all shadow-md shrink-0 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-accent/60"
             >
               <Search aria-hidden className="size-4.5 stroke-[2.5]" />
               <span>{t("findCars")}</span>

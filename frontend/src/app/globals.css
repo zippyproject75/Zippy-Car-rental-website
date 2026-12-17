@@ -874,3 +874,98 @@ dialog.closing {
     animation: none !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   CALENDAR THEME STYLES (react-day-picker)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Base calendar container ── */
+.zippy-calendar {
+  --rdp-background-color: var(--muted);
+  --rdp-cell-background-color: transparent;
+  --rdp-accent-background-color: var(--accent);
+  --rdp-accent-text-color: var(--on-accent);
+  --rdp-text-color: var(--ink);
+  --rdp-muted-text-color: var(--ink-3);
+  --rdp-outside-text-color: var(--ink-3);
+  --rdp-selected-text-color: var(--on-accent);
+  --rdp-nav-color: var(--ink);
+  --rdp-day-selected-background-color: var(--accent);
+  --rdp-day-selected-text-color: var(--on-accent);
+  --rdp-day-hover-background-color: var(--sunken);
+  --rdp-day-disabled-text-color: var(--ink-3);
+  --rdp-day-disabled-opacity: 0.4;
+  --rdp-border-color: var(--line);
+  --rdp-range-middle-background-color: var(--accent);
+  --rdp-range-middle-text-color: var(--on-accent);
+  --rdp-range-start-end-background-color: var(--accent);
+  --rdp-range-start-end-text-color: var(--on-accent);
+}
+
+/* ── Calendar button styles ── */
+.zippy-calendar button {
+  color: var(--rdp-text-color);
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+}
+
+.zippy-calendar button:disabled {
+  opacity: var(--rdp-day-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.zippy-calendar .rdp-day {
+  background-color: var(--rdp-cell-background-color);
+  color: var(--rdp-text-color);
+}
+
+.zippy-calendar .rdp-day:hover:not([disabled]) {
+  background-color: var(--rdp-day-hover-background-color);
+}
+
+.zippy-calendar .rdp-day_selected {
+  background-color: var(--rdp-day-selected-background-color) !important;
+  color: var(--rdp-day-selected-text-color) !important;
+  font-weight: 600;
+}
+
+.zippy-calendar .rdp-day_outside {
+  color: var(--rdp-outside-text-color);
+  opacity: 0.5;
+}
+
+.zippy-calendar .rdp-day_disabled {
+  color: var(--rdp-day-disabled-text-color);
+  opacity: var(--rdp-day-disabled-opacity);
+}
+
+/* ── Navigation buttons ── */
+.zippy-calendar .rdp-nav_button {
+  color: var(--rdp-nav-color);
+  background-color: transparent;
+}
+
+.zippy-calendar .rdp-nav_button:hover {
+  background-color: var(--rdp-day-hover-background-color);
+}
+
+/* ── Month caption ── */
+.zippy-calendar .rdp-caption_label {
+  color: var(--rdp-text-color);
+  font-weight: 600;
+}
+
+/* ── Weekday labels ── */
+.zippy-calendar .rdp-head_cell {
+  color: var(--rdp-muted-text-color);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+/* ── Today indicator ── */
+.zippy-calendar .rdp-day_today {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 2px;
+}
