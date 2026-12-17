@@ -148,13 +148,7 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
                   </div>
                   <div className="flex-1 text-left">
                     <p className="font-display font-bold text-ink">{car.displayName}</p>
-                    {carRate ? (
-                      <p className="text-sm text-ink-2">
-                        {formatInr(carRate.amountInr, locale)}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
-                    )}
+                    <p className="text-sm text-ink-3">{tc("priceOnRequest")}</p>
                   </div>
                   {isSelected && (
                     <div className="absolute top-2 right-2 h-5 w-5 rounded-full bg-accent flex items-center justify-center">
@@ -300,35 +294,6 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
           <p className="font-display text-4xl font-bold text-ink dark:text-ink">
             {hasEstimate ? formatInr(totalAmount, locale) : selectedCar ? tc("priceOnRequest") : "—"}
           </p>
-        </div>
-
-        <div className="space-y-4 border-t border-line pt-4 dark:border-line-strong">
-          <h3 className="eyebrow text-accent-ink">{t("fareCalculation")}</h3>
-
-          <div className="space-y-3">
-            <div className="flex justify-between text-sm">
-              <span className="text-ink-2 dark:text-ink-3">{t("baseCalculation")}</span>
-              <span className="text-ink font-medium dark:text-ink">
-                {hasEstimate
-                  ? pricingMode === "12-hour" && packagePrice
-                    ? t("packageCalculationValue")
-                    : t("hourlyCalculationValue", {
-                        hours: effectiveHours,
-                        rate: formatInr(rate?.amountInr || 0, locale),
-                      })
-                  : selectedCar
-                    ? tc("priceOnRequest")
-                    : "-"}
-              </span>
-            </div>
-
-            <div className="flex justify-between text-sm">
-              <span className="text-ink-2 dark:text-ink-3">{t("subtotal")}</span>
-              <span className="text-ink font-medium dark:text-ink">
-                {selectedCar ? formatInr(baseAmount, locale) : formatInr(0, locale)}
-              </span>
-            </div>
-          </div>
         </div>
 
         <div className="border-t border-line pt-4 dark:border-line-strong">
