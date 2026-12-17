@@ -243,7 +243,6 @@ export function carProductJsonLd(
     | "make"
     | "model"
     | "slug"
-    | "unitNumber"
     | "unitIdentifier"
     | "images"
     | "isAvailable"
@@ -254,8 +253,7 @@ export function carProductJsonLd(
 ): JsonLd | null {
   if (!ctx.isProduction || !ctx.siteUrl) return null;
   const carUrl = fullUrl(ctx.siteUrl, locale, `/cars/${car.slug}`);
-  const unitLabel = car.unitIdentifier;
-  const name = unitLabel ? `${car.displayName} — ${unitLabel}` : car.displayName;
+  const name = car.displayName;
   const imageUrl = car.images?.primary?.src
     ? car.images.primary.src.startsWith("http")
       ? car.images.primary.src

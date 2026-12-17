@@ -45,13 +45,12 @@ async function resolve(params: Params["params"]) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, car } = await resolve(params);
   const t = await getTranslations({ locale, namespace: "Meta" });
-  const unit = car.unitIdentifier ?? car.unitNumber;
-  const values = { car: car.displayName, unit: unit ?? 0 };
+  const values = { car: car.displayName };
   return buildMetadata({
     locale,
     path: `/cars/${car.slug}`,
-    title: t(unit ? "carTitleUnit" : "carTitle", values),
-    description: t(unit ? "carDescriptionUnit" : "carDescription", values),
+    title: t("carTitle", values),
+    description: t("carDescription", values),
     contentIndexable: car.indexable,
     image: car.images.primary
       ? {
@@ -78,7 +77,6 @@ export default async function CarPage({ params }: Params) {
   const user = "user" in userResult ? userResult.user : null;
   const bookingProps = await getBookingFormProps(locale, catalog);
   const bookingReturnPath = localizedPath(locale, `/book?car=${encodeURIComponent(car.slug)}`);
-  const unit = car.unitIdentifier;
   const specs = getPublicSpecs(car, env.showPendingContent);
   const description = visibleFact(car.description, env.showPendingContent);
   const branches = getPublishedBranches(env.showPendingContent);
@@ -88,11 +86,9 @@ export default async function CarPage({ params }: Params) {
   const crumbs = [
     { label: t("Common.home"), href: "/" },
     { label: t("Car.breadcrumbCars"), href: "/cars" },
-    { label: unit ? `${car.model} ${unit}` : car.model },
+    { label: car.model },
   ];
-  const intro = unit
-    ? t("Car.introUnit", { car: car.displayName, unit })
-    : t("Car.intro", { car: car.displayName });
+  const intro = t("Car.intro", { car: car.displayName });
 
   return (
     <>
@@ -126,11 +122,6 @@ export default async function CarPage({ params }: Params) {
             <div>
               <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl">
                 {car.model.toUpperCase()}
-                {unit ? (
-                  <span className="mt-2 block text-2xl font-bold text-accent sm:text-3xl">
-                    {unit}
-                  </span>
-                ) : null}
               </h1>
             </div>
 
@@ -283,10 +274,7 @@ export default async function CarPage({ params }: Params) {
         data={breadcrumbJsonLd([
           { name: t("Common.home"), url: absoluteUrl(localizedPath(locale, "/")) },
           { name: t("Car.breadcrumbCars"), url: absoluteUrl(localizedPath(locale, "/cars")) },
-          {
-            name: unit ? `${car.displayName} ${unit}` : car.displayName,
-            url: absoluteUrl(localizedPath(locale, `/cars/${car.slug}`)),
-          },
+          { name: car.displayName, url: absoluteUrl(localizedPath(locale, `/cars/${car.slug}`)) },
         ])}
       />
       <JsonLd data={carProductJsonLd(car, locale)} />

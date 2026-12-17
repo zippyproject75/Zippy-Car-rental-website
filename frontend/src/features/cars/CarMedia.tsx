@@ -33,7 +33,6 @@ export function CarMedia({
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const photo = car.images.primary;
-  const unit = car.unitIdentifier;
 
   // Get all images (primary + gallery)
   const allImages = [photo, ...(car.images.gallery || [])];
@@ -109,7 +108,7 @@ export function CarMedia({
     <div
       role="img"
       aria-label={t("Placeholder.alt", {
-        car: unit ? `${car.displayName} — ${unit}` : car.displayName,
+        car: car.displayName,
       })}
       className={cn(
         "media-placeholder relative flex flex-col items-center justify-center p-6 text-center text-ink-3",

@@ -220,9 +220,9 @@ export const cars: readonly Car[] = [
         width: 1280,
         height: 960,
         alt: {
-          en: "Maruti Suzuki Ertiga (Vehicle 1) in Pune",
-          hi: "पुणे में मारुति सुजुकी अर्टिगा (वाहन 1)",
-          mr: "पुण्यातील मारुती सुझुकी एर्टिगा (वाहन 1)",
+          en: "Maruti Suzuki Ertiga in Pune",
+          hi: "पुणे में मारुति सुजुकी अर्टिगा",
+          mr: "पुण्यातील मारुती सुझुकी एर्टिगा",
         },
       },
       gallery: [
@@ -280,9 +280,9 @@ export const cars: readonly Car[] = [
         width: 1600,
         height: 900,
         alt: {
-          en: "Maruti Suzuki XL6 (Vehicle 2) in Pune",
-          hi: "पुणे में मारुति सुजुकी XL6 (वाहन 2)",
-          mr: "पुण्यातील मारुती सुझुकी XL6 (वाहन 2)",
+          en: "Maruti Suzuki XL6 in Pune",
+          hi: "पुणे में मारुति सुजुकी XL6",
+          mr: "पुण्यातील मारुती सुझुकी XL6",
         },
       },
       gallery: [

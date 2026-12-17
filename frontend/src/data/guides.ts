@@ -132,17 +132,17 @@ export const guides: readonly Guide[] = [
                 en: [
                   "Compact SUV — Maruti Suzuki Fronx or Brezza: good for city driving, Pune–Lonavala–Mahabaleshwar routes and small families. Brezza's diesel engine suits longer highway runs.",
                   "Hatchback — Maruti Suzuki Baleno: the most economical city option for solo trips, airport runs and short getaways.",
-                  "7-seater MPV — Maruti Suzuki Ertiga or XL6: for families and groups; two Ertiga/XL6 units are available as Vehicle 1 and Vehicle 2.",
+                  "7-seater MPV — Maruti Suzuki Ertiga or XL6: for families and groups.",
                 ],
                 hi: [
                   "कॉम्पैक्ट SUV — Maruti Suzuki Fronx या Brezza: शहरी ड्राइविंग, पुणे–लोनावला–महाबलेश्वर रूट और छोटे परिवारों के लिए अच्छा। Brezza का डीज़ल इंजन लंबे हाईवे ट्रिप के लिए उपयुक्त है।",
                   "हैचबैक — Maruti Suzuki Baleno: सोलो यात्रा, एयरपोर्ट और छोटी ट्रिप के लिए सबसे किफायती शहरी विकल्प।",
-                  "7-सीटर MPV — Maruti Suzuki Ertiga या XL6: परिवारों और समूहों के लिए; Ertiga/XL6 की दो इकाइयाँ Vehicle 1 और Vehicle 2 के रूप में उपलब्ध हैं।",
+                  "7-सीटर MPV — Maruti Suzuki Ertiga या XL6: परिवारों और समूहों के लिए",
                 ],
                 mr: [
                   "कॉम्पॅक्ट SUV — Maruti Suzuki Fronx किंवा Brezza: शहरी ड्रायव्हिंग, पुणे–लोणावळा–महाबलेश्वर मार्ग आणि लहान कुटुंबांसाठी चांगले. Brezza चे डिझेल इंजिन लांब हायवे प्रवासासाठी योग्य आहे.",
                   "हॅचबॅक — Maruti Suzuki Baleno: एकट्या प्रवास, विमानतळ आणि छोट्या सहलींसाठी सर्वात किफायतशीर शहरी पर्याय.",
-                  "7-सीटर MPV — Maruti Suzuki Ertiga किंवा XL6: कुटुंबे आणि गटांसाठी; Ertiga/XL6 चे दोन घटक Vehicle 1 आणि Vehicle 2 म्हणून उपलब्ध आहेत.",
+                  "7-सीटर MPV — Maruti Suzuki Ertiga किंवा XL6: कुटुंबे आणि गटांसाठी",
                 ],
               },
             },
