@@ -548,7 +548,7 @@
     "package24HourHint": "जास्तीत जास्त 24-तासांपर्यंत भाडे. किंमत Zippy द्वारे निश्चित केली जाईल.",
     "packagePrice": "पॅकेज किंमत",
     "freeKm": "समाविष्ट किलोमीटर",
-    "extraHourCharges": "अतिरिक्त तास शुल्क",
+    "extraHourCharges": "कालावधी मर्यादा",
     "submit": "बुक करा (WhatsApp वर कनेक्ट करा)",
     "errorSummary": "कृपया {count, plural, one {# फील्ड} other {# फील्ड्स}} दुरुस्त करा.",
     "errors": {
@@ -566,7 +566,8 @@
       "branchRequired": "पिकअप शाखा निवडा.",
       "pickupLocationRequired": "पिकअप ठिकाण निवडा.",
       "deliveryAddressRequired": "डिलिव्हरी पत्ता आवश्यक आहे.",
-      "termsRequired": "पुढे जाण्यासाठी तुम्ही अटी आणि शर्ती मान्य करणे आवश्यक आहे."
+      "termsRequired": "पुढे जाण्यासाठी तुम्ही अटी आणि शर्ती मान्य करणे आवश्यक आहे.",
+      "durationExceedsPackage": "कालावधी या पॅकेजसाठी {limit} तासांपेक्षा जास्त असू शकत नाही."
     },
     "cash": "रोख",
     "doorstepTitle": "घरपोच डिलिव्हरी",

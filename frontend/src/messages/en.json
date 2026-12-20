@@ -385,7 +385,7 @@
     "package24HourHint": "Up to 24-hour rental. Pricing will be confirmed by Zippy.",
     "packagePrice": "Package price",
     "freeKm": "Free kilometres",
-    "extraHourCharges": "Extra Hour Charges",
+    "extraHourCharges": "Duration Limit",
     "submit": "Book (connect on whatsapp)",
     "errorSummary": "Please correct {count, plural, one {# field} other {# fields}}.",
     "errors": {
@@ -403,7 +403,8 @@
       "branchRequired": "Select a pickup branch.",
       "pickupLocationRequired": "Select a pickup location.",
       "deliveryAddressRequired": "Delivery address is required.",
-      "termsRequired": "You must accept the terms to proceed."
+      "termsRequired": "You must accept the terms to proceed.",
+      "durationExceedsPackage": "Duration cannot exceed {limit} hours for this package."
     },
     "cash": "Cash",
     "doorstepTitle": "Doorstep Delivery",

@@ -93,7 +93,7 @@ type PackageType = "12-hour" | "24-hour";
 type DeliveryModeType = "self-pickup" | "doorstep";
 type SecurityDepositType = "cash" | "bike";
 type PaymentMethodType = "cash" | "upi";
-type FieldKey = RequestField | "pickupLocationId" | "deliveryAddress" | "terms";
+type FieldKey = RequestField | "pickupLocationId" | "deliveryAddress" | "terms" | "returnTime";
 type Errors = Partial<Record<FieldKey, string>>;
 
 const BOOKING_AMOUNT_INR = 1000;
@@ -370,6 +370,23 @@ export function BookingForm({
       next.deliveryAddress = t("errors.deliveryAddressRequired");
     }
     if (!acceptedTerms) next.terms = t("errors.termsRequired");
+
+    // Validate duration doesn't exceed package limit
+    if (pickupDate && pickupTime && returnDate && returnTime) {
+      const pickupAt = parseBusinessDateTime(pickupDate, pickupTime);
+      const returnAt = parseBusinessDateTime(returnDate, returnTime);
+      if (pickupAt && returnAt) {
+        const durationMinutes = (returnAt.getTime() - pickupAt.getTime()) / (1000 * 60);
+        const packageLimitHours = selectedPackage === "12-hour" ? 12 : 24;
+        const packageLimitMinutes = packageLimitHours * 60;
+        if (durationMinutes > packageLimitMinutes) {
+          next.returnTime = t("errors.durationExceedsPackage", {
+            limit: packageLimitHours,
+          });
+        }
+      }
+    }
+
     return next;
   }
 
@@ -1272,7 +1289,7 @@ export function BookingForm({
                 </button>
               </div>
               <p className="text-xs leading-relaxed text-ink-3">
-                Choose any duration within the selected package. Extra hours beyond the package limit will be charged at ₹150/hour.
+                Choose any duration up to {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}.
               </p>
             </div>
 
@@ -1449,7 +1466,7 @@ export function BookingForm({
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
                   <dt className="text-ink-2 mb-1 sm:mb-0">{t("extraHourCharges")}</dt>
                   <dd className="font-medium text-ink sm:text-right break-words">
-                    ₹150 per extra hour beyond {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
+                    Duration must not exceed {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
                   </dd>
                 </div>
                 {!rentalSummary.valid && (

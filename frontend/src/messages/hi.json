@@ -548,7 +548,7 @@
     "package24HourHint": "अधिकतम 24-घंटे तक किराया। कीमत की पुष्टि Zippy द्वारा की जाएगी।",
     "packagePrice": "पैकेज मूल्य",
     "freeKm": "शामिल किलोमीटर",
-    "extraHourCharges": "अतिरिक्त घंटा शुल्क",
+    "extraHourCharges": "अवधि सीमा",
     "submit": "बुक करें (WhatsApp पर जुड़ें)",
     "errorSummary": "कृपया {count, plural, one {# फ़ील्ड} other {# फ़ील्ड}} सुधारें।",
     "errors": {
@@ -566,7 +566,8 @@
       "branchRequired": "पिकअप शाखा चुनें।",
       "pickupLocationRequired": "पिकअप स्थान चुनें।",
       "deliveryAddressRequired": "डिलीवरी पता आवश्यक है।",
-      "termsRequired": "आगे बढ़ने के लिए आपको नियम और शर्तें स्वीकार करनी होंगी।"
+      "termsRequired": "आगे बढ़ने के लिए आपको नियम और शर्तें स्वीकार करनी होंगी।",
+      "durationExceedsPackage": "अवधि इस पैकेज के लिए {limit} घंटे से अधिक नहीं हो सकती।"
     },
     "cash": "नकद",
     "doorstepTitle": "डोरस्टेप डिलीवरी",
