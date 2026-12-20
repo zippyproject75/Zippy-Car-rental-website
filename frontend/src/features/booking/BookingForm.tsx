@@ -1274,6 +1274,9 @@ export function BookingForm({
             {/* Rental Package Selector */}
             <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
               <label className="text-sm font-semibold text-ink">{t("packageLabel")}</label>
+              <p className="text-xs text-ink-2 leading-relaxed">
+                ₹150 per extra hour will be charged above {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
+              </p>
               <div className="flex gap-2 rounded-lg bg-muted p-1.5 w-full max-w-full">
                 <button
                   type="button"
@@ -1308,9 +1311,6 @@ export function BookingForm({
                   )}
                 </button>
               </div>
-              <p className="text-xs leading-relaxed text-ink-3">
-                {selectedPackage === "12-hour" ? t("package12HourHint") : t("package24HourHint")}
-              </p>
             </div>
 
             <fieldset className="grid gap-5 sm:grid-cols-2 w-full max-w-full overflow-hidden">
@@ -1504,11 +1504,8 @@ export function BookingForm({
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
                   <dt className="text-ink-2 mb-1 sm:mb-0">{t("extraHourCharges")}</dt>
                   <dd className="font-medium text-ink sm:text-right break-words">
-                    {formatInr(150, locale)} per {tDuration("hours", { count: 1 })}
+                    ₹150 per extra hour will be charged
                   </dd>
-                </div>
-                <div className="text-xs text-ink-2 leading-relaxed">
-                  {t("extraHourNote")}
                 </div>
                 {!rentalSummary.valid && (
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
@@ -1633,7 +1630,7 @@ export function BookingForm({
                 {contacts.phones[0] ? (
                   <a
                     href={`tel:${contacts.phones[0].e164}`}
-                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent-ink hover:underline"
+                    className="inline-flex items-center justify-center gap-2 rounded-control bg-accent px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-on-accent hover:bg-accent-hover transition-colors"
                   >
                     <Phone aria-hidden className="size-4" />
                     {t("flexiblePlanCta")}
