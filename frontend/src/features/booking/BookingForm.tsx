@@ -12,9 +12,7 @@ import {
   Fuel,
   Gauge,
   Images,
-  Info,
   Phone,
-  RefreshCw,
   ShieldCheck,
   Tag,
   Users,
@@ -192,7 +190,6 @@ export function BookingForm({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
-  const [returnTimeManuallyEdited, setReturnTimeManuallyEdited] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [result, setResult] = useState<EnquiryResult | null>(null);
@@ -284,47 +281,13 @@ export function BookingForm({
     };
   }
 
-  // Calculate suggested return date/time based on package
-  useEffect(() => {
-    if (pickupDate && pickupTime && !returnTimeManuallyEdited) {
-      const pickupAt = parseBusinessDateTime(pickupDate, pickupTime);
-      if (pickupAt) {
-        const packageHours = selectedPackage === "12-hour" ? 12 : 24;
-        const suggestedReturn = new Date(pickupAt.getTime() + packageHours * 60 * 60 * 1000);
-        const suggestedDate = businessDateKey(suggestedReturn);
-        const suggestedTime = businessTimeKey(suggestedReturn);
-        // Batch state updates to avoid cascading renders
-        requestAnimationFrame(() => {
-          setReturnDate(suggestedDate);
-          setReturnTime(suggestedTime);
-        });
-      }
-    }
-  }, [pickupDate, pickupTime, selectedPackage, returnTimeManuallyEdited]);
-
-  // Reset manual edit flag when package changes to allow auto-suggestion
-  useEffect(() => {
-    if (returnTimeManuallyEdited) {
-      requestAnimationFrame(() => {
-        setReturnTimeManuallyEdited(false);
-      });
-    }
-  }, [selectedPackage, returnTimeManuallyEdited]);
-
-  // Detect manual return time edit
+  // Handle return date/time changes
   const handleReturnDateChange = (value: string) => {
     setReturnDate(value);
-    setReturnTimeManuallyEdited(true);
   };
 
   const handleReturnTimeChange = (value: string) => {
     setReturnTime(value);
-    setReturnTimeManuallyEdited(true);
-  };
-
-  // Reset return time auto-management when requested
-  const useSuggestedReturn = () => {
-    setReturnTimeManuallyEdited(false);
   };
 
   // Calculate rental summary
@@ -1274,9 +1237,6 @@ export function BookingForm({
             {/* Rental Package Selector */}
             <div className="flex flex-col gap-1.5 w-full max-w-full min-w-0">
               <label className="text-sm font-semibold text-ink">{t("packageLabel")}</label>
-              <p className="text-xs text-ink-2 leading-relaxed">
-                ₹150 per extra hour will be charged above {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
-              </p>
               <div className="flex gap-2 rounded-lg bg-muted p-1.5 w-full max-w-full">
                 <button
                   type="button"
@@ -1311,6 +1271,9 @@ export function BookingForm({
                   )}
                 </button>
               </div>
+              <p className="text-xs leading-relaxed text-ink-3">
+                Choose any duration within the selected package. Extra hours beyond the package limit will be charged at ₹150/hour.
+              </p>
             </div>
 
             <fieldset className="grid gap-5 sm:grid-cols-2 w-full max-w-full overflow-hidden">
@@ -1394,24 +1357,6 @@ export function BookingForm({
               <Clock aria-hidden className="size-3.5" />
               {t("timeZoneNote")}
             </p>
-
-            {/* Return time suggestion hint */}
-            {returnTimeManuallyEdited && pickupDate && pickupTime && (
-              <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 sm:p-4 text-sm w-full max-w-full">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-ink">{t("returnTimeManuallyEdited")}</p>
-                  <button
-                    type="button"
-                    onClick={useSuggestedReturn}
-                    className="mt-1 flex items-center gap-1.5 text-sm font-medium text-accent-ink hover:underline"
-                  >
-                    <RefreshCw aria-hidden className="size-3.5" />
-                    {t("useSuggestedReturn")}
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* Live Rental Summary */}
             <div className="rounded-card border border-line bg-muted/50 p-4 sm:p-5 w-full max-w-full overflow-hidden">
@@ -1504,7 +1449,7 @@ export function BookingForm({
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
                   <dt className="text-ink-2 mb-1 sm:mb-0">{t("extraHourCharges")}</dt>
                   <dd className="font-medium text-ink sm:text-right break-words">
-                    ₹150 per extra hour will be charged
+                    ₹150 per extra hour beyond {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
                   </dd>
                 </div>
                 {!rentalSummary.valid && (
