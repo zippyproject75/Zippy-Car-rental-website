@@ -114,7 +114,11 @@ const AUTOPLAY_INTERVAL = 5000;
  * Returns the actual database price for approved pricing, or "Price on Request" otherwise.
  * No hardcoded fallback prices - this ensures single source of truth from the database.
  */
-function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): string {
+function getDailyRate(
+  car: Car | undefined,
+  tc: (key: "perDay" | "priceOnRequest") => string,
+  locale: string,
+): string {
   const perDaySuffix = tc("perDay");
 
   if (!car?.rentalPricing || car.rentalPricing.length === 0) {
@@ -127,7 +131,7 @@ function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): st
   );
 
   if (approved12h?.amountInr !== null && approved12h?.amountInr !== undefined) {
-    return `${formatInr(approved12h.amountInr, locale as any)}${perDaySuffix}`;
+    return `${formatInr(approved12h.amountInr, locale as never)}${perDaySuffix}`;
   }
 
   // Fallback to hourly pricing - calculate daily rate (24 hours)
@@ -138,7 +142,7 @@ function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): st
   if (approvedHourly?.amountInr !== null && approvedHourly?.amountInr !== undefined) {
     const hourlyRate = approvedHourly.amountInr;
     const dailyRate = hourlyRate * 24;
-    return `${formatInr(dailyRate, locale as any)}${perDaySuffix}`;
+    return `${formatInr(dailyRate, locale as never)}${perDaySuffix}`;
   }
 
   // If pricing is pending or on request, show "Price on Request"
@@ -158,7 +162,7 @@ function getDailyRate(car: Car | undefined, t: any, tc: any, locale: string): st
  * Get the vehicle spec string from car data (transmission, seats, fuel).
  * Falls back to translation text if car data is unavailable.
  */
-function getVehicleSpec(car: Car | undefined, t: any, slideKey: string): string {
+function getVehicleSpec(car: Car | undefined): string {
   if (!car) {
     // For slides without a car (like slide 6), return empty string
     return "";
@@ -226,9 +230,9 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
       bgImage: asset.bgImage,
       bgFallback: asset.bgFallback,
       vehicleName: t(`${sk}.vehicleName`),
-      vehicleSpec: getVehicleSpec(car, t, asset.key),
+      vehicleSpec: getVehicleSpec(car),
       vehicleTagline: t(`${sk}.vehicleTagline`),
-      vehicleRate: getDailyRate(car, t, tc, locale),
+      vehicleRate: getDailyRate(car, tc, locale),
       vehicleImage: asset.vehicleImage,
       vehicleFallback: asset.vehicleFallback,
       vehicleHref: asset.vehicleHref,
@@ -239,9 +243,15 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const totalSlidesRef = useRef(0);
 
   const totalSlides = usingCustomSlides ? activeCustomSlides.length : defaultSlides.length;
   const safeSlideIndex = totalSlides > 0 ? activeSlideIndex % totalSlides : 0;
+
+  // Update ref when totalSlides changes
+  useEffect(() => {
+    totalSlidesRef.current = totalSlides;
+  }, [totalSlides]);
 
   // Autoplay function: starts or restarts the 5000ms timer
   const startAutoplay = useCallback(() => {
@@ -249,12 +259,13 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    if (totalSlides <= 1) return;
+    const currentTotal = totalSlidesRef.current;
+    if (currentTotal <= 1) return;
     timerRef.current = setInterval(() => {
       setDirection(1);
-      setActiveSlideIndex((prev) => (prev + 1) % totalSlides);
+      setActiveSlideIndex((prev) => (prev + 1) % currentTotal);
     }, AUTOPLAY_INTERVAL);
-  }, [totalSlides]);
+  }, []);
 
   // Start autoplay immediately on load and clean up properly on unmount
   useEffect(() => {
@@ -279,31 +290,34 @@ export function HeroNew({ previewSlides, initialSlides, cars }: HeroNewProps = {
       vehImg.src = nextSlideData.vehicleImage;
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, [safeSlideIndex, usingCustomSlides]);
+  }, [safeSlideIndex, usingCustomSlides, defaultSlides]);
 
   // Manual navigation handlers that reset the 5s autoplay countdown
   const nextSlide = useCallback(() => {
-    if (totalSlides <= 1) return;
+    const currentTotal = totalSlidesRef.current;
+    if (currentTotal <= 1) return;
     setDirection(1);
-    setActiveSlideIndex((prev) => (prev + 1) % totalSlides);
+    setActiveSlideIndex((prev) => (prev + 1) % currentTotal);
     startAutoplay();
-  }, [totalSlides, startAutoplay]);
+  }, [startAutoplay]);
 
   const prevSlide = useCallback(() => {
-    if (totalSlides <= 1) return;
+    const currentTotal = totalSlidesRef.current;
+    if (currentTotal <= 1) return;
     setDirection(-1);
-    setActiveSlideIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+    setActiveSlideIndex((prev) => (prev - 1 + currentTotal) % currentTotal);
     startAutoplay();
-  }, [totalSlides, startAutoplay]);
+  }, [startAutoplay]);
 
   const goToSlide = useCallback(
     (idx: number) => {
-      if (idx === safeSlideIndex || idx < 0 || idx >= totalSlides) return;
+      const currentTotal = totalSlidesRef.current;
+      if (idx === safeSlideIndex || idx < 0 || idx >= currentTotal) return;
       setDirection(idx > safeSlideIndex ? 1 : -1);
       setActiveSlideIndex(idx);
       startAutoplay();
     },
-    [safeSlideIndex, totalSlides, startAutoplay],
+    [safeSlideIndex, startAutoplay],
   );
 
   // Touch Swipe Support for mobile

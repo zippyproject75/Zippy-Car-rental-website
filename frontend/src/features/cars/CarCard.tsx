@@ -37,7 +37,7 @@ function WhatsAppBrandIcon({ className = "size-5" }: { className?: string }) {
 type PackageType = "12-hour" | "24-hour";
 const EXCESS_KM_RATE = 10;
 
-export function carLabel(car: Car, unitText: (unit: number) => string): string {
+export function carLabel(car: Car): string {
   return car.displayName;
 }
 
@@ -46,7 +46,7 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
   const locale = useLocale() as Locale;
   const format = useSpecValue();
   const Heading = headingLevel;
-  const fullName = carLabel(car, (unit) => t("Common.vehicleUnit", { unit }));
+  const fullName = carLabel(car);
   const specs = getPublicSpecs(car, env.showPendingContent);
   const managed = car.rentalPricing;
   const hourlyPrice = managed?.find((item) => item.packageCode === "hourly");

@@ -13,6 +13,7 @@ import {
   Gauge,
   Images,
   Info,
+  Phone,
   RefreshCw,
   ShieldCheck,
   Tag,
@@ -1500,6 +1501,15 @@ export function BookingForm({
                     </dd>
                   </div>
                 )}
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
+                  <dt className="text-ink-2 mb-1 sm:mb-0">{t("extraHourCharges")}</dt>
+                  <dd className="font-medium text-ink sm:text-right break-words">
+                    {formatInr(150, locale)} per {tDuration("hours", { count: 1 })}
+                  </dd>
+                </div>
+                <div className="text-xs text-ink-2 leading-relaxed">
+                  {t("extraHourNote")}
+                </div>
                 {!rentalSummary.valid && (
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
                     <dt className="text-ink-2 mb-1 sm:mb-0">{t("durationLabel")}</dt>
@@ -1614,6 +1624,24 @@ export function BookingForm({
                     </span>
                   </div>
                 </div>
+              </div>
+
+              {/* Flexible Rental Plan CTA */}
+              <div className="rounded-card border border-line bg-muted/40 p-4 sm:p-5">
+                <h4 className="text-sm font-bold text-ink mb-2">{t("flexiblePlanTitle")}</h4>
+                <p className="text-xs text-ink-2 leading-relaxed mb-3">{t("flexiblePlanDesc")}</p>
+                {contacts.phones[0] ? (
+                  <a
+                    href={`tel:${contacts.phones[0].e164}`}
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-accent-ink hover:underline"
+                  >
+                    <Phone aria-hidden className="size-4" />
+                    {t("flexiblePlanCta")}
+                    {contacts.phones[0].pending ? (
+                      <span className="text-xs text-warning">({tc("pendingBadge")})</span>
+                    ) : null}
+                  </a>
+                ) : null}
               </div>
 
               {/* Security Deposit */}

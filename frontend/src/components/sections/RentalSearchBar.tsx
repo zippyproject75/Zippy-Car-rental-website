@@ -158,12 +158,7 @@ function FieldErr({ msg }: { msg?: string }) {
   return <p className="text-danger text-xs mt-1.5">{msg}</p>;
 }
 
-const LOCATION_KEYS = [
-  "khadi-machine-chowk",
-  "ganga-dham",
-  "undri",
-  "doorstep-delivery",
-] as const;
+type LocationKey = "khadi-machine-chowk" | "ganga-dham" | "undri" | "doorstep-delivery";
 
 export function RentalSearchBar() {
   const locale = useLocale() as Locale;
@@ -254,9 +249,9 @@ export function RentalSearchBar() {
     router.push("/cars");
   }
 
-  const locationOptions: { id: (typeof LOCATION_KEYS)[number]; label: string }[] = [
+  const locationOptions: { id: LocationKey; label: string }[] = [
     ...site.branches.map((branch) => ({
-      id: branch.id as (typeof LOCATION_KEYS)[number],
+      id: branch.id as LocationKey,
       label: t(`locations.${branch.id}` as "locations.undri"),
     })),
     {

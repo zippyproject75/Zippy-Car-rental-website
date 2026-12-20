@@ -107,17 +107,6 @@ export function FareCalculator({ catalog }: { catalog: Car[] }) {
           <h2 className="eyebrow mb-3">{t("selectVehicle")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {cars.map((car) => {
-              const managedCarHourly = car.rentalPricing?.find(
-                (item) => item.packageCode === "hourly",
-              );
-              const carRate =
-                managedCarHourly?.pricingStatus === "APPROVED" &&
-                managedCarHourly.amountInr !== null
-                  ? { amountInr: Number(managedCarHourly.amountInr) }
-                  : displayRate(pricingConfig[car.id]);
-              const managedCarPackage = car.rentalPricing?.find(
-                (item) => item.packageCode === "12-hour",
-              );
               const isSelected = selectedCarId === car.id;
 
               return (

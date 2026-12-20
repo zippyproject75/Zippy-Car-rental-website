@@ -97,6 +97,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [checkingRecovery, setCheckingRecovery] = useState(mode === "reset");
   const recoveryReadyRef = useRef(false);
+  const noticeProcessedRef = useRef(false);
 
   const isSignup = mode === "signup";
   const isAdmin = mode === "admin-login";
@@ -109,9 +110,13 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   }, [recoveryReady]);
 
   useEffect(() => {
+    if (noticeProcessedRef.current) return;
+    noticeProcessedRef.current = true;
     const notice = readAuthNotice();
-    if (notice.error) setError(notice.error);
-    if (notice.message) setMessage(notice.message);
+    requestAnimationFrame(() => {
+      if (notice.error) setError(notice.error);
+      if (notice.message) setMessage(notice.message);
+    });
   }, []);
 
   useEffect(() => {

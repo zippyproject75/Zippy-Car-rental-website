@@ -1,4 +1,4 @@
-import { CarFront, CalendarDays, MessageCircle, CheckCircle2, type LucideIcon } from "lucide-react";
+import { CarFront, CalendarDays, MessageCircle, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";

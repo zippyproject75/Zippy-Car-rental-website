@@ -10,7 +10,6 @@ interface ScrollRevealProps {
   delay?: number;
   direction?: "up" | "left" | "right";
   className?: string;
-  once?: boolean;
 }
 
 export function ScrollReveal({
@@ -18,7 +17,6 @@ export function ScrollReveal({
   delay = 0,
   direction = "up",
   className,
-  once: _once = true,
 }: ScrollRevealProps) {
   const prefersReducedMotion = useReducedMotion();
   const { ref, isVisible } = useScrollReveal<HTMLDivElement>({ threshold: 0.1, rootMargin: "-5%" });
