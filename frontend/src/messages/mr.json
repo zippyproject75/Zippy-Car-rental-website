@@ -567,7 +567,8 @@
       "pickupLocationRequired": "पिकअप ठिकाण निवडा.",
       "deliveryAddressRequired": "डिलिव्हरी पत्ता आवश्यक आहे.",
       "termsRequired": "पुढे जाण्यासाठी तुम्ही अटी आणि शर्ती मान्य करणे आवश्यक आहे.",
-      "durationExceedsPackage": "कालावधी या पॅकेजसाठी {limit} तासांपेक्षा जास्त असू शकत नाही."
+      "durationExceedsPackage": "कालावधी या पॅकेजसाठी {limit} तासांपेक्षा जास्त असू शकत नाही.",
+      "durationTooShortForPackage": "कालावधी किमान {min} तासांचा असावा."
     },
     "cash": "रोख",
     "doorstepTitle": "घरपोच डिलिव्हरी",

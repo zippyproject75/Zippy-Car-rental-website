@@ -404,7 +404,8 @@
       "pickupLocationRequired": "Select a pickup location.",
       "deliveryAddressRequired": "Delivery address is required.",
       "termsRequired": "You must accept the terms to proceed.",
-      "durationExceedsPackage": "Duration cannot exceed {limit} hours for this package."
+      "durationExceedsPackage": "Duration cannot exceed {limit} hours for this package.",
+      "durationTooShortForPackage": "Duration must be at least {min} hours for this package."
     },
     "cash": "Cash",
     "doorstepTitle": "Doorstep Delivery",

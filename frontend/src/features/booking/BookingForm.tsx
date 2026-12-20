@@ -371,7 +371,7 @@ export function BookingForm({
     }
     if (!acceptedTerms) next.terms = t("errors.termsRequired");
 
-    // Validate duration doesn't exceed package limit
+    // Validate duration is within package limits
     if (pickupDate && pickupTime && returnDate && returnTime) {
       const pickupAt = parseBusinessDateTime(pickupDate, pickupTime);
       const returnAt = parseBusinessDateTime(returnDate, returnTime);
@@ -379,7 +379,17 @@ export function BookingForm({
         const durationMinutes = (returnAt.getTime() - pickupAt.getTime()) / (1000 * 60);
         const packageLimitHours = selectedPackage === "12-hour" ? 12 : 24;
         const packageLimitMinutes = packageLimitHours * 60;
-        if (durationMinutes > packageLimitMinutes) {
+        const minDurationHours = selectedPackage === "12-hour" ? 1 : 12;
+        const minDurationMinutes = minDurationHours * 60;
+
+        // Check minimum duration
+        if (durationMinutes < minDurationMinutes) {
+          next.returnTime = t("errors.durationTooShortForPackage", {
+            min: minDurationHours,
+          });
+        }
+        // Check maximum duration with tolerance for parsing precision
+        else if (durationMinutes > packageLimitMinutes + 1) {
           next.returnTime = t("errors.durationExceedsPackage", {
             limit: packageLimitHours,
           });
@@ -1289,7 +1299,9 @@ export function BookingForm({
                 </button>
               </div>
               <p className="text-xs leading-relaxed text-ink-3">
-                Choose any duration up to {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}.
+                {selectedPackage === "12-hour"
+                  ? "Choose any duration from 1 to 12 hours."
+                  : "Choose any duration from 12 to 24 hours."}
               </p>
             </div>
 
@@ -1466,7 +1478,9 @@ export function BookingForm({
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:gap-4 border-t border-line pt-3">
                   <dt className="text-ink-2 mb-1 sm:mb-0">{t("extraHourCharges")}</dt>
                   <dd className="font-medium text-ink sm:text-right break-words">
-                    Duration must not exceed {selectedPackage === "12-hour" ? "12 hours" : "24 hours"}
+                    {selectedPackage === "12-hour"
+                      ? "Duration must be between 1 to 12 hours"
+                      : "Duration must be between 12 to 24 hours"}
                   </dd>
                 </div>
                 {!rentalSummary.valid && (

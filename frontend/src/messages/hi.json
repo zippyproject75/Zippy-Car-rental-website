@@ -567,7 +567,8 @@
       "pickupLocationRequired": "पिकअप स्थान चुनें।",
       "deliveryAddressRequired": "डिलीवरी पता आवश्यक है।",
       "termsRequired": "आगे बढ़ने के लिए आपको नियम और शर्तें स्वीकार करनी होंगी।",
-      "durationExceedsPackage": "अवधि इस पैकेज के लिए {limit} घंटे से अधिक नहीं हो सकती।"
+      "durationExceedsPackage": "अवधि इस पैकेज के लिए {limit} घंटे से अधिक नहीं हो सकती।",
+      "durationTooShortForPackage": "अवधि कम से कम {min} घंटे की होनी चाहिए।"
     },
     "cash": "नकद",
     "doorstepTitle": "डोरस्टेप डिलीवरी",
