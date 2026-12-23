@@ -1,6 +1,7 @@
 "use client";
 
-import { MessageCircle, Users, Gauge, Fuel } from "lucide-react";
+import { Users, Gauge, Fuel } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -116,19 +117,19 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
         <div className="flex flex-wrap gap-2 sm:gap-3 text-xs text-ink-2 w-full max-w-full">
           {transmissionSpec && (
             <div className="flex items-center gap-1.5">
-              <Gauge className="size-3.5" aria-hidden />
+              <Gauge strokeWidth={1.5} className="size-3.5 text-accent-ink" aria-hidden />
               <span className="truncate">{format(transmissionSpec)}</span>
             </div>
           )}
           {seatsSpec && (
             <div className="flex items-center gap-1.5">
-              <Users className="size-3.5" aria-hidden />
+              <Users strokeWidth={1.5} className="size-3.5 text-accent-ink" aria-hidden />
               <span className="truncate">{format(seatsSpec)}</span>
             </div>
           )}
           {fuelSpec && (
             <div className="flex items-center gap-1.5">
-              <Fuel className="size-3.5" aria-hidden />
+              <Fuel strokeWidth={1.5} className="size-3.5 text-accent-ink" aria-hidden />
               <span className="truncate">{format(fuelSpec)}</span>
             </div>
           )}
@@ -218,9 +219,9 @@ export function CarCard({ car, headingLevel = "h3" }: { car: Car; headingLevel?:
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Enquire on WhatsApp about ${fullName}`}
-              className="inline-flex items-center justify-center min-h-[2.75rem] min-w-[2.75rem] px-3 rounded-control border border-line bg-transparent text-ink hover:border-line-strong hover:bg-muted transition-all flex-shrink-0"
+              className="group/wa inline-flex items-center justify-center min-h-[2.75rem] min-w-[2.75rem] px-3 rounded-control border border-line bg-transparent text-ink hover:border-line-strong hover:bg-muted transition-all flex-shrink-0"
             >
-              <MessageCircle className="size-4 sm:size-5" aria-hidden />
+              <WhatsAppIcon className="size-4 sm:size-5 text-accent-ink transition-transform duration-200 group-hover/wa:scale-105" />
             </a>
           )}
         </div>

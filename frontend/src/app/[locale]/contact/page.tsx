@@ -1,4 +1,5 @@
-import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, Mail, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -63,7 +64,7 @@ export default async function ContactPage({ params }: LocaleParams) {
       ? [
           {
             key: "whatsapp",
-            icon: MessageCircle,
+            icon: WhatsAppIcon,
             label: t("Contact.whatsapp"),
             value: whatsapp.value.display,
             href: `https://wa.me/${whatsapp.value.e164.replace(/\D/g, "")}`,
@@ -97,7 +98,7 @@ export default async function ContactPage({ params }: LocaleParams) {
                     className="flex min-h-24 flex-col justify-center gap-1 rounded-card border border-line bg-raised p-5 transition-colors hover:border-line-strong"
                   >
                     <span className="flex items-center gap-2 text-sm font-semibold text-ink-3">
-                      <Icon aria-hidden className="size-4 text-accent-ink" />
+                      <Icon aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                       {label}
                     </span>
                     <span className="font-display text-lg font-bold break-all text-ink tabular-nums">
@@ -140,7 +141,7 @@ export default async function ContactPage({ params }: LocaleParams) {
           </div>
           <ButtonLink href="/book" size="lg">
             {t("Contact.enquireCta")}
-            <ArrowRight aria-hidden className="size-5" />
+            <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
           </ButtonLink>
         </section>
       </div>

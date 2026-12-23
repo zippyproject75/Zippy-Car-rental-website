@@ -82,10 +82,10 @@ export function PickupLocations() {
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-transparent hover:bg-muted text-ink font-bold text-sm px-4 py-2.5 transition-colors"
+                    className="group/dir inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-transparent hover:bg-muted text-ink font-bold text-sm px-4 py-2.5 transition-colors"
                     aria-label={`Get directions to ${location.name}`}
                   >
-                    <Navigation aria-hidden className="size-4 fill-current shrink-0" />
+                    <Navigation aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink shrink-0 transition-transform duration-200 group-hover/dir:scale-105" />
                   </a>
                 </div>
               </article>

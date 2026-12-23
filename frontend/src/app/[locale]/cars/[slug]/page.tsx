@@ -226,7 +226,7 @@ export default async function CarPage({ params }: Params) {
                     href={`/${doc.slug}`}
                     className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line px-4 text-sm font-medium text-ink hover:bg-muted"
                   >
-                    <FileText aria-hidden className="size-4 text-accent-ink" />
+                    <FileText aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                     {doc.title}
                     {doc.draft ? (
                       <span className="text-xs text-warning">({t("Common.draftBadge")})</span>

@@ -34,7 +34,7 @@ export async function CtaBand() {
           <div className="flex flex-wrap gap-3 lg:shrink-0">
             <ButtonLink href={ENQUIRY_PATH} size="lg">
               {t("ctaPrimary")}
-              <ArrowRight aria-hidden className="size-5" />
+              <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
             </ButtonLink>
             <ButtonLink href="/contact" variant="secondary" size="lg">
               {t("ctaSecondary")}

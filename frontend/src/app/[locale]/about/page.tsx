@@ -52,7 +52,7 @@ export default async function AboutPage({ params }: LocaleParams) {
           <ul className="mt-5 divide-y divide-line border-y border-line">
             {facts.map((fact) => (
               <li key={fact} className="flex gap-3 py-4 text-[1.0625rem] text-ink">
-                <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent-ink" />
+                <Check aria-hidden strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-accent-ink" />
                 {fact}
               </li>
             ))}
@@ -70,7 +70,7 @@ export default async function AboutPage({ params }: LocaleParams) {
           )}
           <ButtonLink href="/cars" variant="secondary">
             {t("About.cta")}
-            <ArrowRight aria-hidden className="size-4" />
+            <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
           </ButtonLink>
         </div>
       </div>

@@ -16,19 +16,19 @@ export function Reviews() {
   const processSteps = [
     {
       id: "vehicle-selection",
-      icon: <Clock aria-hidden className="size-5 text-accent-ink" />,
+      icon: <Clock aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />,
       title: t("vehicleSelection.title"),
       description: t("vehicleSelection.description"),
     },
     {
       id: "package-understanding",
-      icon: <FileText aria-hidden className="size-5 text-accent-ink" />,
+      icon: <FileText aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />,
       title: t("packageUnderstanding.title"),
       description: t("packageUnderstanding.description"),
     },
     {
       id: "pickup-arrangements",
-      icon: <MapPin aria-hidden className="size-5 text-accent-ink" />,
+      icon: <MapPin aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />,
       title: t("pickupArrangements.title"),
       description: t("pickupArrangements.description"),
     },
@@ -99,7 +99,7 @@ export function Reviews() {
           >
             <div className="flex items-start gap-4">
               <div className="size-11 rounded-xl bg-ink/5 border border-line flex items-center justify-center shrink-0 mt-0.5">
-                <Info aria-hidden className="size-5 text-ink-2" />
+                <Info aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />
               </div>
               <div>
                 <h4 className="font-display text-base font-bold text-ink">

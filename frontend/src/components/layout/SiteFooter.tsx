@@ -7,6 +7,13 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getVisibleContacts } from "@/lib/contacts";
 import { env } from "@/lib/env";
+import {
+  FACEBOOK_URL,
+  FacebookIcon,
+  INSTAGRAM_URL,
+  InstagramIcon,
+  OFFICIAL_EMAIL,
+} from "./SocialLinks";
 import { Wordmark } from "./Wordmark";
 
 const linkClass =
@@ -109,33 +116,60 @@ export async function SiteFooter() {
         {/* Contact Section */}
         <div>
           <h2 className="eyebrow mb-3">{t("contact")}</h2>
-          {contacts.phones.length || contacts.email ? (
-            <ul className="space-y-2">
-              {contacts.phones.map((p) => (
-                <li key={p.e164} className="flex flex-wrap items-center gap-2">
-                  <a href={`tel:${p.e164}`} className={`${linkClass} gap-2 tabular-nums`}>
-                    <Phone aria-hidden className="size-4 text-accent-ink" />
-                    {p.display}
-                  </a>
-                  {p.pending ? <PendingBadge /> : null}
-                </li>
-              ))}
-              {contacts.email ? (
-                <li className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`mailto:${contacts.email.value}`}
-                    className={`${linkClass} gap-2 break-all`}
-                  >
-                    <Mail aria-hidden className="size-4 shrink-0 text-accent-ink" />
-                    {contacts.email.value}
-                  </a>
-                  {contacts.email.pending ? <PendingBadge /> : null}
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-3 dark:text-white/50">{t("contactsPending")}</p>
-          )}
+          <ul className="space-y-2">
+            {contacts.phones.map((p) => (
+              <li key={p.e164} className="flex flex-wrap items-center gap-2">
+                <a href={`tel:${p.e164}`} className={`${linkClass} gap-2 tabular-nums`}>
+                  <Phone aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
+                  {p.display}
+                </a>
+                {p.pending ? <PendingBadge /> : null}
+              </li>
+            ))}
+            <li className="flex flex-wrap items-center gap-2">
+              <a
+                href={`mailto:${OFFICIAL_EMAIL}`}
+                aria-label={`Email Zippy Car Rental at ${OFFICIAL_EMAIL}`}
+                className={`${linkClass} gap-2 break-all hover:text-accent dark:hover:text-accent`}
+              >
+                <Mail aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-accent-ink" />
+                {OFFICIAL_EMAIL}
+              </a>
+              {contacts.email?.pending ? <PendingBadge /> : null}
+            </li>
+          </ul>
+
+          {/* Social & Email Icon Links */}
+          <div className="mt-4 flex items-center gap-2.5">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow Zippy Car Rental on Instagram (opens in a new tab)"
+              title="Instagram"
+              className="group inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-canvas text-ink-2 transition-colors hover:border-accent/60 hover:bg-muted/70 hover:text-accent dark:bg-white/5 dark:border-white/15 dark:text-white/80 dark:hover:border-accent dark:hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <InstagramIcon className="size-4 transition-transform duration-200 group-hover:scale-105" />
+            </a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow Zippy Car Rental on Facebook (opens in a new tab)"
+              title="Facebook"
+              className="group inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-canvas text-ink-2 transition-colors hover:border-accent/60 hover:bg-muted/70 hover:text-accent dark:bg-white/5 dark:border-white/15 dark:text-white/80 dark:hover:border-accent dark:hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <FacebookIcon className="size-4 transition-transform duration-200 group-hover:scale-105" />
+            </a>
+            <a
+              href={`mailto:${OFFICIAL_EMAIL}`}
+              aria-label={`Email Zippy Car Rental at ${OFFICIAL_EMAIL}`}
+              title={OFFICIAL_EMAIL}
+              className="group inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-canvas text-ink-2 transition-colors hover:border-accent/60 hover:bg-muted/70 hover:text-accent dark:bg-white/5 dark:border-white/15 dark:text-white/80 dark:hover:border-accent dark:hover:text-accent focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <Mail aria-hidden strokeWidth={1.5} className="size-4 transition-transform duration-200 group-hover:scale-105" />
+            </a>
+          </div>
         </div>
       </div>
 

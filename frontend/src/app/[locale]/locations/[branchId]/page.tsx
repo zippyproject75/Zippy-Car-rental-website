@@ -84,7 +84,7 @@ export default async function BranchPage({ params }: { params: BranchPageParams 
           <div className="space-y-6">
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 p-3 rounded-full bg-accent/10">
-                <MapPin className="size-6 text-accent-ink" aria-hidden />
+                <MapPin strokeWidth={1.5} className="size-6 text-accent-ink" aria-hidden />
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="font-display text-lg font-bold text-ink mb-2">Address</h2>
@@ -108,7 +108,7 @@ export default async function BranchPage({ params }: { params: BranchPageParams 
             {branch.hours.value ? (
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 p-3 rounded-full bg-accent/10">
-                  <Clock className="size-6 text-accent-ink" aria-hidden />
+                  <Clock strokeWidth={1.5} className="size-6 text-accent-ink" aria-hidden />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-display text-lg font-bold text-ink mb-2">Hours</h2>
@@ -120,7 +120,7 @@ export default async function BranchPage({ params }: { params: BranchPageParams 
             {branch.phone.value ? (
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0 p-3 rounded-full bg-accent/10">
-                  <Phone className="size-6 text-accent-ink" aria-hidden />
+                  <Phone strokeWidth={1.5} className="size-6 text-accent-ink" aria-hidden />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="font-display text-lg font-bold text-ink mb-2">Phone</h2>

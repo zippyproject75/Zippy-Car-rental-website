@@ -28,7 +28,7 @@ export function Notice({
         className,
       )}
     >
-      <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <Icon aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0" />
       <div>
         {title ? <p className="font-semibold text-ink">{title}</p> : null}
         <div>{children}</div>

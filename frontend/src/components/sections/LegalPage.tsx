@@ -95,7 +95,7 @@ export async function LegalPage({ slug, locale }: { slug: LegalSlug; locale: Loc
                 id={`${s.id}-h`}
                 className="flex items-center gap-2.5 font-display text-xl font-bold text-ink"
               >
-                <FileText aria-hidden className="size-4 text-accent-ink" />
+                <FileText aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                 {s.heading}
               </h2>
               {s.body.map((p) => (

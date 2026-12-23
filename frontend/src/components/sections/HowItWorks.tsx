@@ -1,9 +1,11 @@
-import { CarFront, CalendarDays, MessageCircle, CheckCircle2, type LucideIcon } from "lucide-react";
+import { CarFront, CalendarDays, type LucideIcon } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { getTranslations } from "next-intl/server";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
-const STEP_ICONS: LucideIcon[] = [CarFront, CalendarDays, MessageCircle];
+type StepIcon = LucideIcon | typeof WhatsAppIcon;
+const STEP_ICONS: StepIcon[] = [CarFront, CalendarDays, WhatsAppIcon];
 
 export async function HowItWorks({ withHeading = true }: { withHeading?: boolean }) {
   const t = await getTranslations("Home");
@@ -34,7 +36,7 @@ export async function HowItWorks({ withHeading = true }: { withHeading?: boolean
               {/* Step number + icon */}
               <div className="flex items-center gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 transition-[background-color,border-color] duration-300 hover:bg-accent/20">
-                  <s.Icon aria-hidden className="size-5 text-accent-ink" />
+                  <s.Icon aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />
                 </div>
                 <span className="font-display text-xs font-bold tabular-nums text-accent-ink opacity-70">
                   Step 0{s.n}

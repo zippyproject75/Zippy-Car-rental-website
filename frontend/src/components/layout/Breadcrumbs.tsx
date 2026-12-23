@@ -11,7 +11,7 @@ export async function Breadcrumbs({ items }: { items: Crumb[] }) {
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-ink-3">
         {items.map((item, i) => (
           <li key={item.label} className="flex items-center gap-1.5 flex-shrink-0">
-            {i > 0 ? <ChevronRight aria-hidden className="size-3.5" /> : null}
+            {i > 0 ? <ChevronRight aria-hidden strokeWidth={1.5} className="size-3.5" /> : null}
             {item.href ? (
               <Link
                 href={item.href}

@@ -90,7 +90,7 @@ export async function Hero() {
           <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto">
             <ButtonLink href={ENQUIRY_PATH} size="lg" className="w-full sm:w-auto justify-center">
               {t("Hero.primaryCta")}
-              <ArrowRight aria-hidden className="size-4 sm:size-5" />
+              <ArrowRight aria-hidden strokeWidth={1.5} className="size-4 sm:size-5" />
             </ButtonLink>
             <ButtonLink
               href="/cars"
@@ -104,7 +104,7 @@ export async function Hero() {
           <ul className="mt-8 sm:mt-12 grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-3 sm:gap-y-4 border-t border-line pt-5 sm:pt-6 text-xs sm:text-sm text-ink-2">
             {facts.map(({ icon: Icon, label }) => (
               <li key={label} className="flex items-start gap-2 sm:gap-2.5">
-                <Icon aria-hidden className="mt-0.5 size-3.5 sm:size-4 shrink-0 text-accent-ink" />
+                <Icon aria-hidden strokeWidth={1.5} className="mt-0.5 size-3.5 sm:size-4 shrink-0 text-accent-ink" />
                 <span className="leading-snug">{label}</span>
               </li>
             ))}

@@ -92,7 +92,7 @@ export default async function LocationsPage({ params }: LocaleParams) {
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0 p-3 rounded-full bg-accent/10">
-                    <MapPin className="size-6 text-accent-ink" aria-hidden />
+                    <MapPin strokeWidth={1.5} className="size-6 text-accent-ink" aria-hidden />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="font-display text-xl font-bold text-ink mb-2">
@@ -107,7 +107,7 @@ export default async function LocationsPage({ params }: LocaleParams) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink hover:underline"
                     >
-                      <ExternalLink className="size-4" aria-hidden />
+                      <ExternalLink strokeWidth={1.5} className="size-4" aria-hidden />
                       {tMeta("getDirections")}
                     </a>
                   </div>

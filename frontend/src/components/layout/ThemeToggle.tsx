@@ -36,11 +36,13 @@ export function ThemeToggle({
         isDark ? (
           <Sun
             aria-hidden
+            strokeWidth={1.5}
             className="size-4 text-accent transition-transform duration-300 rotate-0"
           />
         ) : (
           <Moon
             aria-hidden
+            strokeWidth={1.5}
             className="size-4 text-ink transition-transform duration-300 -rotate-12"
           />
         )

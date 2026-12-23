@@ -1,6 +1,7 @@
 "use client";
 
-import { MessageCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { useMounted } from "@/components/layout/useMounted";
 
 const PHONE_NUMBER_DISPLAY = "+91 99212 08410";
@@ -40,6 +41,7 @@ export function FloatingContactDock() {
         >
           <Phone
             aria-hidden
+            strokeWidth={1.6}
             className="size-5 sm:size-5.5 transition-transform duration-200 group-hover:scale-110"
           />
         </a>
@@ -63,9 +65,9 @@ export function FloatingContactDock() {
           aria-label="Chat with Zippy Car Rental on WhatsApp"
           className="animate-dock-whatsapp relative flex size-12 sm:size-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition-all duration-300 hover:scale-105 hover:bg-[#20bd5a] active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
         >
-          <MessageCircle
-            aria-hidden
-            className="size-5.5 sm:size-6 fill-white text-white transition-transform duration-200 group-hover:scale-110"
+          <WhatsAppIcon
+            strokeWidth={1.6}
+            className="size-5.5 sm:size-6 text-white transition-transform duration-200 group-hover:scale-110"
           />
         </a>
 

@@ -8,10 +8,10 @@ import {
   FileCheck,
   KeyRound,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageIntro } from "@/components/sections/PageIntro";
@@ -84,7 +84,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
       num: "04",
       title: "Submit Your Enquiry",
       badge: "Step 4 · WhatsApp Preparation",
-      icon: MessageCircle,
+      icon: WhatsAppIcon,
       desc: "Prepare a clean, structured booking enquiry directly through our instant WhatsApp workflow.",
       points: [
         "Review your selected car, branch, and pickup/return dates on our fast booking form.",
@@ -189,7 +189,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                   {/* Card Header: Step number + Icon */}
                   <div className="flex items-center justify-between border-b border-line/60 pb-5">
                     <span className="flex size-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-ink transition-colors group-hover:bg-accent group-hover:text-on-accent">
-                      <Icon aria-hidden className="size-6" />
+                      <Icon aria-hidden strokeWidth={1.5} className="size-6" />
                     </span>
                     <span className="font-display text-2xl font-black tracking-tight text-accent-ink tabular-nums">
                       {step.num}
@@ -214,7 +214,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                         key={idx}
                         className="flex items-start gap-2.5 text-xs sm:text-sm text-ink-2"
                       >
-                        <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
+                        <Check aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-accent-ink" />
                         <span className="leading-relaxed">{pt}</span>
                       </li>
                     ))}
@@ -230,7 +230,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-ink hover:text-ink transition-colors"
                     >
                       {step.ctaText}
-                      <ArrowRight aria-hidden className="size-3.5" />
+                      <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5" />
                     </ButtonLink>
                   </div>
                 ) : null}
@@ -259,7 +259,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
               return (
                 <div key={idx} className="rounded-xl border border-line bg-canvas p-6 shadow-xs">
                   <div className="flex size-10 items-center justify-center rounded-lg bg-accent/10 text-accent-ink">
-                    <Icon aria-hidden className="size-5" />
+                    <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                   </div>
                   <h3 className="mt-4 font-display text-base font-bold text-ink">{item.title}</h3>
                   <p className="mt-2 text-xs sm:text-sm leading-relaxed text-ink-2">{item.desc}</p>
@@ -297,7 +297,7 @@ export default async function HowItWorksPage({ params }: LocaleParams) {
             <div className="flex flex-wrap items-center gap-3 lg:shrink-0">
               <ButtonLink href={ENQUIRY_PATH} size="lg">
                 Plan My Rental
-                <ArrowRight aria-hidden className="size-5" />
+                <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
               </ButtonLink>
               <ButtonLink href="/cars" variant="secondary" size="lg">
                 Explore Fleet

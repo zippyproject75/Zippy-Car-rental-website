@@ -22,7 +22,7 @@ export default function NotFound() {
             >
               {car.displayName}
               {car.unitNumber ? ` — ${t("Common.vehicleUnit", { unit: car.unitNumber })}` : ""}
-              <ArrowRight aria-hidden className="size-4 text-ink-3" />
+              <ArrowRight aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
             </Link>
           </li>
         ))}

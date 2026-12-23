@@ -117,6 +117,7 @@ export function LanguageSwitcher() {
         <span className="tracking-wider">{shortLocaleLabels[current]}</span>
         <ChevronDown
           aria-hidden
+          strokeWidth={1.5}
           className={cn(
             "size-3.5 text-ink-3 transition-transform duration-200",
             open && "rotate-180",
@@ -150,7 +151,7 @@ export function LanguageSwitcher() {
             >
               <span>{localeNames[l]}</span>
               {l === current ? (
-                <Check aria-hidden className="size-4 text-accent-ink shrink-0" />
+                <Check aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink shrink-0" />
               ) : null}
             </Link>
           </li>

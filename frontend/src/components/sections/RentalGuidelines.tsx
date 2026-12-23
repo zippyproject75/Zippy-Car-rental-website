@@ -1,4 +1,5 @@
-import { FileText, Fuel, Shield, UserCheck, MessageCircle } from "lucide-react";
+import { FileText, Fuel, Shield, UserCheck } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { getTranslations } from "next-intl/server";
 
 export async function RentalGuidelines() {
@@ -66,7 +67,7 @@ export async function RentalGuidelines() {
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="flex size-11 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent-ink transition-colors group-hover:bg-accent group-hover:text-on-accent">
-                      <Icon aria-hidden className="size-5" />
+                      <Icon aria-hidden strokeWidth={1.5} className="size-5" />
                     </span>
                     <span className="font-display text-sm font-bold text-ink-3 tabular-nums">
                       {item.num}
@@ -94,7 +95,7 @@ export async function RentalGuidelines() {
         <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-line bg-muted/40 p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
-              <MessageCircle aria-hidden className="size-4.5 fill-white text-white" />
+              <WhatsAppIcon strokeWidth={1.6} className="size-4.5 text-white" />
             </span>
             <p className="text-sm font-medium text-ink">{t("whatsappPrompt")}</p>
           </div>

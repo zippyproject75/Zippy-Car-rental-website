@@ -60,7 +60,7 @@ export default async function HomePage({ params }: LocaleParams) {
             action={
               <ButtonLink href="/cars" variant="secondary">
                 {t("fleetAll")}
-                <ArrowRight aria-hidden className="size-4" />
+                <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
               </ButtonLink>
             }
           />
@@ -89,7 +89,7 @@ export default async function HomePage({ params }: LocaleParams) {
                 action={
                   <ButtonLink href="/faq" variant="quiet">
                     {t("faqAll")}
-                    <ArrowRight aria-hidden className="size-4" />
+                    <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
                   </ButtonLink>
                 }
                 className="lg:flex-col lg:items-start lg:justify-start"

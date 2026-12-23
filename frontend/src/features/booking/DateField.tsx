@@ -79,7 +79,7 @@ export function DateField({
           "flex items-center gap-2.5 text-left min-w-0",
         )}
       >
-        <CalendarDays aria-hidden className="size-4 shrink-0 text-ink-3" />
+        <CalendarDays aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-accent-ink" />
         <span className={cn("truncate tabular-nums", !display && "text-ink-3")}>
           {display ?? t("chooseDate")}
         </span>
@@ -107,7 +107,7 @@ export function DateField({
               onClick={() => setOpen(false)}
               className="-mt-1 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-control hover:bg-muted"
             >
-              <X aria-hidden className="size-5" />
+              <X aria-hidden strokeWidth={1.5} className="size-5" />
               <span className="sr-only">{tc("close")}</span>
             </button>
           </div>

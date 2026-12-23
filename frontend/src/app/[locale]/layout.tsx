@@ -59,7 +59,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f3ed" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f2e9" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },
   ],
 };

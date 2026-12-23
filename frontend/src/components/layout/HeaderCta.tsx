@@ -25,6 +25,7 @@ export function HeaderCta({ className }: { variant?: "desktop" | "mobile"; class
       <span className="sm:hidden">{t("planRentalShort")}</span>
       <ArrowRight
         aria-hidden
+        strokeWidth={1.5}
         className="size-3.5 sm:size-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
       />
     </Link>

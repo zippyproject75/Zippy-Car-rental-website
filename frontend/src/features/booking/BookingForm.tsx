@@ -436,7 +436,7 @@ export function BookingForm({
               {submitted && shownErrors.length ? (
                 <>
                   <p className="flex items-center gap-2 font-semibold">
-                    <CircleAlert aria-hidden className="size-4 text-danger" />
+                    <CircleAlert aria-hidden strokeWidth={1.5} className="size-4 text-danger" />
                     {t("errorSummary", { count: shownErrors.length })}
                   </p>
                   <ul className="mt-2 list-disc space-y-1 pl-6">
@@ -660,14 +660,14 @@ export function BookingForm({
               })}
             </fieldset>
             <p id="booking-tz-note" className="-mt-3 flex items-center gap-1.5 text-xs text-ink-3">
-              <Clock aria-hidden className="size-3.5" />
+              <Clock aria-hidden strokeWidth={1.5} className="size-3.5" />
               {t("timeZoneNote")}
             </p>
 
             {/* Return time suggestion hint */}
             {returnTimeManuallyEdited && pickupDate && pickupTime && (
               <div className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 sm:p-4 text-sm w-full max-w-full">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
+                <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-accent-ink" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-ink">{t("returnTimeManuallyEdited")}</p>
                   <button
@@ -675,7 +675,7 @@ export function BookingForm({
                     onClick={useSuggestedReturn}
                     className="mt-1 flex items-center gap-1.5 text-sm font-medium text-accent-ink hover:underline"
                   >
-                    <RefreshCw aria-hidden className="size-3.5" />
+                    <RefreshCw aria-hidden strokeWidth={1.5} className="size-3.5" />
                     {t("useSuggestedReturn")}
                   </button>
                 </div>
@@ -788,7 +788,7 @@ export function BookingForm({
                 data-testid="booking-submit"
               >
                 {submitting ? "Sending…" : t("submit")}
-                <ArrowRight aria-hidden className="size-5" />
+                <ArrowRight aria-hidden strokeWidth={1.5} className="size-5" />
               </button>
             </div>
           </form>

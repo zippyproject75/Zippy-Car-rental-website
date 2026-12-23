@@ -1,6 +1,7 @@
 "use client";
 
-import { Car, CheckCircle2, MapPin, MessageCircle } from "lucide-react";
+import { Car, CheckCircle2, MapPin } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { useTranslations } from "next-intl";
 
 const staggerClasses = ["stagger-1", "stagger-2", "stagger-3", "stagger-4"] as const;
@@ -25,7 +26,7 @@ export function TrustStrip() {
       body: t("benefits.3.body"),
     },
     {
-      icon: MessageCircle,
+      icon: WhatsAppIcon,
       title: t("benefits.4.title"),
       body: t("benefits.4.body"),
     },
@@ -38,7 +39,7 @@ export function TrustStrip() {
           {benefits.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className={`flex gap-4 scroll-reveal ${staggerClasses[i]}`}>
               <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-muted transition-[border-color,background-color] duration-300 group-hover:border-accent/30">
-                <Icon aria-hidden className="size-5 text-accent-ink" />
+                <Icon aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />
               </div>
               <div>
                 <h3 className="font-display text-[0.9375rem] font-bold text-ink">{title}</h3>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, Mail, MessageCircle, Pencil, Phone } from "lucide-react";
+import { Check, Copy, Mail, Pencil, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
@@ -82,7 +83,7 @@ export function EnquiryResultPanel({
             className={buttonClass("primary", "lg")}
             data-testid="open-whatsapp"
           >
-            <MessageCircle aria-hidden className="size-5" />
+            <WhatsAppIcon strokeWidth={1.6} className="size-5" />
             {t("openWhatsApp")}
           </a>
         ) : null}
@@ -93,14 +94,14 @@ export function EnquiryResultPanel({
           data-testid="copy-message"
         >
           {copy === "copied" ? (
-            <Check aria-hidden className="size-5" />
+            <Check aria-hidden strokeWidth={1.5} className="size-5" />
           ) : (
-            <Copy aria-hidden className="size-5" />
+            <Copy aria-hidden strokeWidth={1.5} className="size-5" />
           )}
           {t("copy")}
         </button>
         <button type="button" onClick={onEdit} className={buttonClass("ghost", "lg")}>
-          <Pencil aria-hidden className="size-4" />
+          <Pencil aria-hidden strokeWidth={1.5} className="size-4" />
           {t("edit")}
         </button>
       </div>
@@ -121,7 +122,7 @@ export function EnquiryResultPanel({
                   href={`tel:${p.e164}`}
                   className={buttonClass("secondary", "sm", "tabular-nums")}
                 >
-                  <Phone aria-hidden className="size-4" />
+                  <Phone aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                   {t("call", { number: p.display })}
                   {p.pending ? (
                     <span className="text-xs font-medium text-warning">· {pendingLabel}</span>
@@ -135,7 +136,7 @@ export function EnquiryResultPanel({
                   href={`mailto:${contacts.email.value}`}
                   className={buttonClass("secondary", "sm")}
                 >
-                  <Mail aria-hidden className="size-4" />
+                  <Mail aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                   {t("email", { email: contacts.email.value })}
                   {contacts.email.pending ? (
                     <span className="text-xs font-medium text-warning">· {pendingLabel}</span>

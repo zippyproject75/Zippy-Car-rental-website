@@ -71,7 +71,7 @@ export function CarMedia({
         {car.isAvailable !== undefined ? (
           <div
             className={cn(
-              "absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold shadow-sm backdrop-blur-sm dark:bg-zinc-900/90",
+              "absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#FFFAF2]/95 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold shadow-sm backdrop-blur-sm dark:bg-zinc-900/90",
               car.isAvailable
                 ? "text-emerald-800 border border-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/30"
                 : "text-amber-800 border border-amber-500/25 dark:text-amber-300 dark:border-amber-500/30",
@@ -99,7 +99,7 @@ export function CarMedia({
               style={{ minHeight: "auto", minWidth: "auto" }}
               aria-label="Previous image"
             >
-              <ChevronLeft className="w-2.5 h-2.5 sm:w-5 sm:h-5 text-white" />
+              <ChevronLeft strokeWidth={1.5} className="w-2.5 h-2.5 sm:w-5 sm:h-5 text-white transition-transform duration-200 hover:scale-110" />
             </button>
             <button
               onClick={goToNext}
@@ -107,7 +107,7 @@ export function CarMedia({
               style={{ minHeight: "auto", minWidth: "auto" }}
               aria-label="Next image"
             >
-              <ChevronRight className="w-2.5 h-2.5 sm:w-5 sm:h-5 text-white" />
+              <ChevronRight strokeWidth={1.5} className="w-2.5 h-2.5 sm:w-5 sm:h-5 text-white transition-transform duration-200 hover:scale-110" />
             </button>
 
             {/* Image Indicator Dots */}
@@ -148,7 +148,7 @@ export function CarMedia({
       {car.isAvailable !== undefined ? (
         <div
           className={cn(
-            "absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold shadow-sm backdrop-blur-sm dark:bg-zinc-900/90",
+            "absolute top-3 right-3 sm:top-4 sm:right-4 z-10 pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-[#FFFAF2]/95 px-2.5 py-1 sm:px-3 sm:py-1 text-[11px] sm:text-xs font-semibold shadow-sm backdrop-blur-sm dark:bg-zinc-900/90",
             car.isAvailable
               ? "text-emerald-800 border border-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/30"
               : "text-amber-800 border border-amber-500/25 dark:text-amber-300 dark:border-amber-500/30",

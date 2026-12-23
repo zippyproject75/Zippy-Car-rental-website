@@ -31,7 +31,7 @@ export function BranchCard({
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <div className="size-11 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center shrink-0">
-            <MapPin aria-hidden className="size-5 text-accent-ink" />
+            <MapPin aria-hidden strokeWidth={1.5} className="size-5 text-accent-ink" />
           </div>
           <div className="flex items-center gap-2">
             <Heading className="font-display text-xl font-bold text-ink">{name}</Heading>
@@ -45,7 +45,7 @@ export function BranchCard({
 
         {hours ? (
           <p className="flex items-center gap-2 text-xs text-ink-3">
-            <Clock aria-hidden className="size-3.5 text-accent-ink" />
+            <Clock aria-hidden strokeWidth={1.5} className="size-3.5 text-accent-ink" />
             {hours.value[locale]}
           </p>
         ) : null}
@@ -55,7 +55,7 @@ export function BranchCard({
             href={`tel:${phone.value.e164}`}
             className="flex items-center gap-2 text-xs text-ink-2 hover:text-ink"
           >
-            <Phone aria-hidden className="size-3.5 text-accent-ink" />
+            <Phone aria-hidden strokeWidth={1.5} className="size-3.5 text-accent-ink" />
             {phone.value.display}
           </a>
         ) : null}
@@ -70,10 +70,10 @@ export function BranchCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${t("Maps.directionsFor", { branch: name })} ${t("Common.opensInNewTab")}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm px-4 py-2.5 transition-colors shadow-sm"
+            className="group/dir inline-flex items-center gap-2 rounded-lg bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm px-4 py-2.5 transition-colors shadow-sm"
             data-testid="directions-link"
           >
-            <Navigation aria-hidden className="size-4 fill-current shrink-0" />
+            <Navigation aria-hidden strokeWidth={1.5} className="size-4 shrink-0 transition-transform duration-200 group-hover/dir:scale-105" />
             {t("Maps.directions")}
           </a>
         </div>

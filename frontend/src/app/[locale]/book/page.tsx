@@ -1,4 +1,5 @@
-import { MessageCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/layout/SocialLinks";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -121,7 +122,7 @@ export default async function BookPage({
               ))}
             </ol>
             <p className="flex gap-2.5 border-t border-line pt-5 text-sm leading-relaxed text-ink-2">
-              <MessageCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-ink" />
+              <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-accent-ink" />
               {t("Booking.readyBody")}
             </p>
             {props.contacts.phones[0] ? (
@@ -129,7 +130,7 @@ export default async function BookPage({
                 href={`tel:${props.contacts.phones[0].e164}`}
                 className="flex items-center gap-2.5 text-sm font-medium text-ink hover:underline"
               >
-                <Phone aria-hidden className="size-4 text-accent-ink" />
+                <Phone aria-hidden strokeWidth={1.5} className="size-4 text-accent-ink" />
                 {t("Booking.call", { number: props.contacts.phones[0].display })}
                 {props.contacts.phones[0].pending ? (
                   <span className="text-xs text-warning">({t("Common.pendingBadge")})</span>

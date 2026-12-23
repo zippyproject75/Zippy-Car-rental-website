@@ -14,7 +14,8 @@ export function Accordion({
             <span>{item.question}</span>
             <ChevronDown
               aria-hidden
-              className="size-5 shrink-0 text-ink-3 transition-transform duration-300 ease-out group-open/faq:rotate-180"
+              strokeWidth={1.5}
+              className="size-5 shrink-0 text-accent-ink transition-transform duration-300 ease-out group-open/faq:rotate-180"
             />
           </summary>
           <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-open/faq:grid-rows-[1fr]">
